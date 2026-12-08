@@ -750,7 +750,7 @@ function startLevel(){
   // scatter the lost toys
   const reach=floodCount(startTile.x,startTile.y).seen;KEYMODE=curMap()==='split';
   const n=KEYMODE?Math.min(2+level,5):Math.min(3+level,8),list=[];
-  kitems=[];chests=[];held=[];
+  kitems=[];chests=[];held=[];risers=[];
   let guard=KEYMODE?9999:0;
   if(KEYMODE){
     const free=(x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(solid[y+dy]?.[x+dx]!==0)return false;return true};
@@ -885,7 +885,7 @@ document.querySelectorAll('#touch button').forEach(b=>{
 });
 
 /* ------------------------------------------------------------ gameplay */
-let doorMsgT=0,kitems=[],chests=[],held=[],KEYMODE=false;
+let doorMsgT=0,kitems=[],chests=[],held=[],risers=[],KEYMODE=false;
 function useDoor(h,auto){
   if(h.home){
     if(got>=toys.length){enterHome(h);return true}
@@ -895,11 +895,14 @@ function useDoor(h,auto){
   if(h.cool>0){if(!auto||doorMsgT<=0){say('THE DOOR IS STUCK...',1.2,'#ffb0b0');Aud.nope();doorMsgT=1.6}return false}
   P.hidden=true;P.house=h;P.hideT=0;h.occ=true;P.x=h.fx;P.y=h.fy;Aud.door();Aud.muffle(true);return true;
 }
+function nearKey(){if(P.hidden||!held.length)return null;for(const k of kitems)if(!k.got&&!k.used&&Math.hypot(P.x-k.x,P.y-k.y)<=13)return k;return null}
+function swapKey(k){const old=kitems[held[0]];old.got=false;old.x=k.x;old.y=k.y;old.tx=k.tx;old.ty=k.ty;k.got=true;held[0]=k.c;Aud.pickup();
+  popup(k.x,k.y-8,KEYC[k.c][0]+' KEY',KEYC[k.c][1],1.2);say('SWAPPED FOR THE '+KEYC[k.c][0]+' KEY',1.8,KEYC[k.c][2])}
 function nearChest(){if(P.hidden)return null;for(const c of chests)if(!c.open&&Math.hypot(P.x-c.x,P.y-c.y)<=22)return c;return null}
 function openChest(ch){
   if(!held.includes(ch.c)){say('THIS CHEST NEEDS THE '+KEYC[ch.c][0]+' KEY',1.8,'#ffb0b0');Aud.nope();return}
-  ch.open=true;held.splice(held.indexOf(ch.c),1);
-  const t=toys[ch.i];t.got=true;got++;score+=100;Aud.pickup();popup(ch.x,ch.y-14,'+100','#ffe27a',1.2);
+  ch.open=true;held.splice(held.indexOf(ch.c),1);kitems[ch.c].used=true;
+  const t=toys[ch.i];t.got=true;got++;score+=100;Aud.pickup();risers.push({kind:t.kind,x:ch.x,y:ch.y-4,t:0,rise:0});
   if(!easy){   // the lid creaks - Willie hears it like a noisy floorboard
     Aud.boardCreak();shake=Math.max(shake,.1);
     if(captions)popup(P.x,P.y-18,'CREAK!','#ffb36b',1.1);
@@ -912,6 +915,7 @@ function openChest(ch){
 function tryHide(){   // a tap of SPACE / RUN: open a chest, leave the house, or go in when already at a door
   if(P.hidden){leaveHouse();return}
   {const ch=nearChest();if(ch){openChest(ch);return}}
+  {const k=nearKey();if(k){swapKey(k);return}}
   let best=null,bd=99;
   for(const h of houses){const d=Math.hypot(P.x-h.fx,P.y-h.fy);if(d<bd){bd=d;best=h}}
   if(!best||bd>15)return;
@@ -921,6 +925,7 @@ function doorPrompt(){   // what the action button will do right now: 'EXIT', 'E
   if(state!=='play'||paused)return null;
   if(P.hidden)return'EXIT';
   {const ch=nearChest();if(ch&&held.includes(ch.c))return'OPEN'}
+  if(nearKey())return'SWAP'
   for(const h of houses)if(Math.hypot(P.x-h.fx,P.y-h.fy)<=15&&(h.home?got>=toys.length:h.cool<=0))return'ENTER';
   return null;
 }
@@ -987,9 +992,10 @@ function updatePlayer(dt){
   if(P.run&&(keys.up||joy.y<-.35)){   // sprint at a door = go inside
     for(const h of houses)if(Math.abs(P.x-h.fx)<=9&&P.y<=h.fy+1&&P.y>=h.fy-6){if(useDoor(h,true))return;break}
   }
-  for(const k of kitems)if(!k.got&&Math.hypot(P.x-k.x,P.y-k.y)<11){
-    k.got=true;held.push(k.c);Aud.pickup();popup(k.x,k.y-8,KEYC[k.c][0]+' KEY',KEYC[k.c][1],1.4);
-    say('YOU FOUND THE '+KEYC[k.c][0]+' KEY!',2,KEYC[k.c][2]);
+  for(const k of kitems)if(!k.got&&!k.used&&Math.hypot(P.x-k.x,P.y-k.y)<11){
+    if(!held.length){k.got=true;held.push(k.c);Aud.pickup();popup(k.x,k.y-8,KEYC[k.c][0]+' KEY',KEYC[k.c][1],1.4);
+      say('YOU FOUND THE '+KEYC[k.c][0]+' KEY!',2,KEYC[k.c][2])}
+    else if(doorMsgT<=0){say('YOU CAN ONLY CARRY ONE KEY - SPACE TO SWAP',2,'#ffd0a0');doorMsgT=2.4}
   }
   {const ch=nearChest();if(ch&&!held.includes(ch.c)&&doorMsgT<=0){say('THIS CHEST NEEDS THE '+KEYC[ch.c][0]+' KEY',1.8,'#ffb0b0');doorMsgT=2.4}}
   for(const t of toys)if(!t.got&&!t.inChest&&Math.hypot(P.x-t.x,P.y-t.y)<11){
@@ -1106,6 +1112,8 @@ function update(dt){
   Aud.setMusic(state==='play'&&!paused);
   if(paused)return;
   stateT+=dt;timeT+=dt;if(doorMsgT>0)doorMsgT-=dt;
+  for(const r of risers){r.t+=dt;r.rise=Math.min(1,r.t/.8);r.rise=(1-(1-r.rise)*(1-r.rise))*26;if(!r.done&&r.t>1.1){r.done=true;popup(r.x,r.y-30,'+100','#ffe27a',1.2)}}
+  risers=risers.filter(r=>r.t<1.9);
   if(shake>0)shake-=dt;if(creakCool>0)creakCool-=dt;
   if(cap){cap.t-=dt;if(cap.t<=0)cap=null}
   for(const p of popups)p.t-=dt;popups=popups.filter(p=>p.t>0);
@@ -1295,10 +1303,20 @@ function render(){
     ctx.drawImage(c.open?S.chestOpen[c.c]:S.chest[c.c],Math.round(c.x-cx-8),Math.round(c.y-cy-9));
   }
   for(const k of kitems){
-    if(k.got)continue;
+    if(k.got||k.used)continue;
     const bob=Math.round(Math.sin(t*3+k.ph)*1.5),kx=Math.round(k.x-cx),ky=Math.round(k.y-cy);
     ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(kx-4,ky+5,8,2);
     ctx.drawImage(S.key[k.c],kx-6,ky-4+bob);
+  }
+  for(const r of risers){   // the toy floats up out of the chest
+    const k=Math.min(1,r.t/.8),e=1-(1-k)*(1-k),hover=r.t>.8?Math.sin((r.t-.8)*7)*1.2:0,a=r.t>1.5?Math.max(0,1-(r.t-1.5)/.4):1;
+    const rx=Math.round(r.x-cx),ry=Math.round(r.y-cy-e*26-hover);
+    ctx.globalAlpha=a;
+    ctx.fillStyle='rgba(255,236,150,.28)';ctx.beginPath();ctx.arc(rx,ry,11,0,6.3);ctx.fill();
+    ctx.fillStyle='rgba(255,236,150,.2)';ctx.beginPath();ctx.arc(rx,ry,8,0,6.3);ctx.fill();
+    ctx.drawImage(S.toy[r.kind],rx-9,ry-9,18,18);
+    for(let q=0;q<4;q++){const an=r.t*4+q*1.57,sx=Math.round(rx+Math.cos(an)*12),sy=Math.round(ry+Math.sin(an)*10);ctx.fillStyle=q%2?'#fff6c0':'#ffe27a';ctx.fillRect(sx,sy,1,1);ctx.fillRect(sx-1,sy,3,1);ctx.fillRect(sx,sy-1,1,3)}
+    ctx.globalAlpha=1;
   }
   // home arrow when ready
   const home=houses.find(h=>h.home);
@@ -1342,7 +1360,8 @@ function render(){
     cutBand(dctx,home.fx-cx,home.fy-cy-4,ready?66:40,5,.28);
     for(const l of lamps)cutBand(dctx,l.x-cx,l.ly-cy,LAMP_R,4,.2);
     for(const q of toys)if(!q.got&&!q.inChest)cutBand(dctx,q.x-cx,q.y-cy,16,3,.3);
-    for(const k of kitems)if(!k.got)cutBand(dctx,k.x-cx,k.y-cy,16,3,.3);
+    for(const k of kitems)if(!k.got&&!k.used)cutBand(dctx,k.x-cx,k.y-cy,16,3,.3);
+    for(const r of risers)cutBand(dctx,r.x-cx,r.y-r.rise-cy,18,3,.3);
     for(const c of chests)cutBand(dctx,c.x-cx,c.y-cy,c.open?20:15,3,c.open?.3:.22);
     cutBand(dctx,L.x-cx,L.y-cy,(chase?(easy?64:104):(easy?54:88))+flick*(easy?.5:1),6,.3);
     cutBand(dctx,Wl.x-cx,Wl.y-cy,26,3,.25);
@@ -1354,7 +1373,8 @@ function render(){
     cutBand(lctx,home.fx-cx,home.fy-cy-4,ready?66:40,5,.28);
     for(const l of lamps)cutBand(lctx,l.x-cx,l.ly-cy,LAMP_R,4,.2);
     for(const q of toys)if(!q.got&&!q.inChest)cutBand(lctx,q.x-cx,q.y-cy,16,3,.3);
-    for(const k of kitems)if(!k.got)cutBand(lctx,k.x-cx,k.y-cy,16,3,.3);
+    for(const k of kitems)if(!k.got&&!k.used)cutBand(lctx,k.x-cx,k.y-cy,16,3,.3);
+    for(const r of risers)cutBand(lctx,r.x-cx,r.y-r.rise-cy,18,3,.3);
     for(const c of chests)cutBand(lctx,c.x-cx,c.y-cy,c.open?20:15,3,c.open?.3:.22);
     {const gr=lctx.createRadialGradient(vx-cx,vy-cy,VR*.45,vx-cx,vy-cy,VR);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');
      lctx.globalCompositeOperation='destination-in';lctx.fillStyle=gr;lctx.fillRect(0,0,VW,VH);
@@ -1385,7 +1405,7 @@ function render(){
     ctx.fillStyle=on?'#fff6c0':'#ffe27a';
     ctx.fillRect(sx,sy-(on?2:1),1,on?5:3);ctx.fillRect(sx-(on?2:1),sy,on?5:3,1);
   }
-  for(const k of kitems){if(k.got)continue;
+  for(const k of kitems){if(k.got||k.used)continue;
     const on=Math.floor(t*3+k.ph)%2===0,sx=Math.round(k.x-cx),sy=Math.round(k.y-cy-9);
     if(sx<-8||sx>VW+8||sy<-8||sy>VH+8||!seen(k.x,k.y))continue;
     ctx.fillStyle=on?'#fff6c0':KEYC[k.c][2];ctx.fillRect(sx,sy-(on?2:1),1,on?5:3);ctx.fillRect(sx-(on?2:1),sy,on?5:3,1);
@@ -1426,7 +1446,7 @@ function hud(){
   if(KEYMODE)for(let i=0;i<toys.length;i++){
     const q=toys[i],hx=4+i*11;
     if(q.got)ctx.drawImage(S.toy[q.kind],hx,1,10,10);
-    else if(held.includes(chests[i].c)){ctx.drawImage(S.key[chests[i].c],hx-1,2,12,7)}
+    else if(held[0]===chests[i].c){ctx.drawImage(S.key[chests[i].c],hx-1,2,12,7)}
     else{ctx.globalAlpha=.4;ctx.drawImage(S.chest[chests[i].c],hx,1,10,10);ctx.globalAlpha=1}
   }
   else for(let i=0;i<toys.length;i++){
@@ -1450,6 +1470,8 @@ function hud(){
   // door prompt (for keyboard players and as a second cue on touch)
   {const dp=doorPrompt();if(dp==='OPEN'){const tc=document.body.classList.contains('touch')&&!usedKey;
     text(tc?'TAP OPEN: OPEN THE CHEST':easy?'PRESS SPACE: OPEN CHEST':'PRESS SPACE: OPEN CHEST (CREAKS!)',W/2,15,'#ffd86a',1,{align:'center'})}
+  if(dp==='SWAP'){const tc=document.body.classList.contains('touch')&&!usedKey;
+    text(tc?'TAP SWAP: SWAP KEYS':'PRESS SPACE: SWAP KEYS',W/2,15,'#ffd86a',1,{align:'center'})}
   if(dp==='ENTER'){const tc=document.body.classList.contains('touch')&&!usedKey;
     text(tc?'TAP ENTER: GO INSIDE':'PRESS SPACE: GO INSIDE',W/2,15,'#b8ffb0',1,{align:'center'})}}
   // hide meter

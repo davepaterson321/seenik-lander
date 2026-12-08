@@ -72,13 +72,17 @@ Keys & chests (Two Floors map only; Toy Town/House still use cuddly toys)
 - Open with Space / the touch button (label becomes OPEN); wrong or missing key shows "THIS CHEST NEEDS THE <COLOUR> KEY".
 - Opening a chest creaks like a floorboard (Normal/Hard): Willie investigates if patrolling/looking/searching/investigating
   within ~190px; "CREAK!" caption follows the caption toggle. Easy: silent, no attraction.
-- HUD slots per chest: dim chest (key not found) -> key icon (held) -> toy icon (collected). Held keys are kept if caught.
+- ONE key carried at a time. Walking over another key while holding one does nothing (hint shown); press Space / SWAP
+  (button label) while standing on it to swap - the old key is left where the new one lay. The held key is kept if caught.
+- Opening a chest makes its toy float up out of the chest (glow + sparkles, ~1.9s) before "+100" appears, so the chest and
+  the collected toy are visibly linked. Score and the "all found" count update immediately.
+- HUD slots per chest: dim chest (key not found) -> key icon (held) -> toy icon (collected).
 - Toy Town must NEVER have two floors. Maps stay separate for now; how the player progresses across maps is undecided.
 - A new game always starts at level 1.
 
 ## Open items / ideas
 - Decide how players progress through different maps/levels (currently each map choice is its own run).
-- Key/chest ideas not yet built: locked-chest hint arrows, carrying only one key at a time, chests that stay creaky longer.
+- Key/chest ideas not yet built: glow/arrow hint to the chest matching your held key, chests that stay creaky longer.
 - Character blurbs were dropped from the select screen for space (data still in CHARS).
 - Lamp glow size/offset are single constants (`LAMP_R`, `ly`) if tuning is needed.
 - Not yet reviewed: touch-device layout of the new UI v2 screens.
