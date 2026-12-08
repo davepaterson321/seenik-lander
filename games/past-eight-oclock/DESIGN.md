@@ -6,7 +6,7 @@ creeps home before being caught. Sinister 8-bit music, creaks and lamp glow are 
 the mechanics (tapping at windows, crying through the lock, "Are the babies all in bed?").
 
 - Live artifact: https://claude.ai/artifact/DgMj2yUvWEjmJ4LXGhCReJ (slug `66ac7169-727a-4e34-9422-ad8524c6c26b`).
-  Last published version when this file was written: `1796673829-9e83`.
+  Published version history is in the artifact; keep `index.html` here in sync after every publish.
 - This folder is the source of truth. `index.html` here matches that published version.
 - To publish: `publish_files` with the artifact slug and the current `base_version`.
 
@@ -62,11 +62,23 @@ Stairs / Willie
   speed on stairs.
 - Standing in a banister bulb's glow gives you away like a creaky board (Normal/Hard only): Willie investigates if within
   ~190px. "LIT UP!" caption follows the caption toggle. 6 s cooldown per lamp.
+Keys & chests (Two Floors map only; Toy Town/House still use cuddly toys)
+- Instead of toys, the player hunts coloured keys (red, blue, green, yellow, purple). Each key opens the matching toy chest;
+  opening it releases the toy (+100, counts toward "all found", then go home as before).
+- Counts: level 1 = 3, level 2 = 4, level 3+ = 5 (`min(2+level,5)`). The level caption reads "FIND n KEYS, OPEN THE CHESTS".
+- Placement: chests alternate upper/lower floor; keys mix same-floor and cross-floor (pattern CF/KF in `startLevel`), so
+  levels 1/2/3+ need 1/2/3 stair crossings. Chest tiles are solid (3) with all 8 neighbours open; keys/chests are reachable,
+  >=6 tiles apart, >=9 from player and Willie starts, and >=28px from house doors.
+- Open with Space / the touch button (label becomes OPEN); wrong or missing key shows "THIS CHEST NEEDS THE <COLOUR> KEY".
+- Opening a chest creaks like a floorboard (Normal/Hard): Willie investigates if patrolling/looking/searching/investigating
+  within ~190px; "CREAK!" caption follows the caption toggle. Easy: silent, no attraction.
+- HUD slots per chest: dim chest (key not found) -> key icon (held) -> toy icon (collected). Held keys are kept if caught.
 - Toy Town must NEVER have two floors. Maps stay separate for now; how the player progresses across maps is undecided.
 - A new game always starts at level 1.
 
 ## Open items / ideas
 - Decide how players progress through different maps/levels (currently each map choice is its own run).
+- Key/chest ideas not yet built: locked-chest hint arrows, carrying only one key at a time, chests that stay creaky longer.
 - Character blurbs were dropped from the select screen for space (data still in CHARS).
 - Lamp glow size/offset are single constants (`LAMP_R`, `ly`) if tuning is needed.
 - Not yet reviewed: touch-device layout of the new UI v2 screens.

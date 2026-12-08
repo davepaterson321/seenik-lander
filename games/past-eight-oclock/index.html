@@ -187,6 +187,10 @@ S.toy={
     R(g,'#ffd84a',2,5,8,5);R(g,'#f0b82a',4,6,4,2);R(g,'#f08a2a',3,10,2,1);R(g,'#f08a2a',7,10,2,1)})
 };
 S.toyKeys=['teddy','bunny','duck'];
+const KEYC=[['RED','#e0483c','#ff8a7a','#8a2018'],['BLUE','#4a7ae8','#8ab0ff','#1e3a8a'],['GREEN','#3cb860','#8aeaa0','#18682e'],['YELLOW','#f0c83a','#fff08a','#9a7410'],['PURPLE','#a060e0','#d0a8ff','#5a2a90']];
+S.key=KEYC.map(([n,c,l,d])=>mk(12,7,g=>{R(g,c,0,0,5,5);R(g,l,1,0,3,1);R(g,'#2a1a40',2,2,1,1);R(g,c,5,2,6,2);R(g,l,5,2,6,1);R(g,d,8,4,2,2);R(g,d,10,4,1,2)}));
+S.chest=KEYC.map(([n,c,l,d])=>mk(16,16,g=>{R(g,d,1,6,14,9);R(g,c,2,7,12,7);R(g,l,2,7,12,1);R(g,c,1,2,14,5);R(g,l,2,2,12,1);R(g,d,1,6,14,1);R(g,'#c8962a',3,2,2,12);R(g,'#c8962a',11,2,2,12);R(g,'#ffd86a',7,5,2,4);R(g,'#4a2c12',8,7,1,1)}));
+S.chestOpen=KEYC.map(([n,c,l,d])=>mk(16,16,g=>{R(g,d,1,6,14,9);R(g,c,2,7,12,7);R(g,'#1a1030',3,7,10,3);R(g,'#ffe9a0',4,8,8,1);R(g,d,2,0,12,4);R(g,c,3,1,10,2);R(g,'#c8962a',3,7,2,7);R(g,'#c8962a',11,7,2,7);R(g,l,2,7,1,7)}));
 S.bush=mk(16,16,g=>{
   R(g,'#2a7a4a',2,5,12,9);R(g,'#2a7a4a',4,3,8,12);R(g,'#3c9a5c',4,4,5,4);R(g,'#3c9a5c',9,8,3,3);R(g,'#1d5c38',3,12,10,2);
   R(g,'#e8789a',6,7,1,1);R(g,'#f6d84a',10,6,1,1);R(g,'#e8789a',5,10,1,1);
@@ -744,8 +748,29 @@ function startLevel(){
   Object.assign(P,{x:startTile.x*T+8,y:startTile.y*T+8,dir:'u',f:0,ft:0,hidden:false,house:null,hideT:0,stam:1,runLock:false,run:false,moving:false,stepAcc:0});
   resetWillie(easy?5:3.2);
   // scatter the lost toys
-  const reach=floodCount(startTile.x,startTile.y).seen,n=Math.min(3+level,8),list=[];
-  let guard=0;
+  const reach=floodCount(startTile.x,startTile.y).seen;KEYMODE=curMap()==='split';
+  const n=KEYMODE?Math.min(2+level,5):Math.min(3+level,8),list=[];
+  kitems=[];chests=[];held=[];
+  let guard=KEYMODE?9999:0;
+  if(KEYMODE){
+    const free=(x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(solid[y+dy]?.[x+dx]!==0)return false;return true};
+    const cand=[];
+    for(let y=2;y<ROWS-2;y++)for(let x=2;x<COLS-2;x++){
+      if(!reach[y*COLS+x]||(y>=13&&y<=19&&(x<=4||x>=35||(x>=17&&x<=21)))||!free(x,y))continue;
+      if(Math.hypot(x-startTile.x,y-startTile.y)<9||Math.hypot(x-wStartTile.x,y-wStartTile.y)<9)continue;
+      if(houses.some(h=>Math.hypot(x*T+8-h.fx,y*T+8-h.fy)<28))continue;
+      cand.push([x,y]);
+    }
+    const placed=[],pick=f=>{for(let k=0;k<600;k++){const c=cand[rint(0,cand.length-1)];if(f&&(f==='u')!==(c[1]<15))continue;if(k<500&&placed.some(p=>Math.hypot(p[0]-c[0],p[1]-c[1])<6))continue;placed.push(c);return c}return cand[0]};
+    const CF=['u','d','u','d','u'],KF=['d','d','u','u','d'];
+    for(let i=0;i<n;i++){
+      const c=pick(CF[i]),k=pick(KF[i]);
+      solid[c[1]][c[0]]=3;
+      chests.push({i,c:i,tx:c[0],ty:c[1],x:c[0]*T+8,y:c[1]*T+8,open:false});
+      kitems.push({c:i,tx:k[0],ty:k[1],x:k[0]*T+8,y:k[1]*T+8,got:false,ph:Math.random()*6});
+      list.push({tx:c[0],ty:c[1],x:c[0]*T+8,y:c[1]*T+8,kind:S.toyKeys[i%3],got:false,inChest:true,ph:0});
+    }
+  }
   while(list.length<n&&guard++<3000){
     const x=rint(2,COLS-3),y=rint(2,ROWS-3);
     if(!reach[y*COLS+x]||solid[y][x])continue;
@@ -756,7 +781,7 @@ function startLevel(){
   }
   toys=list;got=0;
   cam.x=P.x-VW/2;cam.y=P.y-VH/2;popups=[];
-  say('LEVEL '+level+': FIND '+toys.length+(curMap()==='split'?' TOYS - USE THE STAIRS':' LOST TOYS'),3.2);
+  say(KEYMODE?'LEVEL '+level+': FIND '+toys.length+' KEYS, OPEN THE CHESTS':'LEVEL '+level+': FIND '+toys.length+' LOST TOYS',3.4);
   state='play';stateT=0;
 }
 function resetWillie(grace){
@@ -860,7 +885,7 @@ document.querySelectorAll('#touch button').forEach(b=>{
 });
 
 /* ------------------------------------------------------------ gameplay */
-let doorMsgT=0;
+let doorMsgT=0,kitems=[],chests=[],held=[],KEYMODE=false;
 function useDoor(h,auto){
   if(h.home){
     if(got>=toys.length){enterHome(h);return true}
@@ -870,8 +895,23 @@ function useDoor(h,auto){
   if(h.cool>0){if(!auto||doorMsgT<=0){say('THE DOOR IS STUCK...',1.2,'#ffb0b0');Aud.nope();doorMsgT=1.6}return false}
   P.hidden=true;P.house=h;P.hideT=0;h.occ=true;P.x=h.fx;P.y=h.fy;Aud.door();Aud.muffle(true);return true;
 }
-function tryHide(){   // a tap of SPACE / RUN: leave the house, or go in when already at a door
+function nearChest(){if(P.hidden)return null;for(const c of chests)if(!c.open&&Math.hypot(P.x-c.x,P.y-c.y)<=22)return c;return null}
+function openChest(ch){
+  if(!held.includes(ch.c)){say('THIS CHEST NEEDS THE '+KEYC[ch.c][0]+' KEY',1.8,'#ffb0b0');Aud.nope();return}
+  ch.open=true;held.splice(held.indexOf(ch.c),1);
+  const t=toys[ch.i];t.got=true;got++;score+=100;Aud.pickup();popup(ch.x,ch.y-14,'+100','#ffe27a',1.2);
+  if(!easy){   // the lid creaks - Willie hears it like a noisy floorboard
+    Aud.boardCreak();shake=Math.max(shake,.1);
+    if(captions)popup(P.x,P.y-18,'CREAK!','#ffb36b',1.1);
+    if(['patrol','look','search','investigate'].includes(Wl.state)&&dist(Wl,P)<190){
+      const pt=tileOf(P);Wl.state='investigate';Wl.rp=99;goTile(pt.x,pt.y);if(!Wl.path.length){Wl.state='look';Wl.timer=1.6}
+    }
+  }
+  if(got===toys.length)say('ALL FOUND! CREEP BACK HOME!',3,'#b8ffb0');
+}
+function tryHide(){   // a tap of SPACE / RUN: open a chest, leave the house, or go in when already at a door
   if(P.hidden){leaveHouse();return}
+  {const ch=nearChest();if(ch){openChest(ch);return}}
   let best=null,bd=99;
   for(const h of houses){const d=Math.hypot(P.x-h.fx,P.y-h.fy);if(d<bd){bd=d;best=h}}
   if(!best||bd>15)return;
@@ -880,6 +920,7 @@ function tryHide(){   // a tap of SPACE / RUN: leave the house, or go in when al
 function doorPrompt(){   // what the action button will do right now: 'EXIT', 'ENTER' or null (plain sprint)
   if(state!=='play'||paused)return null;
   if(P.hidden)return'EXIT';
+  {const ch=nearChest();if(ch&&held.includes(ch.c))return'OPEN'}
   for(const h of houses)if(Math.hypot(P.x-h.fx,P.y-h.fy)<=15&&(h.home?got>=toys.length:h.cool<=0))return'ENTER';
   return null;
 }
@@ -946,7 +987,12 @@ function updatePlayer(dt){
   if(P.run&&(keys.up||joy.y<-.35)){   // sprint at a door = go inside
     for(const h of houses)if(Math.abs(P.x-h.fx)<=9&&P.y<=h.fy+1&&P.y>=h.fy-6){if(useDoor(h,true))return;break}
   }
-  for(const t of toys)if(!t.got&&Math.hypot(P.x-t.x,P.y-t.y)<11){
+  for(const k of kitems)if(!k.got&&Math.hypot(P.x-k.x,P.y-k.y)<11){
+    k.got=true;held.push(k.c);Aud.pickup();popup(k.x,k.y-8,KEYC[k.c][0]+' KEY',KEYC[k.c][1],1.4);
+    say('YOU FOUND THE '+KEYC[k.c][0]+' KEY!',2,KEYC[k.c][2]);
+  }
+  {const ch=nearChest();if(ch&&!held.includes(ch.c)&&doorMsgT<=0){say('THIS CHEST NEEDS THE '+KEYC[ch.c][0]+' KEY',1.8,'#ffb0b0');doorMsgT=2.4}}
+  for(const t of toys)if(!t.got&&!t.inChest&&Math.hypot(P.x-t.x,P.y-t.y)<11){
     t.got=true;got++;score+=100;Aud.pickup();popup(t.x,t.y-8,'+100','#ffe27a',1.1);
     if(got===toys.length)say('ALL FOUND! CREEP BACK HOME!',3,'#b8ffb0');
   }
@@ -1239,10 +1285,20 @@ function render(){
   }
   // toys
   for(const q of toys){
-    if(q.got)continue;
+    if(q.got||q.inChest)continue;
     const bob=Math.round(Math.sin(t*3+q.ph)*1.5);
     ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(Math.round(q.x-cx-4),Math.round(q.y-cy+5),8,2);
     ctx.drawImage(S.toy[q.kind],Math.round(q.x-cx-6),Math.round(q.y-cy-7+bob));
+  }
+  for(const c of chests){
+    ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(Math.round(c.x-cx-7),Math.round(c.y-cy+6),14,3);
+    ctx.drawImage(c.open?S.chestOpen[c.c]:S.chest[c.c],Math.round(c.x-cx-8),Math.round(c.y-cy-9));
+  }
+  for(const k of kitems){
+    if(k.got)continue;
+    const bob=Math.round(Math.sin(t*3+k.ph)*1.5),kx=Math.round(k.x-cx),ky=Math.round(k.y-cy);
+    ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(kx-4,ky+5,8,2);
+    ctx.drawImage(S.key[k.c],kx-6,ky-4+bob);
   }
   // home arrow when ready
   const home=houses.find(h=>h.home);
@@ -1285,7 +1341,9 @@ function render(){
     if(P.hidden&&P.house)cutBand(dctx,P.house.fx-cx,P.house.fy-cy,34,4,.22);
     cutBand(dctx,home.fx-cx,home.fy-cy-4,ready?66:40,5,.28);
     for(const l of lamps)cutBand(dctx,l.x-cx,l.ly-cy,LAMP_R,4,.2);
-    for(const q of toys)if(!q.got)cutBand(dctx,q.x-cx,q.y-cy,16,3,.3);
+    for(const q of toys)if(!q.got&&!q.inChest)cutBand(dctx,q.x-cx,q.y-cy,16,3,.3);
+    for(const k of kitems)if(!k.got)cutBand(dctx,k.x-cx,k.y-cy,16,3,.3);
+    for(const c of chests)cutBand(dctx,c.x-cx,c.y-cy,c.open?20:15,3,c.open?.3:.22);
     cutBand(dctx,L.x-cx,L.y-cy,(chase?(easy?64:104):(easy?54:88))+flick*(easy?.5:1),6,.3);
     cutBand(dctx,Wl.x-cx,Wl.y-cy,26,3,.25);
   }else{
@@ -1295,7 +1353,9 @@ function render(){
     lctx.globalCompositeOperation='source-over';lctx.clearRect(0,0,VW,VH);
     cutBand(lctx,home.fx-cx,home.fy-cy-4,ready?66:40,5,.28);
     for(const l of lamps)cutBand(lctx,l.x-cx,l.ly-cy,LAMP_R,4,.2);
-    for(const q of toys)if(!q.got)cutBand(lctx,q.x-cx,q.y-cy,16,3,.3);
+    for(const q of toys)if(!q.got&&!q.inChest)cutBand(lctx,q.x-cx,q.y-cy,16,3,.3);
+    for(const k of kitems)if(!k.got)cutBand(lctx,k.x-cx,k.y-cy,16,3,.3);
+    for(const c of chests)cutBand(lctx,c.x-cx,c.y-cy,c.open?20:15,3,c.open?.3:.22);
     {const gr=lctx.createRadialGradient(vx-cx,vy-cy,VR*.45,vx-cx,vy-cy,VR);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');
      lctx.globalCompositeOperation='destination-in';lctx.fillStyle=gr;lctx.fillRect(0,0,VW,VH);
     }
@@ -1319,11 +1379,16 @@ function render(){
   // lantern flame sparkle
   if(seen(L.x,L.y)){ctx.fillStyle=chase?'#ffb0a0':'#fff6c0';ctx.fillRect(Math.round(L.x-cx),Math.round(L.y-cy-1),1,2)}
   // sparkles on toys
-  for(const q of toys){if(q.got)continue;
+  for(const q of toys){if(q.got||q.inChest)continue;
     const on=Math.floor(t*3+q.ph)%2===0,sx=Math.round(q.x-cx),sy=Math.round(q.y-cy-11);
     if(sx<-8||sx>VW+8||sy<-8||sy>VH+8||!seen(q.x,q.y))continue;
     ctx.fillStyle=on?'#fff6c0':'#ffe27a';
     ctx.fillRect(sx,sy-(on?2:1),1,on?5:3);ctx.fillRect(sx-(on?2:1),sy,on?5:3,1);
+  }
+  for(const k of kitems){if(k.got)continue;
+    const on=Math.floor(t*3+k.ph)%2===0,sx=Math.round(k.x-cx),sy=Math.round(k.y-cy-9);
+    if(sx<-8||sx>VW+8||sy<-8||sy>VH+8||!seen(k.x,k.y))continue;
+    ctx.fillStyle=on?'#fff6c0':KEYC[k.c][2];ctx.fillRect(sx,sy-(on?2:1),1,on?5:3);ctx.fillRect(sx-(on?2:1),sy,on?5:3,1);
   }
   // off-screen danger glow & home marker
   if(state==='play'||state==='caught'){
@@ -1358,7 +1423,13 @@ function hud(){
   if(state==='select'){drawSelect();return}
   // top bar
   ctx.fillStyle='rgba(8,4,20,.55)';ctx.fillRect(0,0,W,13);
-  for(let i=0;i<toys.length;i++){
+  if(KEYMODE)for(let i=0;i<toys.length;i++){
+    const q=toys[i],hx=4+i*11;
+    if(q.got)ctx.drawImage(S.toy[q.kind],hx,1,10,10);
+    else if(held.includes(chests[i].c)){ctx.drawImage(S.key[chests[i].c],hx-1,2,12,7)}
+    else{ctx.globalAlpha=.4;ctx.drawImage(S.chest[chests[i].c],hx,1,10,10);ctx.globalAlpha=1}
+  }
+  else for(let i=0;i<toys.length;i++){
     const q=toys[i];ctx.globalAlpha=q.got?1:.35;
     ctx.drawImage(S.toy[q.kind],4+i*11,1,10,10);
     ctx.globalAlpha=1;
@@ -1377,7 +1448,9 @@ function hud(){
     text('RUN',42,H-22,'#c9b6ff');
   }
   // door prompt (for keyboard players and as a second cue on touch)
-  {const dp=doorPrompt();if(dp==='ENTER'){const tc=document.body.classList.contains('touch')&&!usedKey;
+  {const dp=doorPrompt();if(dp==='OPEN'){const tc=document.body.classList.contains('touch')&&!usedKey;
+    text(tc?'TAP OPEN: OPEN THE CHEST':easy?'PRESS SPACE: OPEN CHEST':'PRESS SPACE: OPEN CHEST (CREAKS!)',W/2,15,'#ffd86a',1,{align:'center'})}
+  if(dp==='ENTER'){const tc=document.body.classList.contains('touch')&&!usedKey;
     text(tc?'TAP ENTER: GO INSIDE':'PRESS SPACE: GO INSIDE',W/2,15,'#b8ffb0',1,{align:'center'})}}
   // hide meter
   if(state==='play'&&P.hidden){
@@ -1668,11 +1741,11 @@ function drawControls(){
   text('THEN CREEP BACK HOME TO BED.',W/2,67,'#fff',1,{align:'center'});
   rc(ctx,'#4a3d80',50,79,220,1);
   const touch=document.body.classList.contains('touch')&&!usedKey;
-  const rows=touch?[['DRAG LEFT SIDE','MOVE'],['HOLD RUN','SPRINT (NOISY!)'],['ENTER / EXIT','AT A HOUSE DOOR'],['TOP RIGHT','PAUSE']]
-    :[['ARROWS / WASD','MOVE'],['HOLD SPACE','SPRINT (NOISY!)'],['SPRINT AT DOOR','HIDE INSIDE'],['SPACE INSIDE','COME OUT'],['P / ESC','PAUSE / RESUME'],['M   - / +','MUTE   VOLUME']];
+  const rows=touch?[['DRAG LEFT SIDE','MOVE'],['HOLD RUN','SPRINT (NOISY!)'],['ENTER / EXIT','AT A DOOR'],['OPEN','AT A CHEST'],['TOP RIGHT','PAUSE']]
+    :[['ARROWS / WASD','MOVE'],['HOLD SPACE','SPRINT (NOISY!)'],['SPRINT AT DOOR','HIDE INSIDE'],['SPACE INSIDE','COME OUT'],['SPACE AT CHEST','OPEN (CREAKS!)'],['P / ESC','PAUSE / RESUME'],['M   - / +','MUTE   VOLUME']];
   rows.forEach((r,i)=>{text(r[0],W/2-6,86+i*11,'#ffe27a',1,{align:'right'});text(r[1],W/2+6,86+i*11,'#c9b6ff',1)});
-  text('LISTEN FOR CREAKS. WATCH FOR HIS LAMP.',W/2,164,'#ffb050',1,{align:'center'});
-  text('CREAKY FLOORBOARDS GIVE YOU AWAY!',W/2,176,'#ffb050',1,{align:'center'});
+  text('LISTEN FOR CREAKS. WATCH FOR HIS LAMP.',W/2,172,'#ffb050',1,{align:'center'});
+  text('CREAKY FLOORBOARDS GIVE YOU AWAY!',W/2,183,'#ffb050',1,{align:'center'});
 }
 function drawPage(p){
   if(p==='confirm'){
@@ -1737,7 +1810,7 @@ function frame(now){
 requestAnimationFrame(frame);
 window.__g={P,Wl,get roomOf(){return roomOf},get world(){return world},get solid(){return solid},floodCount,startTile,get startT(){return startTile},get boards(){return boards},get state(){return state},get toys(){return toys},get houses(){return houses},get level(){return level},
   get lives(){return lives},nextLevel(){level++;startLevel()},get cam(){return cam},set tgt(v){Aud.tgt=v},Aud,action,
-  set state(v){state=v},get got(){return got}};
+  set state(v){state=v},get got(){return got},get kitems(){return kitems},get chests(){return chests},get held(){return held},get KEYMODE(){return KEYMODE},openChest,tryHide,nearChest};
 })();
 </script>
 </body>
