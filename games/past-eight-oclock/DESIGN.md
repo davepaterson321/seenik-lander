@@ -43,6 +43,7 @@ Controls / UX
 - Controls get their own page (from pause, title "HOW TO PLAY" and the "i" icon) to free up space on other screens.
 - Title: PLAY / OPTIONS / HOW TO PLAY. Character select: cards, DIFFICULTY row, START IN row (map), START, BACK.
   Art direction follows the user's mockups (pixel night scene, wooden banner, brick pillars, toys on the floor).
+- Level-complete screen ("TUCKED IN!") uses UI v2: banner, panel, green bonus pill, moon divider, NEXT NIGHT button.
 - Options (title and pause): volume, mute, mode, creak caption toggle.
 - User said: test on Normal mode by default; other modes are updated at our discretion (we have checked Easy/Hard on stairs).
 Modes
@@ -76,13 +77,15 @@ Keys & chests (Two Floors map only; Toy Town/House still use cuddly toys)
   (button label) while standing on it to swap - the old key is left where the new one lay. The held key is kept if caught.
 - Opening a chest makes its toy float up out of the chest (glow + sparkles, ~1.9s) before "+100" appears, so the chest and
   the collected toy are visibly linked. Score and the "all found" count update immediately.
+- Easy mode only: a pulsing ring around, and an edge-of-screen arrow towards, the chest matching the key you hold.
 - HUD slots per chest: dim chest (key not found) -> key icon (held) -> toy icon (collected).
 - Toy Town must NEVER have two floors. Maps stay separate for now; how the player progresses across maps is undecided.
 - A new game always starts at level 1.
 
 ## Open items / ideas
 - Decide how players progress through different maps/levels (currently each map choice is its own run).
-- Key/chest ideas not yet built: glow/arrow hint to the chest matching your held key, chests that stay creaky longer.
+- Key/chest ideas not yet built: chests that stay creaky longer.
+- Game-over screen is still in the old panel style (level-complete was restyled to UI v2).
 - Character blurbs were dropped from the select screen for space (data still in CHARS).
 - Lamp glow size/offset are single constants (`LAMP_R`, `ly`) if tuning is needed.
 - Not yet reviewed: touch-device layout of the new UI v2 screens.

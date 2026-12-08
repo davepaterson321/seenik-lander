@@ -1301,6 +1301,7 @@ function render(){
   for(const c of chests){
     ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(Math.round(c.x-cx-7),Math.round(c.y-cy+6),14,3);
     ctx.drawImage(c.open?S.chestOpen[c.c]:S.chest[c.c],Math.round(c.x-cx-8),Math.round(c.y-cy-9));
+    if(easy&&!c.open&&held[0]===c.c){const pr=11+Math.round(Math.sin(t*5)*2);ctx.strokeStyle=KEYC[c.c][1];ctx.globalAlpha=.7;ctx.lineWidth=1;ctx.beginPath();ctx.arc(Math.round(c.x-cx),Math.round(c.y-cy),pr,0,6.3);ctx.stroke();ctx.globalAlpha=1}
   }
   for(const k of kitems){
     if(k.got||k.used)continue;
@@ -1415,6 +1416,7 @@ function render(){
     const dd=dist(Wl,P);
     if(dd<340&&!hard)edgeArrow(L.x,L.y,chase?'#ff5a3a':'#ffb050',.55+.35*Math.sin(t*8),cx,cy);
     if(ready)edgeArrow(home.fx,home.fy,'#b8ffb0',.8,cx,cy);
+    if(easy&&held.length&&chests[held[0]]&&!chests[held[0]].open)edgeArrow(chests[held[0]].x,chests[held[0]].y,KEYC[held[0]][1],.85,cx,cy);   // easy mode: point to the matching chest
   }
   ctx.restore();   // back to UI scale
   // vignettes
@@ -1503,16 +1505,25 @@ function hud(){
     if(stateT>.2)text('CAUGHT!',W/2,70,'#ffdede',3,{align:'center',sh:'#5a0010'});
   }
   if(state==='clear'){
-    ctx.fillStyle='rgba(0,0,20,'+Math.min(.7,stateT*.6)+')';ctx.fillRect(0,0,W,H);
-    if(stateT>.5){
-      panel(40,60,240,116,.9);
-      text('TUCKED IN!',W/2,72,'#ffe27a',2,{align:'center'});
-      text('LEVEL '+level+' COMPLETE',W/2,98,'#fff',1,{align:'center'});
-      text('+'+(300+lives*100)+' BONUS',W/2,112,'#b8ffb0',1,{align:'center'});
-      text('SCORE '+score,W/2,128,'#c9b6ff',1,{align:'center'});
-      text('SWEET DREAMS... WILLIE WINKIE',W/2,146,'#d8d0ff',1,{align:'center'});
-      text('WILL BE BACK TOMORROW NIGHT',W/2,156,'#d8d0ff',1,{align:'center'});
-      if(stateT>1.2&&Math.floor(timeT*2)%2)text('SPACE / TAP: NEXT NIGHT',W/2,168-1,'#ffe27a',1,{align:'center'});
+    const fade=Math.min(1,stateT*1.6);
+    ctx.globalAlpha=fade;drawPlain(0);ctx.globalAlpha=1;
+    if(stateT>.4){
+      ctx.globalAlpha=Math.min(1,(stateT-.4)*3);
+      banner(W/2,8,150,['TUCKED IN!']);
+      rbox(ctx,'#0a0620',35,44,250,148);rbox(ctx,'#8f7bd6',36,45,248,146);rbox(ctx,'rgba(14,9,40,.94)',37,46,246,144);
+      text('LEVEL '+level+' COMPLETE',W/2,53,'#c9b6ff',1,{align:'center'});
+      rc(ctx,'#ffc83a',92,55,4,4);rc(ctx,'#ffc83a',224,55,4,4);
+      rbox(ctx,'#2a7a44',100,67,120,16);rbox(ctx,'#12281c',101,68,118,14);
+      text('+'+(300+lives*100)+' BONUS',W/2,72,'#9affa0',1,{align:'center',shadow:false});
+      text('SCORE '+score,W/2,92,'#c9b6ff',1,{align:'center'});
+      rc(ctx,'#6a5a80',50,108,104,1);rc(ctx,'#6a5a80',166,108,104,1);
+      disc(ctx,'#ffe27a',160,108,4);disc(ctx,'#14102e',162,107,3);
+      text('SWEET DREAMS... WILLIE WINKIE',W/2,118,'#d8d0ff',1,{align:'center'});
+      text('WILL BE BACK TOMORROW NIGHT.',W/2,129,'#d8d0ff',1,{align:'center'});
+      if(stateT<1.2)ctx.globalAlpha*=.45;
+      btn({r:{x:85,y:148,w:150,h:26},l:'NEXT NIGHT',ic:'play',pri:1,sc:2},stateT>1.2&&Math.floor(timeT*2)%2===0);
+      if(stateT>1.2){const q=Math.floor(timeT*4)%2;rc(ctx,'#ffc83a',66-q,153,8,1);rc(ctx,'#ffc83a',66-q,160,8,1);rc(ctx,'#ffc83a',246+q,153,8,1);rc(ctx,'#ffc83a',246+q,160,8,1)}
+      ctx.globalAlpha=1;
     }
   }
   if(state==='over'){
@@ -1662,7 +1673,7 @@ function btn(it,sel){
     rbox(ctx,'#0a0620',r.x-1,r.y-1,r.w+2,r.h+2);rbox(ctx,sel?'#ffe27a':'#8f7bd6',r.x,r.y,r.w,r.h);rbox(ctx,sel?'#3a2c6a':'#1f1744',r.x+1,r.y+1,r.w-2,r.h-2);
   }
   const sc=it.sc||1,col=pri?'#2a1408':sel?'#fff':'#c9b6ff',th=7*sc,ty=Math.round(r.y+(r.h-th)/2);
-  const cx=r.x+r.w/2+(it.ic?6:0);
+  const cx=r.x+r.w/2+(it.ic?(sc>1?9:6):0);
   text(it.l,cx,ty,col,sc,{align:'center',shadow:false});
   if(it.ic){const iw=it.ic==='play'?5:it.ic==='book'?11:it.ic==='back'?4:9,ih=it.ic==='back'?7:9;icon(it.ic,Math.round(r.x+12+(9-iw)/2),Math.round(r.y+(r.h-ih)/2),pri?'#2a1408':sel?'#fff':'#a99be6')}
 }
