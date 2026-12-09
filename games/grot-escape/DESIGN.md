@@ -1,7 +1,8 @@
 # The Great Grot Escape - a grot platformer
 
-Single-file HTML5 canvas platformer (`index.html`, no build, no assets: all art and audio generated in code), in the same
-8/16-bit style as `games/past-eight-oclock` (Winky). You are a small grot sneaking round an ork scrapyard, talking other
+Single-file HTML5 canvas platformer (`index.html`, no build, no assets: all art and audio generated in code), 16-bit
+Mega Drive / SNES look. The user said it must NOT feel like a copy of `games/past-eight-oclock` (Winky) and wanted more
+graphical detail, so this game has its own font, UI, palette and lighting (only the chiptune soundtrack style is shared). You are a small grot sneaking round an ork scrapyard, talking other
 grots out of their chores and leading them to the exit door. Non-violent: nothing dies, the Runtherd just sends you back.
 Fan-made prototype; the Warhammer 40,000 setting belongs to Games Workshop, so keep any shared link private.
 
@@ -12,10 +13,18 @@ Open `index.html` in a browser. Headless checks in `tests/` (Playwright, `node t
 Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), step(), keys, pressed ...).
 
 ## Architecture cheat-sheet
-- Canvas 320x180 (16:9) scaled with CSS, 60 fps fixed step. Tile `T=16`. Levels are built in code by `B(w,h,fn)` with
+- Canvas 384x216 (16:9) scaled with CSS, 60 fps fixed step. Tile `T=16`. Levels are built in code by `B(w,h,fn)` with
   helpers `rect/put/puts/plat/ground/pit`; the char legend below is scanned in `loadLevel` (column-major order).
-- Sprites are drawn with rect calls (`grotDraw`, `runtherdDraw`, `squigDraw`, `orkDraw`, `kanDraw`) into cached canvases
-  with an auto outline (`spr`), placed with `blit(c, centreX, bottomY, face)`. Font is the Winky bitmap font.
+- Sprites are drawn with `bev` (bevelled block) / `poly` (crisp scanline polygon) / `ell` calls (`grotDraw`, `runtherdDraw`,
+  `squigDraw`, `orkDraw`, `kanDraw`, props in `mkProps`) into cached canvases. `outline()` makes a soft coloured outline
+  (dark shade of the pixel it hugs, not flat black). Placed with `blit(c, centreX, bottomY, face)`. Sprites are larger
+  than their hitboxes on purpose (forgiving). `tests/sheet.cjs` renders a zoomed sprite sheet for review.
+- Font: own chunky gradient font (`glyph`/`text`; only the 5x7 glyph bit-patterns come from the Winky game). `plain:true` gives flat text for speech bubbles.
+- Look: 6-band dithered sky, three parallax layers (`bgFar` with animated chimney smoke, `bgMid` buildings/cranes, `bgNear`
+  girders), per-theme tile sets (`mkTiles`, 8 top + 12 body variants), random scenery props (`genDecor`: banners, totems,
+  lamps, wrecks, scrap, tyres, hanging lamps), and a lighting pass (`drawLighting`: ambient darkness with stepped light pools
+  cut out, additive warm glow, embers, vignette). Lights come from lamps, flags, exit, vents, teef, the player and the Runtherd when alerted.
+- UI: riveted metal `plate()` panels with `hazard()` stripe edges; grot-head icons show how many are freed.
 - Followers replay the player's position history (`hist`), 11 frames apart, so they hop when you hop.
 - Level legend: `#` solid, `=` one-way plank, `P` start, `G` grot, `H` stubborn grot (2 teef), `R` Runtherd+squig,
   `O` ork boy, `b` hiding barrel, `q/w/e` floor pad opens gate `Q/W/E`, `C` checkpoint, `X` exit, `t` tooth coin,
