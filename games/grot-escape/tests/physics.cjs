@@ -1,0 +1,56 @@
+// Drives the real game loop through window.__g to check jumps, vents, talking, pads, hiding, catching and Kan smashing.
+const { chromium } = require('playwright');
+(async()=>{
+  const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+  await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(300);
+  const R=(fn,...a)=>p.evaluate(fn,...a);
+  const res=[];const ok=(n,v,x='')=>{res.push((v?'PASS ':'FAIL ')+n+(x?'  '+x:''));};
+  // helper in page: run n frames with held keys
+  await R(()=>{window.run=(n,ks,cb)=>{for(let i=0;i<n;i++){__g.keys.ArrowRight=!!ks.r;__g.keys.ArrowLeft=!!ks.l;__g.keys.Space=!!(ks.j&&(ks.jf===undefined||i<ks.jf));__g.keys.KeyE=!!ks.e;__g.keys.ArrowDown=!!ks.d;if(ks.jp&&i===ks.jp)__g.pressed.Space=true;if(ks.ep&&i===0)__g.pressed.KeyE=true;__g.step();cb&&cb(i)}for(const k of['ArrowRight','ArrowLeft','Space','KeyE','ArrowDown'])__g.keys[k]=false;};
+    window.place=(l,tx,ty,off=3)=>{__g.loadLevel(l);__g.introT=0;const P=__g.pl;P.x=tx*16+off;P.y=ty*16+3;P.vx=P.vy=0;P.onG=true;};
+    window.freeze=()=>{__g.runs.forEach(r=>{r.x=-9999});__g.orks.forEach(o=>{o.x=-9999})};});
+  // 1. hero jumps the 3-wide pit on L1 (pit x 26..28). start at col 24, run + jump near edge
+  await R(()=>{place(0,23,10);freeze()});
+  let r=await R(()=>{let jumped=false;let max=0;run(120,{r:1,j:1,jf:12,jp:0},()=>{});return [__g.pl.x/16,__g.pl.y/16,__g.pl.onG]});
+  // simple: run right continuously, jump when near edge
+  r=await R(()=>{place(0,22,10);freeze();let fell=false;for(let i=0;i<200;i++){const P=__g.pl;const edge=25.4*16;__g.keys.ArrowRight=true;const near=(P.x+P.w>edge-3&&P.x<edge+30);__g.keys.Space=near;if(near&&P.onG)__g.pressed.Space=true;__g.step();if(P.y>14*16)fell=true}__g.keys.ArrowRight=false;__g.keys.Space=false;return {x:__g.pl.x/16,fell}});
+  ok('hero clears 3-tile pit',!r.fell&&r.x>29,JSON.stringify(r));
+  // 2. rise of 3 tiles onto L2 catwalk (plat row 10, ground standing row 12): jump from below next to it
+  r=await R(()=>{place(1,32,12,3);freeze();__g.keys.ArrowRight=false;let top=1e9;for(let i=0;i<60;i++){__g.keys.Space=i<30;if(i===0)__g.pressed.Space=true;if(i<6)__g.keys.ArrowRight=true;else __g.keys.ArrowRight=i<20;__g.step();top=Math.min(top,__g.pl.y)}__g.keys.Space=false;__g.keys.ArrowRight=false;for(let i=0;i<30;i++)__g.step();return {onG:__g.pl.onG,y:__g.pl.y/16,x:__g.pl.x/16}});
+  ok('hero rises 3 tiles onto catwalk',r.onG&&r.y<10,JSON.stringify(r));
+  // 3. vent lifts to platform row 8 (L2 vent at col 9, plat row 8 cols 6..13)
+  r=await R(()=>{place(1,9,12,3);freeze();let got=false;for(let i=0;i<260&&!got;i++){__g.keys.Space=true;if(i%30===0)__g.pressed.Space=true;__g.step();if(__g.pl.onG&&__g.pl.y/16<8)got=true}__g.keys.Space=false;return {got,y:__g.pl.y/16}});
+  ok('vent lifts hero onto high platform',r.got,JSON.stringify(r));
+  // 4. talk: persuade the first grot on L1 (grot at col 11), hold E for 1.2 s
+  r=await R(()=>{place(0,10,10,3);freeze();run(80,{e:1});const g=__g.grots[0];return {st:g.st,n:__g.followers.length}});
+  ok('holding E persuades a grot',r.st==='follow'&&r.n===1,JSON.stringify(r));
+  // 5. stubborn grot needs teef
+  r=await R(()=>{place(0,39,10,3);freeze();const h=__g.grots.find(g=>g.cost>0);run(150,{e:1});const a=h.st;__g.teef=3;run(150,{e:1});return {before:a,after:h.st,teefLeft:__g.teef}});
+  ok('stubborn grot refuses without teef, joins and takes 2 teef',r.before==='work'&&r.after==='follow'&&r.teefLeft===1,JSON.stringify(r));
+  // 6. pad opens gate
+  r=await R(()=>{place(0,45,7,3);freeze();const before=__g.tileAt(50,5);for(let i=0;i<40;i++)__g.step();return {before,after:__g.tileAt(50,5),on:!!__g.padOn.q}});
+  ok('pad opens gate',r.before==='Q'&&r.after==='.'&&r.on,JSON.stringify(r));
+  // 7. runtherd: spots and catches in the open; hiding behind barrel avoids
+  r=await R(()=>{place(0,64,10,3);const R0=__g.runs[0];R0.x=69*16;R0.dir=-1;let caught=false;for(let i=0;i<300&&!caught;i++){__g.step();if(__g.pl.caught>0)caught=true}return {caught,st:R0.st}});
+  ok('runtherd spots and catches an exposed grot',r.caught,JSON.stringify(r));
+  r=await R(()=>{place(0,67,10,3);const R0=__g.runs[0];R0.x=72*16;R0.dir=-1;R0.st='patrol';let caught=false,spot=false;for(let i=0;i<150;i++){__g.keys.ArrowDown=true;__g.step();if(__g.pl.caught>0)caught=true;if(R0.st==='spot'||R0.st==='chase')spot=true}__g.keys.ArrowDown=false;return {caught,spot,hid:__g.pl.hidden}});
+  ok('hiding behind a barrel avoids detection',!r.caught&&!r.spot&&r.hid,JSON.stringify(r));
+  // 8. caught: unsafe followers go back to work, safe ones stay
+  r=await R(()=>{place(0,10,10,3);freeze();run(80,{e:1});const g=__g.grots[0];__g.catchPlayer(__g.runs[0]);for(let i=0;i<120;i++)__g.step();return {st:g.st,n:__g.followers.length,x:__g.pl.x/16}});
+  ok('caught: unsafe follower returns to work, player respawns',r.st==='work'&&r.n===0&&r.x<5,JSON.stringify(r));
+  // 9. exit needs a follower
+  r=await R(()=>{place(0,81,10,3);freeze();for(let i=0;i<10;i++)__g.step();const m1=__g.mode;const g=__g.grots[0];g.st='follow';__g.followers.push(g);for(let i=0;i<10;i++)__g.step();return {m1,m2:__g.mode,info:__g.clearInfo}});
+  ok('exit only works with a freed grot',r.m1==='play'&&r.m2==='clear',JSON.stringify(r));
+  // 10. Kan: enter, blocked by crate, smash, jump gap
+  r=await R(()=>{place(2,29,10,3);freeze();__g.pressed.KeyE=true;__g.step();const kan1=__g.pl.kan;
+      const P=__g.pl;P.x=38*16;P.y=10*16-16;P.vx=0;for(let i=0;i<30;i++){__g.keys.ArrowRight=true;__g.step()}const blockedX=__g.pl.x;const crate=__g.tileAt(40,10);
+      for(let i=0;i<30;i++){__g.keys.ArrowRight=true;__g.keys.KeyE=true;__g.step()}__g.keys.ArrowRight=false;__g.keys.KeyE=false;
+      return {kan1,blockedX:blockedX/16,crateBefore:crate,crateAfter:__g.tileAt(40,10),h:__g.pl.h}});
+  ok('Kan: enter, crate blocks until smashed',r.kan1&&r.crateBefore==='c'&&r.crateAfter==='.'&&r.blockedX<40,JSON.stringify(r));
+  r=await R(()=>{place(2,59,10,0);freeze();__g.setKan(true);const P=__g.pl;P.x=59*16;P.y=11*16-26;let fell=false;for(let i=0;i<260;i++){const edge=62*16;__g.keys.ArrowRight=true;const near=P.x+P.w>edge-4;__g.keys.Space=near;if(near&&P.onG)__g.pressed.Space=true;__g.step();if(P.y>13*16)fell=true}__g.keys.ArrowRight=false;__g.keys.Space=false;return {x:__g.pl.x/16,fell}});
+  ok('Kan jumps the 2-tile gap',!r.fell&&r.x>64,JSON.stringify(r));
+  // 11. runtherd flees from Kan and can not catch it
+  r=await R(()=>{place(2,70,10,0);freeze();__g.setKan(true);const R0=__g.runs[1];R0.x=72*16;R0.y=11*16-24;let caught=false,fled=false;for(let i=0;i<150;i++){__g.step();if(__g.pl.caught>0)caught=true;if(R0.st==='flee')fled=true}return {caught,fled}});
+  ok('runtherd flees a Kan',!r.caught&&r.fled,JSON.stringify(r));
+  console.log(res.join('\n'));console.log('errors:',errs);await b.close();
+})();

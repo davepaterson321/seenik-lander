@@ -1,0 +1,44 @@
+# The Great Grot Escape - a grot platformer
+
+Single-file HTML5 canvas platformer (`index.html`, no build, no assets: all art and audio generated in code), in the same
+8/16-bit style as `games/past-eight-oclock` (Winky). You are a small grot sneaking round an ork scrapyard, talking other
+grots out of their chores and leading them to the exit door. Non-violent: nothing dies, the Runtherd just sends you back.
+Fan-made prototype; the Warhammer 40,000 setting belongs to Games Workshop, so keep any shared link private.
+
+## Run / test
+Open `index.html` in a browser. Headless checks in `tests/` (Playwright, `node tests/<file>.cjs [outdir]`):
+`reach.cjs` (tile-grid reachability of every grot/exit), `physics.cjs` (13 mechanic checks through the real loop),
+`flow.cjs` (title -> play -> pause, touch layout), `smoke.cjs`/`sprites.cjs`/`shots.cjs` (screenshots).
+Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), step(), keys, pressed ...).
+
+## Architecture cheat-sheet
+- Canvas 320x180 (16:9) scaled with CSS, 60 fps fixed step. Tile `T=16`. Levels are built in code by `B(w,h,fn)` with
+  helpers `rect/put/puts/plat/ground/pit`; the char legend below is scanned in `loadLevel` (column-major order).
+- Sprites are drawn with rect calls (`grotDraw`, `runtherdDraw`, `squigDraw`, `orkDraw`, `kanDraw`) into cached canvases
+  with an auto outline (`spr`), placed with `blit(c, centreX, bottomY, face)`. Font is the Winky bitmap font.
+- Followers replay the player's position history (`hist`), 11 frames apart, so they hop when you hop.
+- Level legend: `#` solid, `=` one-way plank, `P` start, `G` grot, `H` stubborn grot (2 teef), `R` Runtherd+squig,
+  `O` ork boy, `b` hiding barrel, `q/w/e` floor pad opens gate `Q/W/E`, `C` checkpoint, `X` exit, `t` tooth coin,
+  `v` steam vent, `K` Killa Kan, `c` smashable crate. Patrol bounds come from `runB` / `orkB` (tile columns) per level.
+
+## Decisions log
+- Controls: arrows/AD move, Space/W/Up jump (variable height), hold E (or Z/J/X) to talk, Down at a barrel to hide,
+  P/Esc pause, R restart level, M mute. Touch: left/right/hide/jump/talk/pause buttons.
+- Talking: hold E near a grot ~0.9 s (stubborn grots 1.6 s and need 2 teef paid first). Freed grots trail you.
+- Caught (Runtherd or squig): respawn at last checkpoint; followers freed since that checkpoint go back to work, followers
+  present when you touched a checkpoint are "safe". Falling in a pit just respawns you (followers kept). Paid teef stay paid.
+- Runtherd: vision cone ~115 px forwards at similar height, blocked by walls; hidden players are never seen or caught.
+  Squig lunge is jumpable. Ork boys only shove (no catch) and cannot touch a Kan. Runtherds flee from a Kan.
+- Exit needs at least one follower. Stars: all grots = 3, >=60% = 2, otherwise 1. Best stars saved in localStorage `grotBest`.
+- Hero jump ~3.9 tiles, 3-tile gaps are fine. Kan jump ~2.6 tiles, 2-tile gaps; Kan smashes crates by holding E.
+- Levels: 1 The Shell Shop (teach talk/teef/pad/hide, high road), 2 Dakka Foundry (steam vents, catwalks, two Runtherds),
+  3 Killa Kan Korral (stealth, climb into a Kan, smash cages and barricades).
+
+## Ideas not built yet
+- Squig pit (bouncy squigs), Mek's workshop (moving gears), conveyor belts, Kan stomp-to-press heavy pads,
+  a grot-only vent shaft (too small for Kan), night sneaking with searchlights, a boss Runtherd, grot-speak dialogue
+  between levels, level 4+ with more eras of camp, proper music per level.
+
+## Process notes
+- Keep `index.html` the single source of truth and in sync with the published artifact. Run `reach.cjs` after editing a
+  level and `physics.cjs` after changing movement.
