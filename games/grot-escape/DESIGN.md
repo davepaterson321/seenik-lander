@@ -59,3 +59,13 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 ## Process notes
 - Keep `index.html` the single source of truth and in sync with the published artifact. Run `reach.cjs` after editing a
   level and `physics.cjs` after changing movement.
+
+## Round 3 (playtest feedback: shooting, threat, intro, hiding bug)
+
+- **Runtherd/ork patrol bug**: a Runtherd that had chased past his patrol bounds flipped direction forever (bounds test always true) and stood at the barrel. Now outside-bounds entities walk back toward the zone (`patrolWalk` for orks; same logic inline for Runtherds; `search` also walks home), and chase `dir` only updates when |dx|>6.
+- **Kan combat**: Kan hitbox 22x30 (`KW`,`KH`), `KANHP`=6. Fire = Down/S/F/K (touch button relabels HIDE -> FIRE in a Kan). Bullets hit orks/Runtherds, crates take 3 shots (upper row only; E saw smashes the whole stack and also damages foes). Wrecked Kan (hp 0) respawns whole at the last checkpoint; checkpoints also repair.
+- **Orks** (Kan levels): states patrol/charge/attack(telegraph '!')/ko. `O` ork hp5, `N` Nob hp14 (tinted, 1.22x, hits for 2). KO'd foes lie down with stars and drop teef (`fall` physics). Orks still only shove the on-foot hero.
+- **Difficulty**: per-level `tm` (talk time multiplier), `hc`/`jc` (stubborn `H` / very stubborn `J` teef cost), `loud` (talking within 100px alerts Runtherds). Teef scarcer on L1/L2; on L3/L4 you must shoot things for teef.
+- **Levels**: L3 reworked, L4 THE WAAAGH GATE added (theme index 3).
+- **Kan sprite** redrawn from the miniature photo (red hull, yellow flame teeth, spiked shoulders, open cockpit with goggled driver, buzzsaw arm, dakka gun with rokkit).
+- **Intro story**: canvas is now 768x432 with a 2x transform for the pixel-art game; `mode==='story'` draws at 1x with smoothing on (vector-style scenes, typewriter captions, ENTER next, ESC skip, auto-advance). `__g.story = {i,t}` jumps to a scene for screenshots.

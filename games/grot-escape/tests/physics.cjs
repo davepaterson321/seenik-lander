@@ -25,8 +25,8 @@ const { chromium } = require('playwright');
   r=await R(()=>{place(0,10,10,3);freeze();run(80,{e:1});const g=__g.grots[0];return {st:g.st,n:__g.followers.length}});
   ok('holding E persuades a grot',r.st==='follow'&&r.n===1,JSON.stringify(r));
   // 5. stubborn grot needs teef
-  r=await R(()=>{place(0,39,10,3);freeze();const h=__g.grots.find(g=>g.cost>0);run(150,{e:1});const a=h.st;__g.teef=3;run(150,{e:1});return {before:a,after:h.st,teefLeft:__g.teef}});
-  ok('stubborn grot refuses without teef, joins and takes 2 teef',r.before==='work'&&r.after==='follow'&&r.teefLeft===1,JSON.stringify(r));
+  r=await R(()=>{place(0,39,10,3);freeze();const h=__g.grots.find(g=>g.cost>0);run(150,{e:1});const a=h.st;__g.teef=4;run(150,{e:1});return {before:a,after:h.st,teefLeft:__g.teef}});
+  ok('stubborn grot refuses without teef, joins and takes 3 teef',r.before==='work'&&r.after==='follow'&&r.teefLeft===1,JSON.stringify(r));
   // 6. pad opens gate
   r=await R(()=>{place(0,45,7,3);freeze();const before=__g.tileAt(50,5);for(let i=0;i<40;i++)__g.step();return {before,after:__g.tileAt(50,5),on:!!__g.padOn.q}});
   ok('pad opens gate',r.before==='Q'&&r.after==='.'&&r.on,JSON.stringify(r));
@@ -47,7 +47,7 @@ const { chromium } = require('playwright');
       for(let i=0;i<30;i++){__g.keys.ArrowRight=true;__g.keys.KeyE=true;__g.step()}__g.keys.ArrowRight=false;__g.keys.KeyE=false;
       return {kan1,blockedX:blockedX/16,crateBefore:crate,crateAfter:__g.tileAt(40,10),h:__g.pl.h}});
   ok('Kan: enter, crate blocks until smashed',r.kan1&&r.crateBefore==='c'&&r.crateAfter==='.'&&r.blockedX<40,JSON.stringify(r));
-  r=await R(()=>{place(2,59,10,0);freeze();__g.setKan(true);const P=__g.pl;P.x=59*16;P.y=11*16-26;let fell=false;for(let i=0;i<260;i++){const edge=62*16;__g.keys.ArrowRight=true;const near=P.x+P.w>edge-4;__g.keys.Space=near;if(near&&P.onG)__g.pressed.Space=true;__g.step();if(P.y>13*16)fell=true}__g.keys.ArrowRight=false;__g.keys.Space=false;return {x:__g.pl.x/16,fell}});
+  r=await R(()=>{place(2,59,10,0);freeze();__g.setKan(true);const P=__g.pl;P.x=59*16;P.y=11*16-__g.KH;let fell=false;for(let i=0;i<260;i++){const edge=62*16;__g.keys.ArrowRight=true;const near=P.x+P.w>edge-4;__g.keys.Space=near;if(near&&P.onG)__g.pressed.Space=true;__g.step();if(P.y>13*16)fell=true}__g.keys.ArrowRight=false;__g.keys.Space=false;return {x:__g.pl.x/16,fell}});
   ok('Kan jumps the 2-tile gap',!r.fell&&r.x>64,JSON.stringify(r));
   // 11. runtherd flees from Kan and can not catch it
   r=await R(()=>{place(2,70,10,0);freeze();__g.setKan(true);const R0=__g.runs[1];R0.x=72*16;R0.y=11*16-24;let caught=false,fled=false;for(let i=0;i<150;i++){__g.step();if(__g.pl.caught>0)caught=true;if(R0.st==='flee')fled=true}return {caught,fled}});
@@ -60,5 +60,31 @@ const { chromium } = require('playwright');
   // 13. hold E (talk) at a barrel hides, with no grot nearby
   r=await R(()=>{place(0,67,10,3);freeze();__g.keys.KeyE=true;for(let i=0;i<5;i++)__g.step();const h=__g.pl.hidden;__g.keys.KeyE=false;return {h}});
   ok('holding talk at a barrel also hides',r.h,JSON.stringify(r));
+  // 14. shooting: Kan shoots an ork, ork charges, gets knocked out, drops teef
+  r=await R(()=>{place(2,38,10,0);__g.runs.forEach(x=>{x.x=-9999});__g.setKan(true);const P=__g.pl;P.x=41*16;P.y=11*16-__g.KH;P.face=1;P.inv=0;
+      const o=__g.orks[0];o.x=46*16;o.y=11*16-o.h;let charged=false,lowest=__g.pl.hp;
+      for(let i=0;i<260&&o.st!=='ko';i++){__g.keys.ArrowDown=true;__g.step();if(o.st==='charge'||o.st==='attack')charged=true;lowest=Math.min(lowest,__g.pl.hp)}__g.keys.ArrowDown=false;
+      for(let i=0;i<80;i++)__g.step();
+      return {st:o.st,hp:o.hp,charged,ko:__g.koCount,drops:__g.teef,tiles:0,planted:__g.pl.hp>0}});
+  ok('Kan shoots an ork: it charges, is knocked out, KO counted',r.st==='ko'&&r.charged&&r.ko>=1&&r.planted,JSON.stringify(r));
+  r=await R(()=>{const before=__g.teef;const P=__g.pl;const o=__g.orks[0];P.y=11*16-__g.KH;P.inv=999;for(let i=0;i<120;i++){P.x=o.x-30+i;P.vx=0;P.y=11*16-__g.KH;__g.step()}return {before,after:__g.teef}});
+  ok('knocked-out ork drops teef that can be collected',r.after-r.before>=2,JSON.stringify(r));
+  // 15. ork hits the Kan; wreck + respawn restores a full Kan
+  r=await R(()=>{place(2,38,10,0);__g.runs.forEach(x=>{x.x=-9999});__g.setKan(true);__g.spawn.kan=true;__g.spawn.x=35*16+3;__g.spawn.y=10*16+3;const P=__g.pl;P.x=44*16;P.y=11*16-__g.KH;P.inv=0;
+      const o=__g.orks[1];o.x=P.x+30;o.y=11*16-o.h;o.dir=-1;const hp0=P.hp;for(let i=0;i<120;i++)__g.step();const hp1=P.hp;
+      for(let i=0;i<8;i++){P.inv=0;__g.kanHit(1,1)}const wreck=P.wreck&&P.caught>0;for(let i=0;i<130;i++)__g.step();
+      return {hp0,hp1,wreck,hpAfter:P.hp,kan:P.kan,onG:P.onG,bottom:(P.y+P.h)/16}});
+  ok('ork hurts the Kan; wrecked Kan respawns whole at checkpoint',r.hp1<r.hp0&&r.wreck&&(r.hp1<r.hp0&&r.wreck&&r.kan&&r.hpAfter===6&&r.onG),JSON.stringify(r));
+  // 16. Runtherd that chased out of his zone walks back (does not stay at the barrel)
+  r=await R(()=>{place(0,40,10,3);const R0=__g.runs[0];R0.x=R0.b1+70;R0.y=11*16-24;R0.st='patrol';R0.wait=0;R0.dir=1;for(let i=0;i<500;i++)__g.step();return {x:R0.x,b1:R0.b1,b0:R0.b0}});
+  ok('Runtherd outside his zone walks back inside',r.x+14<=r.b1+2&&r.x>=r.b0-2,JSON.stringify(r));
+  // 17. shooting a Runtherd knocks him out
+  r=await R(()=>{place(2,12,10,0);__g.orks.forEach(x=>{x.x=-9999});__g.setKan(true);const P=__g.pl;P.x=10*16;P.y=11*16-__g.KH;P.face=1;const R0=__g.runs[0];R0.x=17*16;R0.y=11*16-24;
+      for(let i=0;i<200&&R0.st!=='ko';i++){__g.keys.ArrowDown=true;__g.step()}__g.keys.ArrowDown=false;return {st:R0.st}});
+  ok('Kan can shoot a Runtherd',r.st==='ko',JSON.stringify(r));
+  // 18. a crate takes three bullets
+  r=await R(()=>{place(2,34,10,0);__g.runs.forEach(x=>{x.x=-9999});__g.orks.forEach(x=>{x.x=-9999});__g.setKan(true);const P=__g.pl;P.x=36*16;P.y=11*16-__g.KH;P.face=1;const before=__g.tileAt(40,9);
+      for(let i=0;i<60;i++){__g.keys.ArrowDown=true;__g.step()}__g.keys.ArrowDown=false;return {before,after:__g.tileAt(40,9)}});
+  ok('bullets break a crate',r.before==='c'&&r.after==='.',JSON.stringify(r));
   console.log(res.join('\n'));console.log('errors:',errs);await b.close();
 })();

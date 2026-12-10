@@ -5,12 +5,12 @@ const { chromium } = require('playwright');
   const b=await chromium.launch();const p=await b.newPage();
   await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(300);
   let fail=0;
-  for(let i=0;i<3;i++){
+  for(let i=0;i<4;i++){
     const d=await p.evaluate(i=>{__g.loadLevel(i);const g=__g;
       return {grid:g.grid.map(r=>r.join('')),pl:[Math.floor((g.pl.x+5)/16),Math.floor((g.pl.y+12)/16)],
         grots:g.grots.map(o=>[Math.floor((o.x+5)/16),Math.floor((o.y+12)/16)]),
         exit:[Math.floor((g.exitT.x+8)/16),Math.floor((g.exitT.y-1)/16)],
-        kan:g.kanE?[Math.floor((g.kanE.x+10)/16),Math.floor((g.kanE.y+25)/16)]:null,
+        kan:g.kanE?[Math.floor((g.kanE.x+g.kanE.w/2)/16),Math.floor((g.kanE.y+g.kanE.h-1)/16)]:null,
         vents:g.vents.map(v=>[v.x,v.y])}},i);
     const H=d.grid.length,Wd=d.grid[0].length;
     const mk=(open,crateOpen)=>(x,y)=>{if(x<0||x>=Wd||y<0)return true;if(y>=H)return false;const c=d.grid[y][x];
@@ -44,9 +44,9 @@ const { chromium } = require('playwright');
     };
     const near=(seen,[x,y])=>[0,1,2].some(dy=>[-1,0,1].some(dx=>seen.has((x+dx)+','+(y-dy+0))));
     let seen=reach(d.pl,false,false),line=[];
-    let pre=i===2;
+    
     let startKan=null,seenK=null;
-    if(i===2){ // hero must reach kan; then kan reaches everything with crates open
+    if(i>=2){ // hero must reach kan; then kan reaches everything with crates open
       const okK=near(seen,d.kan);line.push('heroReachesKan:'+okK);if(!okK)fail++;
       seenK=reach(d.kan,true,true);
     }
