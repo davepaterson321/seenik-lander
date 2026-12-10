@@ -74,3 +74,11 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 
 - **Touch**: virtual thumb stick (bottom-left; left/right to move, push up to jump) plus small JUMP / TALK / FIRE-HIDE buttons at the right edge. Stick state lives in `tch.s_*`.
 - **More pressure**: Kan hits stun for 16 frames and knock back harder; L3 gains orks behind/around the Kan (cols 33, 65, 90) and L4 gains orks at 38, 57, 77 and a Nob guarding the exit behind the crate wall. Tests must freeze enemies with `st='ko'` (patrolWalk snaps out-of-bounds enemies back home).
+
+## Round 5: stick, power axe, stikkbombs, KO fade
+- Thumb stick only sets left/right/down (hide). Jumping is the JUMP button only, so no accidental jumps.
+- Choppa weapon is now a power axe (haft, double-bit head, cyan glow edge) instead of the slab blade.
+- New `bomb` ork weapon (1/3 of orks by position hash): lobs a stikkbomb (pot on a stick) that lands, ticks ~110 frames (red blink + danger ring in last ~50), then explodes (radius 46; hurts the Kan, breaks crates, shakes camera). State in `bombs`/`blasts`, reset on load/respawn.
+- KO'd orks/Runtherds lie down, fade from koT>115 and vanish after koT>175, so the field stays readable and hidden grots show.
+- Tests #20 (stikkbomb) and #21 (KO fade) added.
+- Next (not started): grots doing tasks (e.g. spanner next to non-solid power-armour scenery).

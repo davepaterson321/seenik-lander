@@ -93,5 +93,12 @@ const { chromium } = require('playwright');
   r=await R(()=>{__g.loadLevel(3);__g.introT=0;__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});const o=__g.orks.find(q=>Math.abs(q.x-88*16)<24);o.wp='shoota';__g.setKan(true);const P=__g.pl;P.x=95*16;P.y=11*16-__g.KH;P.inv=0;const hp0=P.hp;
       let shots=0,lo=99;for(let i=0;i<500;i++){__g.step();if(__g.ebul.length)shots++;lo=Math.min(lo,P.hp)}return {shots,hp0,hp:lo}});
   ok('shoota ork fires at the Kan from across the gap',r.shots>0&&r.hp<r.hp0,JSON.stringify(r));
+  // 20. bomb thrower: lobs a stikkbomb, it ticks then explodes and hurts a Kan standing close
+  r=await R(()=>{__g.loadLevel(3);__g.introT=0;__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});const o=__g.orks.find(q=>Math.abs(q.x-88*16)<24);o.wp='bomb';__g.setKan(true);const P=__g.pl;P.x=95*16;P.y=11*16-__g.KH;P.inv=0;
+      let thrown=false,fused=false,lo=99;for(let i=0;i<700;i++){__g.step();if(__g.bombs.length)thrown=true;if(__g.bombs.some(b=>b.fuse>0))fused=true;lo=Math.min(lo,__g.pl.hp);P.x=95*16}return {thrown,fused,lo}});
+  ok('ork lobs a stikkbomb that lands, ticks and explodes',r.thrown&&r.fused&&r.lo<6,JSON.stringify(r));
+  // 21. knocked-out orks fade away
+  r=await R(()=>{__g.loadLevel(2);__g.introT=0;const o=__g.orks[0];__g.hitOrk(o,99,1);for(let i=0;i<200;i++)__g.step();return {st:o.st,koT:o.koT}});
+  ok('KO ork lies down then is gone (koT>175)',r.st==='ko'&&r.koT>175,JSON.stringify(r));
   console.log(res.join('\n'));console.log('errors:',errs);await b.close();
 })();
