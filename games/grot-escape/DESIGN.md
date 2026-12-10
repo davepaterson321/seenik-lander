@@ -43,6 +43,14 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - Levels: 1 The Shell Shop (teach talk/teef/pad/hide, high road), 2 Dakka Foundry (steam vents, catwalks, two Runtherds),
   3 Killa Kan Korral (stealth, climb into a Kan, smash cages and barricades).
 
+- Playtest fixes (user feedback 2026-12-10): after being caught the Runtherd now returns to his start spot and the grot gets
+  2.5 s of protection (`pl.inv`, blinking), because he used to stand on the checkpoint and re-catch forever. Checkpoints were
+  moved out of Runtherd sight lines. Hide works with Down/S **or** holding Talk (E) at a barrel; touch has a big green
+  HIDE button, and touch controls also show automatically on coarse-pointer devices. Prompts: "HOLD E TO TALK" over any
+  grot you stand next to, "NEEDS n TEEF - YOU HAVE m" / "HOLD E: PAY n TEEF" over stubborn ones, a bobbing arrow + "HOLD DOWN"
+  over barrels when a Runtherd is on the level, and a faint vision cone in front of each Runtherd (turns red when alerted).
+  Lesson: the game must say what to do; players did not know why to hide or that talking is a held button.
+
 ## Ideas not built yet
 - Squig pit (bouncy squigs), Mek's workshop (moving gears), conveyor belts, Kan stomp-to-press heavy pads,
   a grot-only vent shaft (too small for Kan), night sneaking with searchlights, a boss Runtherd, grot-speak dialogue

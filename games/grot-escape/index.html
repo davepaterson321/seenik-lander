@@ -17,7 +17,8 @@
     border:2px solid rgba(255,255,255,.4);border-radius:16px;font:bold 17px monospace;
     touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer;width:74px;height:74px}
   #touch button.on{background:rgba(160,255,90,.5)}
-  #tl{left:14px;bottom:20px}#tr{left:104px;bottom:20px}#td{left:59px;bottom:104px;width:60px;height:50px}
+  @media (pointer:coarse){#touch{display:block}}
+  #tl{left:14px;bottom:20px}#tr{left:104px;bottom:20px}#td{right:104px;bottom:104px;width:74px;height:56px;border-color:rgba(160,255,90,.7)!important}
   #tj{right:14px;bottom:20px}#ta{right:104px;bottom:20px;border-radius:50%}
   #tp{right:14px;top:10px;width:48px!important;height:36px!important;font-size:13px!important;border-radius:8px!important}
 </style>
@@ -26,7 +27,7 @@
 <div id="wrap"><canvas id="c" width="384" height="216" tabindex="0"></canvas></div>
 <div id="touch">
   <button id="tl" data-k="left">&lt;</button><button id="tr" data-k="right">&gt;</button>
-  <button id="td" data-k="down">HIDE</button>
+  <button id="td" data-k="down">&#9660; HIDE</button>
   <button id="tj" data-k="jump">JUMP</button><button id="ta" data-k="act">TALK</button>
   <button id="tp" data-k="pause">II</button>
 </div>
@@ -539,16 +540,16 @@ function B(w,h,fn){
 }
 const LEVELS=[
  {name:'THE SHELL SHOP',blurb:'FREE THE GROTS. FIND THE EXIT.',theme:0,w:84,h:14,
-  runB:[[69,78]],orkB:[[53,65]],
+  runB:[[69,78]],orkB:[[51,58]],
   hints:[[1,9,'ARROWS OR A D TO MOVE    SPACE OR W TO JUMP'],[9,14,'STAND NEXT TO A GROT AND HOLD E TO TALK'],[22,25,'JUMP THE GAP'],
          [37,41,'STUBBORN GROTS WANT TEEF FIRST'],[41,46,'STEP ON THE PAD TO OPEN THE GATE'],
-         [60,65,'PRESS DOWN BY A BARREL TO HIDE FROM THE RUNTHERD'],[65,69,'OR TAKE THE HIGH ROAD OVER THE TOP']],
+         [56,60,'A RUNTHERD! HE CATCHES GROTS. HIDE OR SNEAK'],[60,65,'HOLD DOWN AT A BARREL TO HIDE FROM HIM'],[65,69,'OR TAKE THE HIGH ROAD OVER THE TOP']],
   build(b){
     b.ground(11);b.pit(26,3,11);
     b.put(3,10,'P');b.put(11,10,'G');b.puts([14,15],10,'t');b.plat(20,9,4);b.puts([21,22],8,'t');
     b.put(31,10,'C');b.put(35,10,'G');b.puts([33,34],10,'t');b.puts([37,38],10,'t');b.put(40,10,'H');
     b.plat(44,9,4);b.put(45,8,'q');b.rect(50,1,1,10,'Q');
-    b.put(56,10,'O');b.put(62,10,'C');b.puts([58,60],10,'t');
+    b.put(55,10,'O');b.put(60,10,'C');b.puts([58,60],10,'t');
     b.puts([67,73],10,'b');b.put(71,10,'R');
     b.plat(64,9,2);b.plat(67,7,14);b.put(74,6,'G');b.puts([70,72,78],6,'t');b.put(76,10,'G');
     b.put(81,10,'X');
@@ -556,7 +557,7 @@ const LEVELS=[
  {name:'DAKKA FOUNDRY',blurb:'STEAM VENTS WILL LIFT YOU.',theme:1,w:96,h:16,
   runB:[[64,76],[87,92]],orkB:[[32,43]],
   hints:[[2,8,'STEAM VENTS BLAST YOU UPWARDS'],[28,32,'ORKS SHOVE. GO OVER OR TIME IT'],
-         [46,50,'THE PAD IS UP HIGH. USE THE VENT'],[60,65,'HIDE, OR TAKE THE CATWALK']],
+         [46,50,'THE PAD IS UP HIGH. USE THE VENT'],[58,65,'RUNTHERD! HOLD DOWN AT A BARREL TO HIDE']],
   build(b){
     b.ground(13);b.pit(24,3,13);
     b.put(3,12,'P');b.put(9,12,'v');b.plat(6,8,8);b.put(9,7,'G');b.puts([7,12],7,'t');b.puts([15,16],12,'t');
@@ -564,17 +565,17 @@ const LEVELS=[
     b.put(37,12,'O');b.plat(33,10,10);b.puts([35,38,41],9,'t');
     b.put(46,12,'H');b.puts([44,45],12,'t');
     b.put(52,12,'v');b.plat(50,8,6);b.put(53,7,'q');b.rect(58,1,1,12,'Q');
-    b.put(60,12,'C');
+    b.put(56,12,'C');
     b.puts([62,68,74],12,'b');b.put(70,12,'R');
     b.plat(60,10,2);b.plat(63,8,2);b.plat(66,6,12);b.put(72,5,'G');b.puts([68,71,74],5,'t');b.put(77,5,'w');
     b.put(68,12,'G');b.rect(84,1,1,12,'W');
-    b.put(86,12,'C');
+    b.put(82,12,'C');
     b.put(87,12,'v');b.plat(86,8,7);b.put(90,7,'G');b.puts([88,92],7,'t');
     b.puts([85,91],12,'b');b.put(89,12,'R');b.put(93,12,'X');
   }},
  {name:'KILLA KAN KORRAL',blurb:'THERE IS A KAN. CLIMB IN.',theme:2,w:96,h:14,
   runB:[[12,24],[68,78]],orkB:[[43,52],[79,83]],
-  hints:[[1,8,'SNEAK: HIDE BEHIND BARRELS WITH DOWN'],[27,31,'STAND BY THE KAN AND PRESS E TO CLIMB IN'],
+  hints:[[1,8,'RUNTHERD AHEAD. HOLD DOWN AT A BARREL TO HIDE'],[27,31,'STAND BY THE KAN AND PRESS E TO CLIMB IN'],
          [33,40,'HOLD E TO SMASH CRATES. YOU ARE BIG NOW'],[44,52,'ORKS CANT HURT YOU IN A KAN'],
          [58,61,'THE KAN JUMPS LOW. JUST THE ONE GAP'],[66,70,'RUNTHERDS RUN FROM A KAN']],
   build(b){
@@ -593,6 +594,8 @@ const LEVELS=[
 ];
 
 /* ------------------------------------------------------------ input */
+const isTouch=()=>document.body.classList.contains('touch')||(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+const tt=t=>isTouch()?t.replace('HOLD DOWN','HOLD HIDE').replace('HOLD E','HOLD TALK').replace('PRESS E','TAP TALK').replace(/ARROWS OR A D TO MOVE +SPACE OR W TO JUMP/,'USE THE ARROW AND JUMP BUTTONS').replace('PRESS DOWN','HOLD HIDE'):t;
 const keys={},pressed={};
 const KMAP={left:['ArrowLeft','KeyA'],right:['ArrowRight','KeyD'],down:['ArrowDown','KeyS'],jump:['Space','ArrowUp','KeyW'],act:['KeyE','KeyZ','KeyJ','KeyX']};
 const tch={};
@@ -639,7 +642,7 @@ function loadLevel(i){
     const c=grid[y][x],fx=x*T,fy=(y+1)*T;
     if(c==='P'){spawn={x:fx+3,y:fy-13,kan:false};grid[y][x]='.'}
     else if(c==='G'||c==='H'){grots.push({x:fx+3,y:fy-13,w:10,h:13,hx:fx+3,hy:fy-13,st:'work',prog:0,need:c==='H'?1.6:0.9,cost:c==='H'?2:0,paid:false,v:['a','b','c','d'][gi%4],kind:gi%3,face:hsh(x,y)>.5?1:-1,say:'',sayT:0,safe:false,seed:gi*7,pose:0,px:0,id:gi});gi++;grid[y][x]='.'}
-    else if(c==='R'){const bd=LV.runB[rI++]||[x-5,x+5];runs.push({x:fx+1,y:fy-24,w:14,h:24,dir:-1,st:'patrol',t:0,b0:bd[0]*T,b1:(bd[1]+1)*T,sq:0,lunge:0,cool:0,say:'',sayT:0,wait:0,lost:0,pose:0});grid[y][x]='.'}
+    else if(c==='R'){const bd=LV.runB[rI++]||[x-5,x+5];runs.push({hx:fx+1,hdir:-1,x:fx+1,y:fy-24,w:14,h:24,dir:-1,st:'patrol',t:0,b0:bd[0]*T,b1:(bd[1]+1)*T,sq:0,lunge:0,cool:0,say:'',sayT:0,wait:0,lost:0,pose:0});grid[y][x]='.'}
     else if(c==='O'||c==='o'){const bd=LV.orkB[oI++]||[x-4,x+4];orks.push({x:fx,y:fy-28,w:20,h:28,dir:1,b0:bd[0]*T,b1:(bd[1]+1)*T,say:'',sayT:0,t:Math.floor(hsh(x,y)*300),pose:0,mood:0});grid[y][x]='.'}
     else if(c==='t'){teefs.push({x:fx+4,y:y*T+5,got:false,s:hsh(x,y)});grid[y][x]='.'}
     else if(c==='K'){kanE={x:fx-2,y:fy-26,w:20,h:26,sx:fx-2,sy:fy-26,taken:false};grid[y][x]='.'}
@@ -649,7 +652,7 @@ function loadLevel(i){
   }
   grots.total=grots.length;
   mkTiles(TH[LV.theme]);mkProps(TH[LV.theme]);mkBg(TH[LV.theme]);genDecor();
-  pl={x:spawn.x,y:spawn.y,w:10,h:13,vx:0,vy:0,onG:false,face:1,coy:0,jb:0,kan:false,hidden:false,caught:0,stun:0,smash:0,smashCd:0,pose:0,walkT:0,prevVy:0,talkT:0};
+  pl={inv:0,x:spawn.x,y:spawn.y,w:10,h:13,vx:0,vy:0,onG:false,face:1,coy:0,jb:0,kan:false,hidden:false,caught:0,stun:0,smash:0,smashCd:0,pose:0,walkT:0,prevVy:0,talkT:0};
   respawnFill();cam.x=clamp(pl.x-W/2,0,MW*T-W);cam.y=clamp(pl.y-H/2,0,MH*T-H);
   introT=170;levelFrame=0;hintTxt='';mode='play';
 }
@@ -707,7 +710,7 @@ function toast(t,f=110){msgs.push({t,f,m:f})}
 
 /* ------------------------------------------------------------ update: play */
 function catchPlayer(by){
-  if(pl.caught||pl.kan)return;
+  if(pl.caught||pl.kan||pl.inv>0)return;
   pl.caught=90;pl.vx=0;sfx('caught');say(by,'BACK TA WORK, GROT!',80);
   cam.shake=8;burst(pl.x+5,pl.y+6,10,['#ffe14a','#fff'],2,18);
 }
@@ -720,19 +723,22 @@ function doRespawn(){
   for(const g of followers.slice()){
     if(!g.safe){g.st='work';g.prog=0;g.x=g.hx;g.y=g.hy;g.sayT=0;followers.splice(followers.indexOf(g),1)}
   }
-  for(const r of runs){r.st='patrol';r.sq=0;r.lunge=0;r.lost=0}
+  for(const r of runs){r.st='patrol';r.sq=0;r.lunge=0;r.lost=0;r.x=r.hx;r.dir=r.hdir;r.wait=70;r.sayT=0}
+  pl.inv=150;
   respawnFill();
 }
 function updPlayer(){
   const P=pl;
   if(P.caught){P.caught--;P.vy=Math.min(P.vy+.3,6);moveY(P,P.vy);if(P.caught===0)doRespawn();return}
   if(introT>0)introT--;
+  if(P.inv>0)P.inv--;
   const kan=P.kan;
   P.talkT=Math.max(0,P.talkT-1);P.smashCd=Math.max(0,P.smashCd-1);if(P.smash>0)P.smash--;
   let nearBarrel=false;
   {const cx=Math.floor((P.x+P.w/2)/T),fy=Math.floor((P.y+P.h-2)/T);nearBarrel=tileAt(cx,fy)==='b'}
   const wasHid=P.hidden;
-  P.hidden=!kan&&nearBarrel&&P.onG&&held('down');
+  const grotNear=grots.some(g=>g.st==='work'&&Math.abs((g.x+g.w/2)-(P.x+P.w/2))<30&&Math.abs((g.y+g.h)-(P.y+P.h))<22);
+  P.hidden=!kan&&nearBarrel&&P.onG&&(held('down')||(held('act')&&!grotNear));
   if(P.hidden&&!wasHid)burst(P.x+5,P.y+8,4,['#4a3a2a'],.8,12);
   let ax=0;if(!P.hidden&&!P.stun){if(held('left'))ax--;if(held('right'))ax++}
   const sp=kan?1.2:1.75;
@@ -852,7 +858,7 @@ function updRunterd(r){
     }else if(r.st==='flee')r.st='patrol';
   }
   const dx=pc.x-rc.x,dy=Math.abs(pc.y-rc.y);
-  const see=!P.hidden&&!P.caught&&!P.kan&&dy<30&&((dx*r.dir>0&&Math.abs(dx)<115)||Math.abs(dx)<14)&&los(rc.x,rc.y,pc.x,pc.y);
+  const see=!P.hidden&&!P.caught&&!P.kan&&P.inv<=0&&dy<30&&((dx*r.dir>0&&Math.abs(dx)<115)||Math.abs(dx)<14)&&los(rc.x,rc.y,pc.x,pc.y);
   if(r.st==='patrol'){
     if(r.wait>0){r.wait--;r.pose=0}
     else{
@@ -879,7 +885,7 @@ function updRunterd(r){
   if(r.lunge>0){r.lunge--;r.sq=Math.min(46,r.sq+4)}else r.sq=Math.max(0,r.sq-2);
   const sx=r.dir>0?r.x+r.w+8+r.sq:r.x-8-r.sq-14;
   r.sqRect={x:sx,y:r.y+r.h-10,w:14,h:10};
-  if(!P.caught&&!P.kan&&!P.hidden&&(r.st==='chase'||r.st==='spot'||r.st==='search'||r.st==='patrol')){
+  if(!P.caught&&!P.kan&&!P.hidden&&P.inv<=0&&(r.st==='chase'||r.st==='spot'||r.st==='search'||r.st==='patrol')){
     if(overlap(P,{x:r.x+2,y:r.y+2,w:r.w-4,h:r.h-2},1)||overlap(P,r.sqRect,1))catchPlayer(r);
   }
 }
@@ -892,7 +898,7 @@ function updOrk(o){
   }else o.pose=0;
   if(o.sayT===0&&o.t%420===200)say(o,['WAAAGH!','DAKKA DAKKA!','MORE SPOONS!','OI! GIT!','WOT YA LOOKIN AT?'][Math.floor(hsh(o.t,o.b0)*5)],70);
   o.mood=P.kan?1:0;
-  if(!P.kan&&!P.caught&&overlap(P,{x:o.x+3,y:o.y+2,w:o.w-6,h:o.h-2},1)&&P.stun===0){
+  if(!P.kan&&!P.caught&&P.inv<=0&&overlap(P,{x:o.x+3,y:o.y+2,w:o.w-6,h:o.h-2},1)&&P.stun===0){
     const d=(P.x+P.w/2)>(o.x+o.w/2)?1:-1;P.vx=d*3.6;P.vy=-3.4;P.stun=18;P.onG=false;sfx('shove');say(o,'OUTTA DA WAY!',50);burst(P.x+5,P.y+6,6,['#fff','#ffe14a'],1.8,14);
   }
 }
@@ -1014,6 +1020,7 @@ function drawBarrels(){
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(tileAt(x,y)==='b'){
     blit(TS.barrel,x*T-cx+8,y*T-cy+T);
     if(!P.hidden&&!P.kan&&Math.abs(x*T+8-(P.x+P.w/2))<28){const bob=Math.round(Math.sin(frame*.12)*1.5);
+      if(runs.length)text(tt('HOLD DOWN'),x*T-cx+8,y*T-cy-30,'#9ae060',1,{align:'center'});
       poly(ctx,'#9ae060',[[x*T-cx+4,y*T-cy-18+bob],[x*T-cx+12,y*T-cy-18+bob],[x*T-cx+8,y*T-cy-13+bob]])}
   }
 }
@@ -1057,6 +1064,10 @@ function drawEntities(){
   const cx=Math.round(cam.x),cy=Math.round(cam.y);
   const P=pl;
   for(const g of grots)if(g.st==='work')drawGrot(g,cx,cy);
+  {let near=null,bd=1e9;for(const g of grots)if(g.st==='work'&&g.prog===0){const d=Math.abs((g.x+g.w/2)-(P.x+P.w/2));if(d<38&&Math.abs((g.y+g.h)-(P.y+P.h))<22&&d<bd){bd=d;near=g}}
+   if(near&&!P.caught){const gxp=near.x+near.w/2-cx,gyp=near.y-cy-26-(near.kind===0?6:0);
+     if(near.cost>0&&!near.paid){bubble(teefN>=near.cost?tt('HOLD E: PAY '+near.cost+' TEEF'):'NEEDS '+near.cost+' TEEF - YOU HAVE '+teefN,gxp,gyp,teefN>=near.cost?'#d8ffd8':'#ffd8c8')}
+     else bubble(tt('HOLD E TO TALK'),gxp,gyp,'#d8ffd8')}}
   for(const o of orks){
     const sp=o.mood&&((o.t>>4)%2)?SPR.orkM[0]:SPR.ork[o.pose];
     ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(Math.round(o.x+o.w/2-cx-12),Math.round(o.y+o.h-cy-1),24,2);
@@ -1065,10 +1076,17 @@ function drawEntities(){
   }
   if(kanE&&!kanE.taken){
     blit(SPR.kanE[0],kanE.x+kanE.w/2-cx,kanE.y+kanE.h-cy,1);
-    if(Math.abs(kanE.x+10-(P.x+P.w/2))<40)bubble('PRESS E',kanE.x+10-cx,kanE.y-cy-8,'#c8f0f8');
+    if(Math.abs(kanE.x+10-(P.x+P.w/2))<40)bubble(tt('PRESS E'),kanE.x+10-cx,kanE.y-cy-8,'#c8f0f8');
     if(frame%40<4)addP(kanE.x+4,kanE.y-4,0,-.6,30,'#9a9aa8',2,0);
   }
   for(const r of runs){
+    if(!P.kan&&r.st!=='flee'){
+      const ex=r.x+r.w/2,ey=r.y+7;let reach=0;
+      for(let d=6;d<=115;d+=6){if(solidCh(tileAt(Math.floor((ex+r.dir*d)/T),Math.floor(ey/T))))break;reach=d}
+      const hot=r.st==='chase'||r.st==='spot',x0=ex-cx+r.dir*8,y0=ey-cy+2;
+      ctx.globalAlpha=(hot?.2:.1)+Math.sin(frame*.1)*.02;
+      poly(ctx,hot?'#ff4030':'#ffe060',[[x0,y0-3],[x0+r.dir*reach,y0-28],[x0+r.dir*reach,y0+25],[x0,y0+5]]);ctx.globalAlpha=1;
+    }
     const bx=r.x+r.w/2-cx,by=r.y+r.h-cy;
     const sr=r.sqRect||{x:r.x+r.w+8,y:r.y+r.h-10,w:14,h:10};
     const sx=sr.x+7-cx,sby=sr.y+10-cy;
@@ -1090,7 +1108,7 @@ function drawEntities(){
     blit(P.smash>0?SPR.kanS[0]:SPR.kan[pose],px,pby,P.face);
   }else{
     const talking=held('act')&&!P.hidden&&P.onG&&Math.abs(P.vx)<.2&&grots.some(g=>g.st==='work'&&g.prog>0);
-    blit(SPR.g_hero[talking?4:P.pose],px,pby,P.face,P.hidden?.8:1);
+    blit(SPR.g_hero[talking?4:P.pose],px,pby,P.face,P.hidden?.8:(P.inv>0&&P.inv%10<5?.45:1));
   }
   if(P.sayT>0&&!P.caught)bubble(P.say,px,pby-P.h-18,'#fff');
 }
@@ -1152,8 +1170,8 @@ function drawHUD(){
   text('X'+teefN,W-40,11,'#ffe14a',1);
   if(pl.kan){plate(4,29,44,14,'#6a3a1c');text('KAN',10,32,'#ffa848',1)}
   if(hintTxt&&introT<=0&&mode==='play'){
-    const w=tw(hintTxt)+16;plate(Math.round(W/2-w/2),H-22,w,16);
-    text(hintTxt,W/2,H-18,'#ffe8b0',1,{align:'center'})}
+    const w=tw(tt(hintTxt))+16;plate(Math.round(W/2-w/2),H-22,w,16);
+    text(tt(hintTxt),W/2,H-18,'#ffe8b0',1,{align:'center'})}
   msgs.forEach((m,i)=>{const a=Math.min(1,m.f/20);ctx.globalAlpha=a;text(m.t,W/2,36+i*12,'#ffe14a',1,{align:'center'});ctx.globalAlpha=1});
   if(pl.caught){R(ctx,'rgba(130,10,10,.3)',0,0,W,H);text('CAUGHT!',W/2,H/2-16,'#ff6050',4,{align:'center'})}
 }
@@ -1236,7 +1254,7 @@ function drawLevels(){
 function drawHow(){
   titleBg(frame);plate(14,10,W-28,H-20,'#3a3644');
   text('HOW TO ESCAPE',W/2,20,'#ffe14a',2,{align:'center'});
-  const L=[['ARROWS / A D','MOVE'],['SPACE / W / UP','JUMP'],['HOLD E','TALK A GROT INTO FOLLOWING YOU'],['DOWN AT A BARREL','HIDE FROM THE RUNTHERD'],['E BY A KILLA KAN','CLIMB IN, THEN HOLD E TO SMASH'],['P / ESC','PAUSE      R: RESTART LEVEL']];
+  const L=[['ARROWS / A D','MOVE'],['SPACE / W / UP','JUMP'],['HOLD E','TALK A GROT INTO FOLLOWING YOU'],['HOLD DOWN / S / E','AT A BARREL: HIDE FROM RUNTHERDS'],['E BY A KILLA KAN','CLIMB IN, THEN HOLD E TO SMASH'],['P / ESC','PAUSE      R: RESTART LEVEL']];
   L.forEach((r,i)=>{text(r[0],30,50+i*18,'#9ae060',1);text(r[1],150,50+i*18,'#fff6e0',1)});
   text('SOME GROTS WANT TEEF FIRST. CHECKPOINT FLAGS',W/2,164,'#e8d0b0',1,{align:'center'});
   text('KEEP FREED GROTS SAFE. REACH OUT! WITH A GROT.',W/2,176,'#e8d0b0',1,{align:'center'});
