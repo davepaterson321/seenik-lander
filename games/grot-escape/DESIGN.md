@@ -82,3 +82,8 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - KO'd orks/Runtherds lie down, fade from koT>115 and vanish after koT>175, so the field stays readable and hidden grots show.
 - Tests #20 (stikkbomb) and #21 (KO fade) added.
 - Next (not started): grots doing tasks (e.g. spanner next to non-solid power-armour scenery).
+
+## Round 6: chunkier ork bodies + 2x sprite density
+- `orkM` redrawn toward the miniature reference: big head sunk into hunched shoulders (head squashed via `hy()`), checker rear pauldron, barrel chest with strap, skull belt buckle + red loincloth, short thick legs with wide-stance boots, goggles (boys), spiked steel helm + shoulder spikes (nobs), black helm (runts).
+- Ork sprites are now rendered at `OD=2` density and drawn at half size (`c.sd` read by `blit` and the KO draw), so each sprite pixel is one device pixel on the 768px backing canvas. Grid is OW=104; body translate 16.
+- World tiles/backgrounds are still 384x216-logical pixel art, so orks are finer than the scenery by design.

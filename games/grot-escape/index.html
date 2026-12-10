@@ -90,7 +90,7 @@ function spr(w,h,fn,ol=true){
   g.translate(1,1);fn(g);if(ol)outline(c);return c;
 }
 function blit(c,cx,by,face=1,alpha=1,sc=1){
-  const x=Math.round(cx),y=Math.round(by),w=Math.round(c.width*sc),h=Math.round(c.height*sc);
+  const x=Math.round(cx),y=Math.round(by),w=Math.round(c.width*sc/(c.sd||1)),h=Math.round(c.height*sc/(c.sd||1));
   if(alpha<1)ctx.globalAlpha=alpha;
   if(face<0){ctx.save();ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(c,-w/2,y-h+1,w,h);ctx.restore()}
   else ctx.drawImage(c,Math.round(x-w/2),y-h+1,w,h);
@@ -320,11 +320,11 @@ function mkPQ(g,k){
          Q:(c,x,y,w,h)=>R(g,c,Math.round(x*k),Math.round(y*k),Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))),
          E:(c,x,y,rx,ry)=>ell(g,c,Math.round(x*k),Math.round(y*k),Math.max(1,Math.round(rx*k)),Math.max(1,Math.round(ry*k)))};
 }
-const OW=92,OH=66;   /* ork design grid (body ~8..58, weapon reaches ~88) */
+const OW=104,OH=66,OD=2;   /* OD: sprites are rendered at 2x density and drawn at half size */   /* ork design grid (body ~8..58, weapon reaches ~88) */
 /* o: {kind:'boy'|'nob'|'runt', weapon:'choppa'|'shoota'|'claw'|'prod', pose:0..2|'kick', mad} facing right */
 function orkM(g,k,o){
   const nob=o.kind==='nob',runt=o.kind==='runt',oy=nob?18:0,pose=o.pose||0;
-  g.translate(Math.round(10*k),Math.round(oy*k));
+  g.translate(Math.round(16*k),Math.round(oy*k));
   const{P,Q,E}=mkPQ(g,k);
   const SK=runt?'#7ea84a':nob?'#5c9a3c':'#6aa844',SKD=runt?'#587c34':nob?'#3e7428':'#487c32',SKL=runt?'#a4cc6a':'#92cc64',SKX='#2a5220';
   const BLK=runt?'#3a3a46':nob?'#1c1c26':'#26262f',BL2=runt?'#50505e':'#383844',BL3='#555566';
@@ -338,60 +338,73 @@ function orkM(g,k,o){
     E(WH,26,-5,5,4.5);Q(WH,23,-2,6,3.5);Q('#2a1a18',23.5,-6,2,2.5);Q('#2a1a18',27.5,-6,2,2.5);Q('#2a1a18',25.5,-2,1,2);
     P('#7a1a10',[[15,5],[27,1],[38,5],[38,6],[27,2],[15,6]]);
   }
-  /* far arm */
-  P(SKD,[[20,26],[30,26],[24,40],[18,38]]);P(SK,[[19,36],[26,38],[24,46],[17,44]]);E(SK,19,46,4,4);
-  /* far leg */
-  P(BL2,[[24,38],[35,38],[34+f1,51],[25+f1,51]]);P(BLK,[[25+f1,50],[34+f1,50],[33+f1,60],[24+f1,60]]);
-  P(MD,[[22+f1,58],[36+f1,58],[39+f1,63],[20+f1,63]]);Q(ML,24+f1,58,12,1);Q(MET,38+f1,60,2,3);
-  Q(MET,25+f1,47,9,4);Q(ML,25+f1,47,9,1);
-  /* torso: bare back/belly + black vest */
-  P(SKD,[[16,24],[44,22],[54,34],[48,46],[22,46],[14,34]]);
-  P(SK,[[20,24],[44,22],[52,34],[46,44],[24,44],[18,34]]);
-  P(BLK,[[19,23],[44,21],[51,31],[46,40],[25,42],[18,33]]);
-  P(BL2,[[44,21],[51,31],[48,31],[42,23]]);
-  P('#5a3a22',[[20,24],[25,24],[48,40],[43,43]]);for(let i=0;i<5;i++)Q('#d8b050',24+i*5.4,27+i*3.1,2,2.4);
-  /* checker belt */
-  for(let i=0;i<9;i++)for(let j=0;j<2;j++)Q((i+j)%2?BLK:WH,21+i*3,40+j*3,3,3);
-  Q(CU,34,41,6,5);Q('#e8b070',35,42,4,1);
-  /* legs front */
+  const RED='#b02a1c',RED2='#7a1a10',BRN='#5a3a22',BRS='#8a5a32',BR='#c8a040';
   const kick=pose==='kick';
+  /* far arm: thick, bracer + fist */
+  P(SKD,[[17,27],[29,25],[27,40],[15,40]]);P(SK,[[18,28],[27,26],[25,38],[17,38]]);
+  P(BL3,[[13,36],[28,36],[27,43],[13,43]]);Q(ML,13,36,15,1);Q(BL2,13,41,14,2);
+  E(SKD,19,48,6,5);E(SK,19,47,5,4);
+  /* far leg: short + thick, big boot */
+  P(BL2,[[15,42],[30,42],[30+f1,53],[16+f1,53]]);
+  P(BLK,[[15+f1,50],[31+f1,50],[31+f1,57],[15+f1,57]]);Q(MET,16+f1,50,14,2);Q(ML,16+f1,50,14,1);
+  P(MD,[[12+f1,56],[30+f1,56],[33+f1,63],[10+f1,63]]);Q(ML,12+f1,56,21,1);P(MET,[[28+f1,58],[33+f1,62],[33+f1,63],[27+f1,63]]);Q(BR,17+f1,59,5,2);
+  /* torso: barrel chest, black vest, bare belly */
+  g.translate(0,-Math.round(4*k));
+  P(SKD,[[12,34],[24,26],[48,26],[58,38],[54,50],[22,52],[10,44]]);
+  P(SK,[[14,35],[25,28],[47,28],[56,38],[52,48],[24,50],[12,43]]);
+  P(BLK,[[13,34],[25,27],[46,28],[54,38],[50,46],[24,48],[12,42]]);
+  P(BL2,[[40,28],[47,29],[53,38],[49,38]]);
+  P(SKD,[[28,34],[44,34],[42,46],[30,46]]);P(SK,[[29,35],[43,35],[41,45],[31,45]]);P(SKL,[[31,36],[40,36],[39,38],[32,38]]);
+  P(BRN,[[14,31],[20,28],[50,46],[44,49]]);for(let i=0;i<5;i++)Q(BR,19+i*6.4,32+i*3.3,2.4,2.4);
+  g.translate(0,Math.round(4*k));
+  /* front leg */
   if(kick){
     P(BL2,[[38,40],[48,38],[62,44],[58,50]]);P(BLK,[[56,42],[66,46],[63,52],[55,49]]);
     P(MD,[[60,44],[72,46],[72,52],[62,52]]);Q(ML,62,45,10,1);
   }else{
-    P(BL2,[[36,38],[48,38],[48+f2,52],[38+f2,52]]);P(BLK,[[38+f2,51],[48+f2,51],[47+f2,60],[37+f2,60]]);
-    P(MD,[[35+f2,58],[51+f2,58],[54+f2,63],[34+f2,63]]);Q(ML,37+f2,58,13,1);Q(MET,53+f2,60,2,3);
-    Q(MET,38+f2,47,10,4);Q(ML,38+f2,47,10,1);Q(MD,38+f2,50,10,1);
+    P(BL2,[[38,44],[54,44],[54+f2,54],[39+f2,54]]);
+    P(BLK,[[38+f2,50],[55+f2,50],[55+f2,57],[38+f2,57]]);Q(MET,39+f2,50,16,2);Q(ML,39+f2,50,16,1);Q(MD,39+f2,54,16,1);
+    P(MD,[[39+f2,56],[57+f2,56],[62+f2,63],[37+f2,63]]);Q(ML,39+f2,56,18,1);P(MET,[[56+f2,58],[62+f2,62],[62+f2,63],[55+f2,63]]);Q(BR,42+f2,59,5,2);
   }
-  /* pauldron + spikes */
-  P(BLK,[[38,20],[54,18],[56,29],[42,32]]);P(BL3,[[39,21],[53,19],[54,22],[40,24]]);
-  for(let i=0;i<3;i++)for(let j=0;j<2;j++)Q((i+j)%2?BLK:WH,44+i*3.2,25+j*3,3.2,3);
-  P(ML,[[40,20],[43,20],[40.5,13]]);P(ML,[[47,19],[50,19],[48,12]]);
-  const PH=(c,pts)=>P(c,pts.map(p=>[p[0],p[1]-8])),QH=(c,x,y,w,h)=>Q(c,x,y-8,w,h);
-  /* head: forward, low */
-  PH(SKD,[[38,10],[56,8],[62,18],[62,28],[52,34],[42,32],[38,22]]);
-  PH(SK,[[39,10],[54,8],[60,17],[60,26],[52,31],[44,30],[40,21]]);
-  PH(SKL,[[44,10],[54,9],[57,13],[46,14]]);
-  PH(SKD,[[44,24],[62,22],[64,32],[54,38],[44,34]]);                      /* big underbite jaw */
-  PH('#1a0a0c',[[47,25],[61,24],[61,29],[48,31]]);
-  PH(WH,[[49,26],[51.5,26],[50,19]]);PH(WH,[[57,25],[59.5,25],[58.5,18]]);   /* tusks */
-  for(let i=0;i<5;i++)QH('#e8e4d0',48+i*2.6,25,1.6,2.4);
-  PH('#7a2a2a',[[50,29],[60,28],[58,30],[51,31]]);
-  PH(SKX,[[46,15],[60,16],[61,19],[47,18]]);                              /* heavy brow */
-  QH(o.mad?'#ff4a20':'#ffd030',54,18,3.5,2.5);QH('#1a0808',55.5,18.5,1.5,2);
-  PH(SKD,[[59,20],[64,23],[59,25]]);QH(SKX,60,23,2,1.5);                    /* flat nose */
-  PH(SKD,[[40,14],[33,8],[35,18],[40,20]]);PH('#b06a5a',[[39,14],[35,10],[36,17]]);   /* ear */
-  /* helmet / bandana */
+  g.translate(0,-Math.round(4*k));
+  /* belt, skull buckle, ragged loincloth */
+  Q(BRN,13,46,42,5);Q(BRS,13,46,42,1);for(let i=0;i<4;i++)Q(BR,17+i*9,47.5,2,2);
+  P(RED,[[27,51],[44,51],[43,60],[40,56.5],[36,61],[32,56.5],[28,60]]);P(RED2,[[27,51],[44,51],[44,53],[27,53]]);P('#d84a34',[[30,53],[33,53],[32,57]]);
+  E(WH,35.5,49,5,4.2);Q(WH,32.5,51,6,3);Q('#2a1a18',32.5,48,2.2,2.4);Q('#2a1a18',37,48,2.2,2.4);Q('#2a1a18',35,51.5,1.2,2);
+  /* rear pauldron (checker) */
+  P(BLK,[[10,22],[22,9],[40,8],[44,24],[30,34],[12,34]]);P(BL3,[[12,22],[22,11],[38,10],[39,13],[24,15],[14,25]]);
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++)Q((i+j)%2?BLK:WH,20+i*4.5,14+j*3.6,4.5,3.6);
+  P(BL2,[[10,30],[30,32],[30,34],[12,34]]);
+  if(nob){for(const[x,h]of[[14,9],[22,11],[31,10]])P(ML,[[x,13],[x+4,11],[x+2,13-h]])}
+  /* near upper arm (head sits over the shoulder) */
+  P(SKD,[[40,30],[60,32],[66,48],[48,52]]);P(SK,[[42,32],[59,34],[64,47],[49,50]]);P(SKL,[[45,34],[58,36],[60,40],[46,40]]);
+  const hy=y=>10+(y-6)*.78,PH=(c,pts)=>P(c,pts.map(a=>[a[0],hy(a[1])])),QH=(c,x,y,w,hh)=>Q(c,x,hy(y),w,hh*.78),EH=(c,x,y,rx,ry)=>E(c,x,hy(y),rx,ry*.78);
+  /* head: big, forward, sunk into the shoulders */
+  PH(SKD,[[32,16],[44,6],[60,8],[67,20],[66,32],[56,40],[42,38],[33,28]]);
+  PH(SK,[[34,17],[44,8],[59,10],[65,20],[64,31],[55,38],[43,36],[35,27]]);
+  PH(SKL,[[44,9],[58,11],[61,16],[46,16]]);
+  PH(SKD,[[41,28],[65,26],[68,36],[58,43],[44,41]]);PH(SK,[[43,29],[64,28],[66,35],[57,41],[45,39]]);   /* underbite jaw */
+  PH('#1a0a0c',[[45,31],[65,30],[64,36],[47,37]]);
+  for(let i=0;i<5;i++)QH('#e8e4d0',48+i*3.2,31,2,2.4);
+  PH('#8a2a2a',[[50,35],[62,34],[60,37],[51,37]]);
+  PH(WH,[[47,37],[51.5,37],[49,21]]);PH('#c4bc9c',[[50,36],[51.5,37],[49.5,26]]);
+  PH(WH,[[58,36],[62.5,36],[61,20]]);PH('#c4bc9c',[[61,35],[62.5,36],[61.4,25]]);
+  PH(SKX,[[46,17],[63,18],[65,22],[47,21]]);                                  /* heavy brow */
+  QH(o.mad?'#ff7a30':'#ff3a28',55,20,5,3.5);QH('#1a0808',57.5,20.5,2,3);
+  PH(SKD,[[64,22],[70,27],[64,31]]);QH(SKX,65,27,2.5,2);                        /* flat nose */
+  PH(SKD,[[34,18],[24,11],[26,26],[35,28]]);PH('#b06a5a',[[33,19],[27,15],[28,24],[34,26]]);
   if(runt){
-    PH(BLK,[[37,10],[48,2],[58,6],[58,12],[40,14]]);PH(BL2,[[44,3],[56,6],[57,9],[42,8]]);
-    QH('#cfe8f0',50,10,6,3.5);QH('#cfe8f0',58,10,5,3.5);QH('#3a1a1a',52,11,2,2);QH('#3a1a1a',60,11,2,2);QH(BLK,57,10,2,3);   /* goggles */
+    PH(BLK,[[34,17],[44,3],[58,5],[64,13],[40,15]]);PH(BL2,[[44,4],[57,6],[58,9],[42,9]]);
+    QH(BRN,34,13,28,3);EH(BR,45,15,6,5);EH('#cfe8f0',45,15,4.5,3.5);EH(BR,57,16,6,5);EH('#cfe8f0',57,16,4.5,3.5);QH('#3a1a1a',44,14,2,2.5);QH('#3a1a1a',56,15,2,2.5);
+  }else if(nob){
+    PH(MET,[[33,19],[40,5],[58,3],[67,14],[65,20],[36,23]]);PH(ML,[[41,6],[57,4],[58,7],[42,9]]);PH(MD,[[34,19],[65,19],[64,22],[35,23]]);
+    for(let i=0;i<6;i++)QH(ML,38+i*4.8,18.5,1.6,1.6);
+    for(const[x,h]of[[40,10],[48,12],[56,10]])PH(ML,[[x,6],[x+4,5],[x+2,6-h]]);
+    QH(BR,50,10,6,5);EH('#1a0808',53,12.5,1.4,1.4);
   }else{
-    PH(BLK,[[37,11],[47,3],[57,6],[58,12],[40,15]]);PH(BL3,[[44,4],[55,6],[56,8],[42,8]]);
-    for(let i=0;i<5;i++)QH(i%2?BLK:WH,40+i*3.6,10+(i%2)*0,3.6,2.5);
-    if(nob){PH(ML,[[47,4],[49,4],[48,-3]]);PH(ML,[[53,5],[55,5],[54,-2]])}
+    QH(BRN,35,12,28,3);EH(BR,45,12,6.5,5.5);EH('#26303a',45,12,5,4.5);EH('#7ac4e8',45,11.5,3.5,3);QH(WH,42.5,9.5,2,2);
+    EH(BR,58,13,6.5,5.5);EH('#26303a',58,13,5,4.5);EH('#7ac4e8',58,12.5,3.5,3);QH(WH,55.5,10.5,2,2);
   }
-  /* near arm + weapon */
-  P(SKD,[[42,28],[56,28],[60,40],[50,44]]);P(SK,[[44,28],[56,28],[58,38],[50,42]]);P(SKL,[[46,29],[55,29],[56,32],[47,32]]);
   const w=o.weapon||(nob?'claw':runt?'prod':'choppa');
   if(w==='choppa'){
     P(SK,[[50,38],[60,42],[58,52],[49,48]]);E(SK,60,50,4.5,4.5);
@@ -419,6 +432,7 @@ function orkM(g,k,o){
     P(SK,[[50,38],[60,42],[58,52],[49,48]]);E(SK,58,48,4.5,4.5);
     Q('#6a5a4a',58,16,3,34);Q('#8a7a6a',58,16,1,34);E('#9ad8ff',59.5,13,4.5,4.5);E('#fff',59.5,13,2,2);
   }
+  if(w!=='claw'){P(BL3,[[50,46],[62,48],[61,53],[49,51]]);Q(ML,50,46,12,1);Q(BL2,49,51,12,1)}
 }
 /* gretchin: small, hunched, big ears, toothy grin, oversized blasta */
 const GW=52,GH=44;
@@ -471,7 +485,7 @@ function mkChars(){
   for(const k in GV)SPR['g_'+k]=[0,1,2,3,4,5].map(p=>spr(26,26,g=>grotDraw(g,p,GV[k])));
   SPR.rt=[0,1,2].map(p=>spr(48,40,g=>{g.translate(0,3);runtherdDraw(g,p,false)}));SPR.rtA=[spr(48,40,g=>{g.translate(0,3);runtherdDraw(g,0,true)})];
   SPR.sq=[spr(24,16,g=>squigDraw(g,0,0)),spr(24,16,g=>squigDraw(g,0,1)),spr(24,16,g=>squigDraw(g,1,0))];
-  const mkO=(kind,weapon,mad,pose,k)=>{const oy=kind==='nob'?18:0;return spr(Math.round(OW*k),Math.round((OH+oy)*k),g=>orkM(g,k,{kind,weapon,mad,pose}))};
+  const mkO=(kind,weapon,mad,pose,k)=>{const oy=kind==='nob'?18:0;const c=spr(Math.round(OW*k*OD),Math.round((OH+oy)*k*OD),g=>orkM(g,k*OD,{kind,weapon,mad,pose}));c.sd=OD;return c};
   const KO=.62,KN=.7;
   SPR.orkW={};for(const wp of['choppa','shoota','bomb'])SPR.orkW[wp]=[0,1].map(m=>[0,1,2].map(p=>mkO('boy',wp,m,p,KO)));
   SPR.ork=SPR.orkW.choppa[0];SPR.orkM=SPR.orkW.choppa[1];
@@ -1419,7 +1433,7 @@ function drawEntities(){
       ctx.globalAlpha=o.koT>115?Math.max(0,1-(o.koT-115)/60):1;
       const sp=(o.big?SPR.nob:SPR.ork)[0];
       ctx.save();ctx.translate(Math.round(ox),Math.round(oy-11*sc));ctx.rotate(-o.dir*Math.PI/2);
-      ctx.drawImage(sp,Math.round(-sp.width*sc/2),Math.round(-sp.height*sc+11*sc),Math.round(sp.width*sc),Math.round(sp.height*sc));ctx.restore();
+      {const q=sc/(sp.sd||1);ctx.drawImage(sp,Math.round(-sp.width*q/2),Math.round(-sp.height*q+11*sc),Math.round(sp.width*q),Math.round(sp.height*q))};ctx.restore();
       for(let i=0;i<3;i++){const a=frame*.08+i*2.09;R(ctx,i%2?'#fff6a0':'#ffe14a',Math.round(ox-o.dir*16+Math.cos(a)*9),Math.round(oy-26+Math.sin(a)*3),2,2)}
       if(o.koT<115)text('Z',ox+4,oy-34-Math.round(Math.sin(frame*.1)*2),'#cfe8ff',1);
       ctx.globalAlpha=1;
