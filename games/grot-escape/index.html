@@ -40,7 +40,7 @@
    of their chores, and lead them out. All art is drawn in code; all sound is
    synthesised. No assets.
    ===================================================================== */
-const W=384,H=216,T=16,KW=22,KH=30,KANHP=6;
+const W=384,H=216,T=16,KW=28,KH=36,KANHP=6;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 ctx.imageSmoothingEnabled=false;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -268,43 +268,44 @@ function orkDraw(g,pose,mood){
   R(g,'#3a7a2a',33,22,5,3);
 }
 function kanDraw(g,pose,swing,empty){
-  g.translate(4,0);
-  const a=pose===1?14:pose===2?20:17,b=pose===1?27:pose===2?22:25;
-  const RED='#b02818',RD='#781808',RL='#dc4a30',YEL='#f0c828';
+  const RED='#a83a1c',RD='#6e2210',RL='#d86a32',YEL='#f4b830',MET='#6a6e7a',MD='#3a3e48';
+  const a=pose===1?11:pose===2?16:14,b=pose===1?38:pose===2?34:36;   /* leg x */
   /* back arm + buzzsaw (swings round to the front when smashing) */
-  const sx=swing?47:5,sy=swing?28:21,ang=pose*.5+(swing?1.2:0);
-  bev(g,'#5a5e6a',swing?33:7,sy-2,swing?12:9,4);
-  ell(g,'#8a8e9a',sx,sy,7,7);ell(g,'#c8ccd8',sx,sy,5,5);R(g,'#4a4e5a',sx-1,sy-1,3,3);
-  for(let i=0;i<8;i++){const q=ang+i*.785;R(g,'#dfe4ee',Math.round(sx+Math.cos(q)*7.5)-1,Math.round(sy+Math.sin(q)*7.5)-1,2,2)}
-  /* legs */
-  for(const x of[a,b]){R(g,'#2a2e38',x+1,30,4,8);R(g,'#9a9eaa',x+2,30,1,8);bev(g,RED,x-1,25,8,6);bev(g,'#3a3e48',x-3,38,12,4);R(g,YEL,x-3,41,12,1);R(g,'#1c1c24',x-1,41,3,1);R(g,'#1c1c24',x+5,41,3,1)}
-  /* exhaust */
-  bev(g,'#3a3e48',12,1,5,9);bev(g,'#5a5e6a',11,0,7,3);
-  /* hull */
-  poly(g,RED,[[10,14],[15,8],[36,8],[41,14],[42,30],[9,30]]);
-  poly(g,RL,[[12,12],[16,9],[35,9],[39,12],[12,14]]);
-  poly(g,RD,[[9,26],[42,26],[42,30],[9,30]]);poly(g,RD,[[10,14],[13,14],[12,30],[9,30]]);
-  /* yellow flame teeth */
-  for(let i=0;i<8;i++)poly(g,YEL,[[10+i*4,26],[13+i*4,26],[11.5+i*4,30]]);
-  for(let i=0;i<3;i++){for(let j=0;j<2;j++)R(g,(i+j)%2?'#f4f0e0':'#1c1c24',11+i*2,16+j*2,2,2)}   /* checker patch */
-  for(const[x,y]of[[16,10],[34,10],[11,22],[40,22]])R(g,'#e8dcc0',x,y,1,1);
-  /* spiked shoulders */
-  poly(g,'#c8ccd8',[[9,14],[5,8],[12,12]]);poly(g,'#c8ccd8',[[42,14],[46,8],[39,12]]);poly(g,'#9a9eaa',[[8,18],[3,16],[10,15]]);
-  /* open cockpit, goggled grot driver, wheel */
-  poly(g,'#1c1218',[[17,12],[34,12],[33,24],[18,24]]);R(g,'#3a2028',18,13,15,2);
-  if(!empty){
-    poly(g,'#7acc48',[[20,24],[20,18],[24,14],[28,15],[28,24]]);R(g,'#4a9a30',20,18,2,6);
-    poly(g,'#7acc48',[[20,16],[16,13],[19,15]]);                            /* ear */
-    R(g,'#2a2a34',24,16,6,3);R(g,'#9ae8ff',25,17,2,1);R(g,'#9ae8ff',28,17,1,1);R(g,'#c8ccd8',24,16,6,1);
-    R(g,'#2a1010',26,21,3,1);
-    R(g,'#9a9eaa',29,19,4,1);R(g,'#9a9eaa',29,23,4,1);R(g,'#9a9eaa',29,19,1,5);R(g,'#9a9eaa',32,19,1,5);
+  const sx=swing?54:11,sy=swing?36:34,ang=pose*.5+(swing?1.2:0);
+  bev(g,MD,swing?40:8,sy-7,swing?14:9,12);bev(g,MET,swing?42:9,sy-6,swing?10:7,4);
+  ell(g,'#8a8e9a',sx,sy,10,10);ell(g,'#c8ccd8',sx,sy,8,8);ell(g,MD,sx,sy,3,3);
+  for(let i=0;i<10;i++){const q=ang+i*.628;poly(g,'#e4e8f2',[[sx+Math.cos(q)*7,sy+Math.sin(q)*7],[sx+Math.cos(q+.25)*11,sy+Math.sin(q+.25)*11],[sx+Math.cos(q+.5)*7,sy+Math.sin(q+.5)*7]])}
+  /* wide legs */
+  for(const x of[a,b]){
+    bev(g,RD,x-1,34,15,9);bev(g,RED,x,33,13,8);R(g,RL,x+1,33,11,1);
+    R(g,MD,x+3,41,8,5);R(g,MET,x+4,41,2,5);
+    bev(g,'#4a4e5a',x-3,45,21,6);R(g,YEL,x-3,50,21,1);for(let k=0;k<5;k++)R(g,'#1c1c24',x-2+k*4,50,2,1);
   }
-  /* roll cage hazard bar */
-  for(let i=0;i<6;i++)poly(g,i%2?'#1c1c24':YEL,[[16+i*3.2,9],[19+i*3.2,9],[18+i*3.2,12],[15+i*3.2,12]]);
-  /* front gun: multi-barrel dakka with a red rokkit on top */
-  bev(g,'#4a4e5a',38,17,6,10);
-  R(g,'#6a6e7a',43,17,9,3);R(g,'#8a8e9a',43,21,9,3);R(g,'#6a6e7a',43,25,9,2);R(g,'#1c1c24',50,17,2,3);R(g,'#1c1c24',50,21,2,3);R(g,'#1c1c24',50,25,2,2);
-  bev(g,'#8a8e9a',41,12,6,3);poly(g,RED,[[46,11],[46,16],[52,13.5]]);R(g,YEL,44,12,2,1);
+  /* hips */
+  bev(g,RD,16,31,32,5);
+  /* exhaust stacks */
+  for(const x of[22,37]){bev(g,'#7a2a14',x,1,6,10);R(g,RL,x+1,1,1,10);bev(g,MET,x-1,0,8,3);R(g,'#1c1c24',x+1,0,4,1);R(g,YEL,x+1,5,4,1)}
+  /* barrel torso */
+  poly(g,RED,[[17,10],[47,10],[51,16],[51,34],[13,34],[13,16]]);
+  poly(g,RL,[[18,11],[46,11],[49,15],[15,15]]);
+  poly(g,RD,[[13,16],[17,16],[17,34],[13,34]]);poly(g,RD,[[47,16],[51,16],[51,34],[47,34]]);
+  R(g,MET,17,9,30,2);for(let k=0;k<6;k++)R(g,MD,19+k*5,9,1,2);
+  /* big toothed mouth plate */
+  poly(g,'#2a1410',[[21,19],[43,19],[43,33],[21,33]]);
+  for(let k=0;k<5;k++){poly(g,YEL,[[21+k*4.4,19],[25.4+k*4.4,19],[23.2+k*4.4,25]]);poly(g,YEL,[[21+k*4.4,33],[25.4+k*4.4,33],[23.2+k*4.4,27]])}
+  for(let k=0;k<5;k++)R(g,k%2?'#1c1c24':'#f4f0e0',21+k*4.4,31,2,2);
+  /* grille + porthole rivets */
+  for(let k=0;k<4;k++)R(g,MD,15,22+k*3,3,1);
+  ell(g,'#5ac070',46,14,2,2);
+  for(const[x,y]of[[19,12],[44,12],[15,30],[48,30],[20,35],[43,35]])R(g,'#e8dcc0',x,y,1,1);
+  /* spiked shoulder blocks (checker) */
+  bev(g,'#c8541e',6,11,12,12);bev(g,'#c8541e',46,11,12,12);
+  for(const x0 of[7,47])for(let u=0;u<3;u++)for(let v=0;v<3;v++)if((u+v)%2===0)R(g,YEL,x0+1+u*3,12+v*3,3,3);
+  poly(g,'#c8ccd8',[[9,11],[12,4],[15,11]]);poly(g,'#c8ccd8',[[49,11],[52,4],[55,11]]);
+  /* gun arm (front) */
+  bev(g,MD,50,20,9,12);bev(g,MET,52,19,6,4);
+  R(g,MET,56,22,8,6);R(g,'#8a8e9a',56,22,8,1);R(g,MD,56,27,8,1);R(g,'#1c1c24',62,23,2,2);R(g,'#1c1c24',62,26,2,2);
+  bev(g,'#8a8e9a',54,17,6,3);poly(g,RED,[[58,16],[58,21],[63,18.5]]);R(g,YEL,56,17,2,1);
 }
 function mkChars(){
   for(const k in GV)SPR['g_'+k]=[0,1,2,3,4,5].map(p=>spr(26,26,g=>grotDraw(g,p,GV[k])));
@@ -314,8 +315,8 @@ function mkChars(){
   SPR.ork=[0,1,2].map(p=>spr(42,42,g=>orkDraw(g,p,0)));SPR.orkM=[0,1,2].map(p=>spr(42,42,g=>orkDraw(g,p,1)));
   SPR.nob=[0,1,2].map(p=>tint(spr(42,42,g=>orkDraw(g,p,0)),'#1c2a6a',.4));SPR.nobM=[0,1,2].map(p=>tint(spr(42,42,g=>orkDraw(g,p,1)),'#1c2a6a',.4));
   SPR.orkF=[tint(spr(42,42,g=>orkDraw(g,0,1)),'#ffffff',.85)];
-  SPR.kan=[0,1,2].map(p=>spr(56,44,g=>kanDraw(g,p,0,false)));
-  SPR.kanS=[spr(56,44,g=>kanDraw(g,0,1,false))];SPR.kanE=[spr(56,44,g=>kanDraw(g,0,0,true))];
+  SPR.kan=[0,1,2].map(p=>spr(66,52,g=>kanDraw(g,p,0,false)));
+  SPR.kanS=[spr(66,52,g=>kanDraw(g,0,1,false))];SPR.kanE=[spr(66,52,g=>kanDraw(g,0,0,true))];
 }
 
 /* ------------------------------------------------------------ themes, tiles, scenery */
@@ -809,7 +810,7 @@ function updPlayer(){
     c.on=true;spawn={x:c.sx,y:c.sy,kan:P.kan};if(P.kan)P.hp=KANHP;
     followers.forEach(g=>g.safe=true);sfx('flag');toast('CHECKPOINT! FREED GROTS ARE SAFE');burst(c.x+8,c.y-24,10,['#ffe14a','#ff7030'],1.8,30)
   }
-  for(const t of teefs)if(!t.got&&Math.abs(t.x+3-(P.x+P.w/2))<10&&Math.abs(t.y+3-(P.y+P.h/2))<12){t.got=true;teefN++;sfx('teef');burst(t.x+3,t.y+3,5,['#fff','#ffe14a'],1.2,16)}
+  for(const t of teefs)if(!t.got&&Math.abs(t.x+3-(P.x+P.w/2))<P.w/2+5&&t.y+3>P.y-4&&t.y+3<P.y+P.h+4){t.got=true;teefN++;sfx('teef');burst(t.x+3,t.y+3,5,['#fff','#ffe14a'],1.2,16)}
   if(kanE&&!kanE.taken&&!kan&&tapd('act')&&Math.abs(kanE.x+kanE.w/2-(P.x+P.w/2))<26&&Math.abs(kanE.y+kanE.h-(P.y+P.h))<8){
     kanE.taken=true;
     if(!setKan(true)){kanE.taken=false;toast('NO ROOM!')}else{sfx('kan');burst(P.x+10,P.y+13,12,['#b05a22','#c8c8c8','#fff'],2,26);toast('KILLA KAN! HOLD FIRE TO SHOOT');cam.shake=7}
@@ -882,7 +883,7 @@ function updKanSmash(){
 const crateHp={};
 function fireKan(){
   const P=pl,d=P.face;fireCd=8;
-  const bx=P.x+P.w/2+d*24,by=P.y+P.h-20;
+  const bx=P.x+P.w/2+d*31,by=P.y+P.h-25;
   bullets.push({x:bx,y:by,vx:d*6.4,vy:rnd(-.12,.12),life:70,d});
   P.vx-=d*.22;sfx('dakka');cam.shake=Math.max(cam.shake,1.6);
   for(let i=0;i<3;i++)addP(bx+d*3,by+rnd(-2,2),d*rnd(1,2.6),rnd(-.6,.6),8,i%2?'#fff6a0':'#ff9a30',rnd(1.5,3),0);
