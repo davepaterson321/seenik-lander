@@ -87,3 +87,8 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - `orkM` redrawn toward the miniature reference: big head sunk into hunched shoulders (head squashed via `hy()`), checker rear pauldron, barrel chest with strap, skull belt buckle + red loincloth, short thick legs with wide-stance boots, goggles (boys), spiked steel helm + shoulder spikes (nobs), black helm (runts).
 - Ork sprites are now rendered at `OD=2` density and drawn at half size (`c.sd` read by `blit` and the KO draw), so each sprite pixel is one device pixel on the 768px backing canvas. Grid is OW=104; body translate 16.
 - World tiles/backgrounds are still 384x216-logical pixel art, so orks are finer than the scenery by design.
+
+## Round 7: orks use real sprite art
+- Procedural polygon orks (`orkM`) read as clunky next to the user's miniature-style reference, so the four enemy sprites are now cut from that reference sheet (axe, shoota, grenade-thrower, nob with banner + power claw), background-keyed, downscaled to 2x density and embedded as base64 (`ORKART`, `mkOrkArt`). `orkM` stays as the fallback until the images decode.
+- Mapping: choppa->axe ork, shoota->shoota ork, bomb->grenade ork, nob->nob. Walk frames are faked (shear + bob about the feet); mad mood = red tint; hit flash = white tint.
+- Gretchins, Runtherd, squig and Kan are still procedural.
