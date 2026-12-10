@@ -18,15 +18,20 @@
     touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer;width:74px;height:74px}
   #touch button.on{background:rgba(160,255,90,.5)}
   @media (pointer:coarse){#touch{display:block}}
-  #tl{left:14px;bottom:20px}#tr{left:104px;bottom:20px}#td{right:104px;bottom:104px;width:74px;height:56px;border-color:rgba(160,255,90,.7)!important}
-  #tj{right:14px;bottom:20px}#ta{right:104px;bottom:20px;border-radius:50%}
+  #touch button{width:62px;height:62px;font-size:15px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.32)}
+  #td{right:16px;bottom:92px;width:62px;height:50px;border-color:rgba(160,255,90,.6)!important}
+  #tj{right:16px;bottom:18px;height:66px}#ta{right:90px;bottom:18px;border-radius:50%}
   #tp{right:14px;top:10px;width:48px!important;height:36px!important;font-size:13px!important;border-radius:8px!important}
+  #stick{position:absolute;left:22px;bottom:18px;width:136px;height:136px;border-radius:50%;pointer-events:auto;touch-action:none;
+    background:radius-gradient(circle,rgba(255,255,255,.08),rgba(255,255,255,.03));background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.28)}
+  #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.55);pointer-events:none}
+  #stick.on #knob{background:rgba(160,255,90,.45)}
 </style>
 </head>
 <body>
 <div id="wrap"><canvas id="c" width="768" height="432" tabindex="0"></canvas></div>
 <div id="touch">
-  <button id="tl" data-k="left">&lt;</button><button id="tr" data-k="right">&gt;</button>
+  <div id="stick"><div id="knob"></div></div>
   <button id="td" data-k="down">&#9660; HIDE</button>
   <button id="tj" data-k="jump">JUMP</button><button id="ta" data-k="act">TALK</button>
   <button id="tp" data-k="pause">II</button>
@@ -744,7 +749,7 @@ const LEVELS=[
     b.puts([85,91],12,'b');b.put(89,12,'R');b.put(93,12,'X');
   }},
  {name:'KILLA KAN KORRAL',blurb:'CLIMB IN. SHOOT THE ORKS.',theme:2,w:98,h:14,tm:1.5,hc:4,jc:5,loud:true,
-  runB:[[12,24],[68,78]],orkB:[[43,49],[47,53],[77,84]],
+  runB:[[12,24],[68,78]],orkB:[[31,38],[43,49],[47,53],[65,70],[77,84],[87,91]],
   hints:[[1,8,'RUNTHERD AHEAD. HOLD DOWN AT A BARREL TO HIDE'],[27,31,'STAND BY THE KAN AND PRESS E TO CLIMB IN'],
          [32,40,'HOLD FIRE (DOWN OR F) TO SHOOT. E SMASHES CRATES'],[41,53,'ORKS FIGHT BACK. SHOOT THEM. THEY DROP TEEF'],
          [56,62,'FREE THE CAGED GROTS THEN GO ON'],[63,70,'ONE GAP. THEN TALKING IS NOISY'],[85,91,'SMASH THE CRATE WALL TO REACH THE EXIT']],
@@ -752,39 +757,39 @@ const LEVELS=[
     b.ground(11);b.pit(62,2,11);
     b.put(3,10,'P');b.puts([6,7],10,'t');b.put(8,10,'G');
     b.puts([10,16,22],10,'b');b.put(18,10,'R');
-    b.put(27,10,'C');b.put(30,10,'K');b.put(35,10,'C');
+    b.put(27,10,'C');b.put(30,10,'K');b.put(35,10,'C');b.put(33,10,'O');
     b.rect(40,9,1,2,'c');
     b.put(46,10,'O');b.put(50,10,'O');
     b.rect(54,7,5,1,'c');b.rect(54,8,1,3,'c');b.rect(58,8,1,3,'c');b.puts([55,57],10,'G');
     b.put(60,10,'C');
-    b.rect(66,8,1,3,'c');
+    b.rect(66,8,1,3,'c');b.put(65,10,'O');
     b.put(72,10,'R');b.put(70,10,'G');b.put(74,10,'H');b.put(76,10,'J');b.puts([68,69],10,'t');
-    b.put(80,10,'N');
+    b.put(80,10,'N');b.put(90,10,'O');
     b.rect(86,6,3,5,'c');b.put(92,10,'X');
   }},
  {name:'THE WAAAGH GATE',blurb:'DAKKA YOUR WAY OUT.',theme:3,w:112,h:14,tm:1.7,hc:4,jc:6,loud:true,
-  runB:[[49,60],[75,86]],orkB:[[12,19],[20,28],[60,66],[64,70],[85,91],[96,100],[100,104]],
+  runB:[[49,60],[75,86]],orkB:[[12,19],[20,28],[36,40],[55,59],[60,66],[64,70],[75,79],[85,91],[96,100],[100,104],[107,109]],
   hints:[[1,8,'CLIMB IN THE KAN. HOLD FIRE TO SHOOT'],[11,27,'ORKS CHARGE. KEEP YOUR DISTANCE AND SHOOT'],
          [28,36,'SHOOT OR SMASH THE CAGE OPEN'],[44,60,'SHOOT THE RUNTHERD BEFORE YOU TALK. TALKING IS NOISY'],
          [92,106,'NOBS HIT HARD. THEN SMASH THE CRATE WALL']],
   build(b){
     b.ground(11);b.pit(41,2,11);b.pit(92,2,11);
     b.put(3,10,'P');b.put(6,10,'K');b.put(9,10,'C');b.puts([12,20,28],10,'t');
-    b.put(15,10,'O');b.put(23,10,'O');
+    b.put(15,10,'O');b.put(23,10,'O');b.put(38,10,'O');
     b.rect(30,7,5,1,'c');b.rect(30,8,1,3,'c');b.rect(34,8,1,3,'c');b.puts([31,33],10,'G');b.put(37,10,'C');
     b.rect(44,9,1,2,'c');b.put(46,10,'t');
-    b.put(48,10,'G');b.put(52,10,'R');b.put(55,10,'H');
+    b.put(48,10,'G');b.put(52,10,'R');b.put(55,10,'H');b.put(57,10,'O');
     b.put(63,10,'O');b.put(67,10,'O');b.put(71,10,'C');
-    b.rect(74,9,1,2,'c');
+    b.rect(74,9,1,2,'c');b.put(77,10,'O');
     b.put(79,10,'R');b.put(82,10,'J');b.put(85,10,'G');b.put(88,10,'O');
     b.put(95,10,'C');b.put(99,10,'N');b.put(102,10,'N');
-    b.rect(104,6,3,5,'c');b.put(110,10,'X');
+    b.rect(104,6,3,5,'c');b.put(108,10,'N');b.put(110,10,'X');
   }}
 ];
 
 /* ------------------------------------------------------------ input */
 const isTouch=()=>document.body.classList.contains('touch')||(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
-const tt=t=>isTouch()?t.replace('HOLD DOWN','HOLD HIDE').replace('HOLD E','HOLD TALK').replace('PRESS E','TAP TALK').replace(/ARROWS OR A D TO MOVE +SPACE OR W TO JUMP/,'USE THE ARROW AND JUMP BUTTONS').replace('PRESS DOWN','HOLD HIDE').replace('HOLD FIRE (DOWN OR F)','HOLD FIRE'):t;
+const tt=t=>isTouch()?t.replace('HOLD DOWN','HOLD HIDE').replace('HOLD E','HOLD TALK').replace('PRESS E','TAP TALK').replace(/ARROWS OR A D TO MOVE +SPACE OR W TO JUMP/,'USE THE STICK. PUSH UP TO JUMP').replace('PRESS DOWN','HOLD HIDE').replace('HOLD FIRE (DOWN OR F)','HOLD FIRE'):t;
 const keys={},pressed={};
 const KMAP={left:['ArrowLeft','KeyA'],right:['ArrowRight','KeyD'],down:['ArrowDown','KeyS'],jump:['Space','ArrowUp','KeyW'],act:['KeyE','KeyZ','KeyJ','KeyX']};
 const tch={};
@@ -794,9 +799,19 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
-const held=n=>tch[n]||KMAP[n].some(c=>keys[c]);
+const held=n=>tch[n]||tch['s_'+n]||KMAP[n].some(c=>keys[c]);
 const tapd=n=>tch['p_'+n]||KMAP[n].some(c=>pressed[c]);
-function bindTouch(){
+function bindStick(){
+  const st=document.getElementById('stick'),kn=document.getElementById('knob');let id=null;
+  const set=(dx,dy)=>{const R0=58,d=Math.hypot(dx,dy),k=d>R0?R0/d:1;kn.style.transform='translate('+dx*k+'px,'+dy*k+'px)';
+    const was=tch.s_jump;tch.s_left=dx<-16;tch.s_right=dx>16;tch.s_jump=dy<-34;tch.s_down=dy>38;if(tch.s_jump&&!was)tch.p_jump=true};
+  const mv=e=>{if(e.pointerId!==id)return;const r=st.getBoundingClientRect();set(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))};
+  st.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();document.body.classList.add('touch');id=e.pointerId;st.setPointerCapture(id);st.classList.add('on');mv(e)});
+  st.addEventListener('pointermove',mv);
+  const end=e=>{if(e.pointerId!==id)return;id=null;st.classList.remove('on');kn.style.transform='';tch.s_left=tch.s_right=tch.s_jump=tch.s_down=false};
+  st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
+}
+function bindTouch(){bindStick();
   document.querySelectorAll('#touch button').forEach(b=>{
     const k=b.dataset.k;
     const on=e=>{e.preventDefault();initAudio();document.body.classList.add('touch');tch[k]=true;tch['p_'+k]=true;b.classList.add('on');if(k==='pause')pressed.Escape=true};
@@ -1078,7 +1093,7 @@ function hitRun(r,d,dir){
 }
 function kanHit(d,dir){
   const P=pl;if(P.inv>0||P.caught)return;
-  P.hp-=d;P.inv=55;P.vx=dir*3.2;P.vy=-2.4;P.onG=false;cam.shake=10;sfx('hit');
+  P.hp-=d;P.inv=55;P.vx=dir*4.6;P.vy=-3;P.stun=16;P.onG=false;cam.shake=10;sfx('hit');
   burst(P.x+P.w/2,P.y+12,8,['#ffe14a','#ff7030','#fff'],2.4,18);
   if(P.hp<=0){P.hp=0;P.caught=100;P.wreck=true;sfx('caught');toast('KAN WRECKED! BACK TO THE CHECKPOINT')}
 }

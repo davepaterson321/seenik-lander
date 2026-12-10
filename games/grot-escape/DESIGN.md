@@ -71,3 +71,6 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - **Intro story removed** (user asked): START goes straight to level 1. `orkM`/`grotM` (miniature-style pixel orks/nobs/gretchins, scalable by k) remain and draw the in-game cast.
 
 - **Ork pressure (Kan levels)**: boys hp 8, nobs hp 20; orks leap pits up to ~3 tiles to chase the Kan; shoota orks hold range and fire slow bullets (`ebul`) after a '!' telegraph; choppa orks charge. Kan fire rate 10 frames.
+
+- **Touch**: virtual thumb stick (bottom-left; left/right to move, push up to jump) plus small JUMP / TALK / FIRE-HIDE buttons at the right edge. Stick state lives in `tch.s_*`.
+- **More pressure**: Kan hits stun for 16 frames and knock back harder; L3 gains orks behind/around the Kan (cols 33, 65, 90) and L4 gains orks at 38, 57, 77 and a Nob guarding the exit behind the crate wall. Tests must freeze enemies with `st='ko'` (patrolWalk snaps out-of-bounds enemies back home).
