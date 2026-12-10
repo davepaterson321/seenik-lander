@@ -86,5 +86,12 @@ const { chromium } = require('playwright');
   r=await R(()=>{place(2,34,10,0);__g.runs.forEach(x=>{x.x=-9999});__g.orks.forEach(x=>{x.x=-9999});__g.setKan(true);const P=__g.pl;P.x=36*16;P.y=11*16-__g.KH;P.face=1;const before=__g.tileAt(40,9);
       for(let i=0;i<60;i++){__g.keys.ArrowDown=true;__g.step()}__g.keys.ArrowDown=false;return {before,after:__g.tileAt(40,9)}});
   ok('bullets break a crate',r.before==='c'&&r.after==='.',JSON.stringify(r));
+  // 19. orks leap a pit to reach the Kan; shoota orks shoot back
+  r=await R(()=>{__g.loadLevel(3);__g.introT=0;__g.runs.forEach(x=>{x.x=-9999});const o=__g.orks[4];o.wp='choppa';__g.setKan(true);const P=__g.pl;P.x=95*16;P.y=11*16-__g.KH;P.inv=999;
+      let crossed=false;for(let i=0;i<400;i++){__g.step();if(o.x>94*16)crossed=true}return {crossed,x:o.x/16,st:o.st}});
+  ok('choppa ork leaps the pit to chase the Kan',r.crossed,JSON.stringify(r));
+  r=await R(()=>{__g.loadLevel(3);__g.introT=0;__g.runs.forEach(x=>{x.x=-9999});const o=__g.orks[4];o.wp='shoota';__g.setKan(true);const P=__g.pl;P.x=95*16;P.y=11*16-__g.KH;P.inv=0;const hp0=P.hp;
+      let shots=0;for(let i=0;i<500;i++){__g.step();if(__g.ebul.length)shots++}return {shots,hp0,hp:P.hp}});
+  ok('shoota ork fires at the Kan from across the gap',r.shots>0&&r.hp<r.hp0,JSON.stringify(r));
   console.log(res.join('\n'));console.log('errors:',errs);await b.close();
 })();

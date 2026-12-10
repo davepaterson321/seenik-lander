@@ -68,4 +68,6 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - **Difficulty**: per-level `tm` (talk time multiplier), `hc`/`jc` (stubborn `H` / very stubborn `J` teef cost), `loud` (talking within 100px alerts Runtherds). Teef scarcer on L1/L2; on L3/L4 you must shoot things for teef.
 - **Levels**: L3 reworked, L4 THE WAAAGH GATE added (theme index 3).
 - **Kan sprite** redrawn from the miniature photo (red hull, yellow flame teeth, spiked shoulders, open cockpit with goggled driver, buzzsaw arm, dakka gun with rokkit).
-- **Intro story**: pixel art on the same 384x216 grid (canvas attr 768x432, 2x transform). `mode==="story"`: 4 scenes, typewriter captions, ENTER next, ESC skip, auto-advance. Characters come from `orkM`/`grotM`/`squigM` (miniature-inspired, scalable by k: black armour + checker, Nob with back banner + power claw, hunched toothy gretchins). The same `orkM` makes the in-game ork boys (choppa/shoota), Nobs and the story cast. `__g.story = {i,t}` jumps to a scene. No gendered pronouns for the hero in text.
+- **Intro story removed** (user asked): START goes straight to level 1. `orkM`/`grotM` (miniature-style pixel orks/nobs/gretchins, scalable by k) remain and draw the in-game cast.
+
+- **Ork pressure (Kan levels)**: boys hp 8, nobs hp 20; orks leap pits up to ~3 tiles to chase the Kan; shoota orks hold range and fire slow bullets (`ebul`) after a '!' telegraph; choppa orks charge. Kan fire rate 10 frames.
