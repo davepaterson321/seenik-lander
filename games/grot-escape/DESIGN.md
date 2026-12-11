@@ -139,3 +139,7 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - Meganob atlas re-cut from the user's magenta-background sheet. The old dark-keyed cut deleted the black parts of the checkered loincloth, so the pelvis was missing and the legs floated. Frames are 1:1 crops, magenta keyed with fringe removal, speed lines/specks dropped.
 - Work-scene props (power armour, welder, bench) are no longer drawn by the grot. `buildWorkProps` places them once per level in world space, only where the whole footprint has solid/plank ground below and open air above; it tries both sides and smaller offsets, otherwise the grot sweeps instead. `pblit` shifts art down by its transparent bottom padding so props sit on the ground. They stay put when the grot turns, is freed or runs off.
 - Hiding: the hidden hero and his barrel are drawn first, so Runtherds, orks and grots always walk in front of the barrel (the barrel overlay used to be drawn last, over everything).
+
+## Round 16: Kan clears the Meganob, darker Mess Hall
+- Kan jump 5.7 -> 6.9 (about 4.5 tiles) with air speed 1.8, so it can hop over the boss. Landing on the Meganob's head (falling, feet in his top 26px) bounces the Kan instead of hurting it. No damage dealt.
+- `dark` levels: ambient fill rgba(1,0,4,.95), stronger light pools, a glowing warm edge ring at the exact radius where a Runtherd can see you (`litAt`, r*.82), and a smaller personal light (26px hero, 44px Kan) so the shadows really are dark.
