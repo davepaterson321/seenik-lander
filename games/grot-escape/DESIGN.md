@@ -97,3 +97,8 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - Replaced the single-pose ork cut-outs with the user's four animation sheets (axe, gun, grenade, nob): idle x4, walk x4, attack/shoot/throw/claw x4, hit x2, death x3. Frames are keyed off the sheet background, de-labelled, scaled (boys .62, nob .80), anchored on the feet and packed into one quantised PNG atlas per character (`ORKATLAS`, ~340 KB total); `mkOrkArt` slices them into 2x-density canvases (red tint for the alerted mood).
 - `orkFrame(o)` picks the frame from AI state: ko -> death 0/1/2 by `koT`; `flash` -> hit; `attack` -> attack frames by `o.at` (impact on at=24 lands on the swing frame); `o.aim`/`o.fx` (set when a bullet/bomb is released) -> shoot/throw frames; moving -> walk; else idle. Procedural `orkM` sprites remain as a fallback until the atlases decode.
 - The nob's "shoot" row is cut but unused (nobs are melee only).
+
+## Round 9: animated Killa Kan
+- Kan sprites cut from the user's sheet (idle/walk/shoot/saw x4, jump x4, hit x2, death x3), scale .72, one quantised atlas (`KANATLAS`, ~125 KB), sliced by `mkKanArt` into 2x-density canvases. Bottom-row frames use hard-coded x cuts because the frames touch.
+- `kanFrame(P)` picks: caught/wrecked -> death by `caught` countdown; `stun` -> hit; `smash` -> saw; `fireCd` -> shoot; airborne -> jump (rising/falling), `landT` (new, set on landing) -> landing dust; moving -> walk; else idle. The parked empty Kan pickup reuses idle frame 0 (the sheet has no empty variant). Procedural `kanDraw` remains as fallback.
+- Bullet spawn moved to +36px to match the muzzle.
