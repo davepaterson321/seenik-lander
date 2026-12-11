@@ -134,3 +134,8 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - Freed grots no longer follow. They sprint for the exit (drawn behind the scenery so they pass through objects, ground chosen nearest the door's floor) and wait in a line beside the door, cheering when the hero is near. Freed grots can't be lost any more.
 - Work-scene props are fixed to a per-grot side (`pside`); turning to talk no longer moves or flips them.
 - Catch/defeat: grots freed since the last checkpoint run back to their original job spot (`returners`, state `back`) and resume work; a checkpoint makes freed grots safe (they keep running to / waiting at the exit). Falling into a pit does not send grots back.
+
+## Round 15: Meganob re-cut, detached work props, barrel layering
+- Meganob atlas re-cut from the user's magenta-background sheet. The old dark-keyed cut deleted the black parts of the checkered loincloth, so the pelvis was missing and the legs floated. Frames are 1:1 crops, magenta keyed with fringe removal, speed lines/specks dropped.
+- Work-scene props (power armour, welder, bench) are no longer drawn by the grot. `buildWorkProps` places them once per level in world space, only where the whole footprint has solid/plank ground below and open air above; it tries both sides and smaller offsets, otherwise the grot sweeps instead. `pblit` shifts art down by its transparent bottom padding so props sit on the ground. They stay put when the grot turns, is freed or runs off.
+- Hiding: the hidden hero and his barrel are drawn first, so Runtherds, orks and grots always walk in front of the barrel (the barrel overlay used to be drawn last, over everything).
