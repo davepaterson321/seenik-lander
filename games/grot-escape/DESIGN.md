@@ -133,3 +133,4 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 ## Round 14: freed grots run for the exit; fixed prop side
 - Freed grots no longer follow. They sprint for the exit (drawn behind the scenery so they pass through objects, ground chosen nearest the door's floor) and wait in a line beside the door, cheering when the hero is near. Freed grots can't be lost any more.
 - Work-scene props are fixed to a per-grot side (`pside`); turning to talk no longer moves or flips them.
+- Catch/defeat: grots freed since the last checkpoint run back to their original job spot (`returners`, state `back`) and resume work; a checkpoint makes freed grots safe (they keep running to / waiting at the exit). Falling into a pit does not send grots back.

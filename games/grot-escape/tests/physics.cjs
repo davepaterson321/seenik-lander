@@ -36,8 +36,10 @@ const { chromium } = require('playwright');
   r=await R(()=>{place(0,67,10,3);const R0=__g.runs[0];R0.x=72*16;R0.dir=-1;R0.st='patrol';let caught=false,spot=false;for(let i=0;i<150;i++){__g.keys.ArrowDown=true;__g.step();if(__g.pl.caught>0)caught=true;if(R0.st==='spot'||R0.st==='chase')spot=true}__g.keys.ArrowDown=false;return {caught,spot,hid:__g.pl.hidden}});
   ok('hiding behind a barrel avoids detection',!r.caught&&!r.spot&&r.hid,JSON.stringify(r));
   // 8. caught: unsafe followers go back to work, safe ones stay
-  r=await R(()=>{place(0,10,10,3);freeze();run(80,{e:1});const g=__g.grots[0];__g.catchPlayer(__g.runs[0]);for(let i=0;i<120;i++)__g.step();return {st:g.st,n:__g.followers.length,x:__g.pl.x/16}});
-  ok('caught: freed grot is kept, player respawns',r.st!=='work'&&r.n===1&&r.x<5,JSON.stringify(r));
+  r=await R(()=>{place(0,10,10,3);freeze();run(80,{e:1});const g=__g.grots[0];__g.catchPlayer(__g.runs[0]);for(let i=0;i<400;i++)__g.step();return {st:g.st,n:__g.followers.length,x:__g.pl.x/16,home:Math.abs(g.x-g.hx)<1&&Math.abs(g.y-g.hy)<1}});
+  ok('caught: unsafe freed grot runs back to its job, player respawns',r.st==='work'&&r.n===0&&r.home&&r.x<5,JSON.stringify(r));
+  r=await R(()=>{place(0,10,10,3);freeze();run(80,{e:1});const g=__g.grots[0];g.safe=true;__g.catchPlayer(__g.runs[0]);for(let i=0;i<200;i++)__g.step();return {n:__g.followers.length,st:g.st}});
+  ok('caught: grot made safe by a checkpoint stays freed',r.n===1&&r.st!=='work',JSON.stringify(r));
   // 9. exit needs a follower
   r=await R(()=>{place(0,81,10,3);freeze();for(let i=0;i<10;i++)__g.step();const m1=__g.mode;const g=__g.grots[0];g.st='follow';__g.followers.push(g);for(let i=0;i<10;i++)__g.step();return {m1,m2:__g.mode,info:__g.clearInfo}});
   ok('exit only works with a freed grot',r.m1==='play'&&r.m2==='clear',JSON.stringify(r));
