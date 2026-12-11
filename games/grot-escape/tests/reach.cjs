@@ -5,7 +5,8 @@ const { chromium } = require('playwright');
   const b=await chromium.launch();const p=await b.newPage();
   await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(300);
   let fail=0;
-  for(let i=0;i<4;i++){
+  const NL=await p.evaluate(()=>__g.LEVELS.length);
+  for(let i=0;i<NL;i++){
     const d=await p.evaluate(i=>{__g.loadLevel(i);const g=__g;
       return {grid:g.grid.map(r=>r.join('')),pl:[Math.floor((g.pl.x+5)/16),Math.floor((g.pl.y+12)/16)],
         grots:g.grots.map(o=>[Math.floor((o.x+5)/16),Math.floor((o.y+12)/16)]),
@@ -14,13 +15,13 @@ const { chromium } = require('playwright');
         vents:g.vents.map(v=>[v.x,v.y])}},i);
     const H=d.grid.length,Wd=d.grid[0].length;
     const mk=(open,crateOpen)=>(x,y)=>{if(x<0||x>=Wd||y<0)return true;if(y>=H)return false;const c=d.grid[y][x];
-      if(c==='#')return true;if(c==='c')return !crateOpen;if('QWE'.includes(c))return !open[c];return false};
+      if(c==='#'||c==='f')return true;if(c==='c')return !crateOpen;if('QWE'.includes(c))return !open[c];return false};
     const reach=(start,kan,crateOpen)=>{
       const open={Q:false,W:false,E:false};let seen;
       for(let iter=0;iter<4;iter++){
         const solid=mk(open,crateOpen);const stand=(x,y)=>{if(x<0||x>=Wd||y<0||y>=H)return false;
           const c=d.grid[y][x];const below=d.grid[y+1]?.[x];
-          return !solid(x,y)&&(!kan||!solid(x,y-1))&&(below==='#'||below==='='||below==='c'||below==='Q'||below==='W'||below==='E')&&(!kan||true)};
+          return !solid(x,y)&&(!kan||!solid(x,y-1))&&(below==='#'||below==='f'||below==='='||below==='c'||below==='Q'||below==='W'||below==='E')&&(!kan||true)};
         seen=new Set();const q=[start];seen.add(start.join());
         while(q.length){const[x,y]=q.shift();
           const add=(nx,ny)=>{const k=nx+','+ny;if(!seen.has(k)&&stand(nx,ny)){seen.add(k);q.push([nx,ny])}};
@@ -46,7 +47,7 @@ const { chromium } = require('playwright');
     let seen=reach(d.pl,false,false),line=[];
     
     let startKan=null,seenK=null;
-    if(i>=2){ // hero must reach kan; then kan reaches everything with crates open
+    if(d.kan){ // hero must reach kan; then kan reaches everything with crates open
       const okK=near(seen,d.kan);line.push('heroReachesKan:'+okK);if(!okK)fail++;
       seenK=reach(d.kan,true,true);
     }

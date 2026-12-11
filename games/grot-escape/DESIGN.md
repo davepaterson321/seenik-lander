@@ -119,3 +119,9 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - Hero now uses the supplied hero sheet (idle/walk/run/jump/crouch/talk/caught; climb and leading rows unused). `heroFrame(P,talking)`.
 
 - Props sheet cut into 23 sprites (PROPATLAS): used as level decor (crates, barrels, piles, totem, bench, mech, welder, ammo), as hanging trophies under catwalks, and as scenery for the grot work scenes (mech, welder station, workbench). Not solid.
+
+## Round 12: Mess Hall (stealth) and Rooftop Dash
+- Level order is now Shell Shop, Foundry, **Mess Hall**, **Rooftop Dash**, Kan Korral, Waaagh Gate (Kan tests moved to indexes 4/5).
+- Mess Hall (`dark:true`, `lamps:[[tx,ty,r,swing]]`): Runtherds only see the player inside a lamp pool (`litAt`) or within 26px. Swinging lamps, faint vision cones, high tables are out of sight (vertical offset >30px).
+- Rooftop Dash: crumbling plates (`f`, solid, fall 26 frames after being stood on, regrow after 260, restored on respawn) and falling debris zones (`debris:[[x0,x1,period]]`, red marker 50 frames before impact, stun 40 + knockback on hit).
+- Tests: `tests/levels.cjs`; `reach.cjs` now covers every level and treats `f` as solid.

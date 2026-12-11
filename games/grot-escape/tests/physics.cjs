@@ -42,15 +42,15 @@ const { chromium } = require('playwright');
   r=await R(()=>{place(0,81,10,3);freeze();for(let i=0;i<10;i++)__g.step();const m1=__g.mode;const g=__g.grots[0];g.st='follow';__g.followers.push(g);for(let i=0;i<10;i++)__g.step();return {m1,m2:__g.mode,info:__g.clearInfo}});
   ok('exit only works with a freed grot',r.m1==='play'&&r.m2==='clear',JSON.stringify(r));
   // 10. Kan: enter, blocked by crate, smash, jump gap
-  r=await R(()=>{place(2,29,10,3);freeze();__g.pressed.KeyE=true;__g.step();const kan1=__g.pl.kan;
+  r=await R(()=>{place(4,29,10,3);freeze();__g.pressed.KeyE=true;__g.step();const kan1=__g.pl.kan;
       const P=__g.pl;P.x=38*16;P.y=10*16-16;P.vx=0;for(let i=0;i<30;i++){__g.keys.ArrowRight=true;__g.step()}const blockedX=__g.pl.x;const crate=__g.tileAt(40,10);
       for(let i=0;i<30;i++){__g.keys.ArrowRight=true;__g.keys.KeyE=true;__g.step()}__g.keys.ArrowRight=false;__g.keys.KeyE=false;
       return {kan1,blockedX:blockedX/16,crateBefore:crate,crateAfter:__g.tileAt(40,10),h:__g.pl.h}});
   ok('Kan: enter, crate blocks until smashed',r.kan1&&r.crateBefore==='c'&&r.crateAfter==='.'&&r.blockedX<40,JSON.stringify(r));
-  r=await R(()=>{place(2,59,10,0);freeze();__g.setKan(true);const P=__g.pl;P.x=59*16;P.y=11*16-__g.KH;let fell=false;for(let i=0;i<260;i++){const edge=62*16;__g.keys.ArrowRight=true;const near=P.x+P.w>edge-4;__g.keys.Space=near;if(near&&P.onG)__g.pressed.Space=true;__g.step();if(P.y>13*16)fell=true}__g.keys.ArrowRight=false;__g.keys.Space=false;return {x:__g.pl.x/16,fell}});
+  r=await R(()=>{place(4,59,10,0);freeze();__g.setKan(true);const P=__g.pl;P.x=59*16;P.y=11*16-__g.KH;let fell=false;for(let i=0;i<260;i++){const edge=62*16;__g.keys.ArrowRight=true;const near=P.x+P.w>edge-4;__g.keys.Space=near;if(near&&P.onG)__g.pressed.Space=true;__g.step();if(P.y>13*16)fell=true}__g.keys.ArrowRight=false;__g.keys.Space=false;return {x:__g.pl.x/16,fell}});
   ok('Kan jumps the 2-tile gap',!r.fell&&r.x>64,JSON.stringify(r));
   // 11. runtherd flees from Kan and can not catch it
-  r=await R(()=>{place(2,70,10,0);freeze();__g.setKan(true);const R0=__g.runs[1];R0.st='patrol';R0.x=72*16;R0.y=11*16-24;let caught=false,fled=false;for(let i=0;i<150;i++){__g.step();if(__g.pl.caught>0)caught=true;if(R0.st==='flee')fled=true}return {caught,fled}});
+  r=await R(()=>{place(4,70,10,0);freeze();__g.setKan(true);const R0=__g.runs[1];R0.st='patrol';R0.x=72*16;R0.y=11*16-24;let caught=false,fled=false;for(let i=0;i<150;i++){__g.step();if(__g.pl.caught>0)caught=true;if(R0.st==='flee')fled=true}return {caught,fled}});
   ok('runtherd flees a Kan',!r.caught&&r.fled,JSON.stringify(r));
   // 12. re-catch loop: Runtherd standing on the checkpoint must go home and leave the respawned grot alone
   r=await R(()=>{place(0,60,10,3);freeze();const R0=__g.runs[0];__g.spawn.x=60*16+3;__g.spawn.y=10*16+3;R0.x=60*16+20;R0.y=11*16-24;R0.dir=-1;R0.st='chase';
@@ -61,7 +61,7 @@ const { chromium } = require('playwright');
   r=await R(()=>{place(0,67,10,3);freeze();__g.keys.KeyE=true;for(let i=0;i<5;i++)__g.step();const h=__g.pl.hidden;__g.keys.KeyE=false;return {h}});
   ok('holding talk at a barrel also hides',r.h,JSON.stringify(r));
   // 14. shooting: Kan shoots an ork, ork charges, gets knocked out, drops teef
-  r=await R(()=>{place(2,38,10,0);__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});__g.setKan(true);const P=__g.pl;P.x=41*16;P.y=11*16-__g.KH;P.face=1;P.inv=0;
+  r=await R(()=>{place(4,38,10,0);__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});__g.setKan(true);const P=__g.pl;P.x=41*16;P.y=11*16-__g.KH;P.face=1;P.inv=0;
       const o=__g.orks.find(q=>Math.abs(q.x-46*16)<20);o.x=46*16;o.y=11*16-o.h;let charged=false,lowest=__g.pl.hp;
       for(let i=0;i<260&&o.st!=='ko';i++){__g.keys.ArrowDown=true;__g.step();if(o.st==='charge'||o.st==='attack')charged=true;lowest=Math.min(lowest,__g.pl.hp)}__g.keys.ArrowDown=false;
       for(let i=0;i<80;i++)__g.step();
@@ -70,7 +70,7 @@ const { chromium } = require('playwright');
   r=await R(()=>{const before=__g.teef;const P=__g.pl;const o=__g.orks.find(q=>q.st==='ko');P.y=11*16-__g.KH;P.inv=999;for(let i=0;i<120;i++){P.x=o.x-30+i;P.vx=0;P.y=11*16-__g.KH;__g.step()}return {before,after:__g.teef}});
   ok('knocked-out ork drops teef that can be collected',r.after-r.before>=2,JSON.stringify(r));
   // 15. ork hits the Kan; wreck + respawn restores a full Kan
-  r=await R(()=>{place(2,38,10,0);__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});__g.setKan(true);__g.spawn.kan=true;__g.spawn.x=35*16+3;__g.spawn.y=10*16+3;const P=__g.pl;P.x=44*16;P.y=11*16-__g.KH;P.inv=0;
+  r=await R(()=>{place(4,38,10,0);__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});__g.setKan(true);__g.spawn.kan=true;__g.spawn.x=35*16+3;__g.spawn.y=10*16+3;const P=__g.pl;P.x=44*16;P.y=11*16-__g.KH;P.inv=0;
       const o=__g.orks.find(q=>Math.abs(q.x-50*16)<20);o.x=P.x+30;o.y=11*16-o.h;o.dir=-1;const hp0=P.hp;for(let i=0;i<120;i++)__g.step();const hp1=P.hp;
       for(let i=0;i<8;i++){P.inv=0;__g.kanHit(1,1)}const wreck=P.wreck&&P.caught>0;for(let i=0;i<130;i++)__g.step();
       return {hp0,hp1,wreck,hpAfter:P.hp,kan:P.kan,onG:P.onG,bottom:(P.y+P.h)/16}});
@@ -79,26 +79,26 @@ const { chromium } = require('playwright');
   r=await R(()=>{place(0,40,10,3);const R0=__g.runs[0];R0.x=R0.b1+70;R0.y=11*16-24;R0.st='patrol';R0.wait=0;R0.dir=1;for(let i=0;i<500;i++)__g.step();return {x:R0.x,b1:R0.b1,b0:R0.b0}});
   ok('Runtherd outside his zone walks back inside',r.x+14<=r.b1+2&&r.x>=r.b0-2,JSON.stringify(r));
   // 17. shooting a Runtherd knocks him out
-  r=await R(()=>{place(2,12,10,0);__g.orks.forEach(x=>{x.x=-9999,x.st='ko'});__g.setKan(true);const P=__g.pl;P.x=10*16;P.y=11*16-__g.KH;P.face=1;const R0=__g.runs[0];R0.x=17*16;R0.y=11*16-24;
+  r=await R(()=>{place(4,12,10,0);__g.orks.forEach(x=>{x.x=-9999,x.st='ko'});__g.setKan(true);const P=__g.pl;P.x=10*16;P.y=11*16-__g.KH;P.face=1;const R0=__g.runs[0];R0.x=17*16;R0.y=11*16-24;
       for(let i=0;i<500&&R0.st!=='ko';i++){__g.keys.ArrowDown=true;__g.step();if(__g.pl.caught)__g.pl.caught=0}__g.keys.ArrowDown=false;return {st:R0.st}});
   ok('Kan can shoot a Runtherd',r.st==='ko',JSON.stringify(r));
   // 18. a crate takes three bullets
-  r=await R(()=>{place(2,34,10,0);__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});__g.orks.forEach(x=>{x.x=-9999,x.st='ko'});__g.setKan(true);const P=__g.pl;P.x=36*16;P.y=11*16-__g.KH;P.face=1;const before=__g.tileAt(40,9);
+  r=await R(()=>{place(4,34,10,0);__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});__g.orks.forEach(x=>{x.x=-9999,x.st='ko'});__g.setKan(true);const P=__g.pl;P.x=36*16;P.y=11*16-__g.KH;P.face=1;const before=__g.tileAt(40,9);
       for(let i=0;i<60;i++){__g.keys.ArrowDown=true;__g.step()}__g.keys.ArrowDown=false;return {before,after:__g.tileAt(40,9)}});
   ok('bullets break a crate',r.before==='c'&&r.after==='.',JSON.stringify(r));
   // 19. orks leap a pit to reach the Kan; shoota orks shoot back
-  r=await R(()=>{__g.loadLevel(3);__g.introT=0;__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});const o=__g.orks.find(q=>Math.abs(q.x-88*16)<24);o.wp='choppa';__g.setKan(true);const P=__g.pl;P.x=95*16;P.y=11*16-__g.KH;P.inv=999;
+  r=await R(()=>{__g.loadLevel(5);__g.introT=0;__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});const o=__g.orks.find(q=>Math.abs(q.x-88*16)<24);o.wp='choppa';__g.setKan(true);const P=__g.pl;P.x=95*16;P.y=11*16-__g.KH;P.inv=999;
       let crossed=false;for(let i=0;i<400;i++){__g.step();if(o.x>94*16)crossed=true}return {crossed,x:o.x/16,st:o.st}});
   ok('choppa ork leaps the pit to chase the Kan',r.crossed,JSON.stringify(r));
-  r=await R(()=>{__g.loadLevel(3);__g.introT=0;__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});const o=__g.orks.find(q=>Math.abs(q.x-88*16)<24);o.wp='shoota';__g.setKan(true);const P=__g.pl;P.x=95*16;P.y=11*16-__g.KH;P.inv=0;const hp0=P.hp;
+  r=await R(()=>{__g.loadLevel(5);__g.introT=0;__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});const o=__g.orks.find(q=>Math.abs(q.x-88*16)<24);o.wp='shoota';__g.setKan(true);const P=__g.pl;P.x=95*16;P.y=11*16-__g.KH;P.inv=0;const hp0=P.hp;
       let shots=0,lo=99;for(let i=0;i<500;i++){__g.step();if(__g.ebul.length)shots++;lo=Math.min(lo,P.hp)}return {shots,hp0,hp:lo}});
   ok('shoota ork fires at the Kan from across the gap',r.shots>0&&r.hp<r.hp0,JSON.stringify(r));
   // 20. bomb thrower: lobs a stikkbomb, it ticks then explodes and hurts a Kan standing close
-  r=await R(()=>{__g.loadLevel(3);__g.introT=0;__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});const o=__g.orks.find(q=>Math.abs(q.x-88*16)<24);o.wp='bomb';__g.setKan(true);const P=__g.pl;P.x=95*16;P.y=11*16-__g.KH;P.inv=0;
+  r=await R(()=>{__g.loadLevel(5);__g.introT=0;__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});const o=__g.orks.find(q=>Math.abs(q.x-88*16)<24);o.wp='bomb';__g.setKan(true);const P=__g.pl;P.x=95*16;P.y=11*16-__g.KH;P.inv=0;
       let thrown=false,fused=false,lo=99;for(let i=0;i<700;i++){__g.step();if(__g.bombs.length)thrown=true;if(__g.bombs.some(b=>b.fuse>0))fused=true;lo=Math.min(lo,__g.pl.hp);P.x=95*16}return {thrown,fused,lo}});
   ok('ork lobs a stikkbomb that lands, ticks and explodes',r.thrown&&r.fused&&r.lo<6,JSON.stringify(r));
   // 21. knocked-out orks fade away
-  r=await R(()=>{__g.loadLevel(2);__g.introT=0;const o=__g.orks[0];__g.hitOrk(o,99,1);for(let i=0;i<200;i++)__g.step();return {st:o.st,koT:o.koT}});
+  r=await R(()=>{__g.loadLevel(4);__g.introT=0;const o=__g.orks[0];__g.hitOrk(o,99,1);for(let i=0;i<200;i++)__g.step();return {st:o.st,koT:o.koT}});
   ok('KO ork lies down then is gone (koT>175)',r.st==='ko'&&r.koT>175,JSON.stringify(r));
   console.log(res.join('\n'));console.log('errors:',errs);await b.close();
 })();

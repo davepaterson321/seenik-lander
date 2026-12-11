@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   await p.screenshot({path:out+'a_run.png'});
   await p.evaluate(()=>{const g=__g;g.pl.x=51*16;g.pl.y=10*16+3;g.cam.x=45*16;g.cam.y=0});await p.waitForTimeout(250);
   await p.screenshot({path:out+'a_ork.png'});
-  await p.evaluate(()=>{__g.loadLevel(2);__g.introT=0;const g=__g;g.pl.x=28*16;g.pl.y=10*16+3;g.cam.x=24*16;g.cam.y=0});await p.waitForTimeout(250);
+  await p.evaluate(()=>{__g.loadLevel(4);__g.introT=0;const g=__g;g.pl.x=28*16;g.pl.y=10*16+3;g.cam.x=24*16;g.cam.y=0});await p.waitForTimeout(250);
   await p.screenshot({path:out+'a_kan.png'});
   await p.keyboard.press('KeyE');await p.waitForTimeout(500);
   await p.evaluate(()=>{const g=__g;g.cam.x=g.pl.x-160});await p.waitForTimeout(300);
