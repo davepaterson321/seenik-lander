@@ -108,3 +108,10 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - Gretchins: four colour variants (A-D = `g.v` a-d) cut from the worker sheet (idle/walk/run x4, crouch x2, talked-to x3), scale .72, atlas `GRATLAS`. `drawGrot` picks: being talked to (`prog`) -> talked-to frames by progress; airborne -> run[1]; following + moving -> run; walking -> walk; else idle (offset by `g.seed`). `SPR['g_'+v]` is rebuilt as a 6-pose fallback list so HUD icons keep working (HUD head-crop handles 2x canvases). The hero grot (`g_hero`) is still procedural.
 - Runtherd: cut from his sheet (idle/walk/look x4, spotted x3, chase x4, prod x4, flee x4, hit x2, death x3), `RTATLAS`. The sheet bakes a squig into every frame (two in the prod frames); all squigs are removed from the body frames (red-blob detection) and the game keeps its own single squig entity, now drawn from the sheet's squig art (`SQART`, stretched 1.2x on lunge). `rtFrame(r)`: ko -> death by `koT`; `flash` (new, set in `hitRun`) -> hit; flee; spot by `t`; `lunge` -> prod frames; chase; search -> look; moving -> walk; else idle.
 - Sheet cutting tooling lives in the scratchpad (`sheetlib.py`, `mkgrot.py`, `mkrt.py`); frames that touch are split by column valleys.
+
+## Round 11: fixes, new hero, grot work scenes
+- Runtherd re-cut with a smaller top inset so the prod head is no longer clipped; panel borders are removed by fill-ratio filtering instead.
+- Bullets are swept in 1.6px sub-steps (4 per frame) and spawn from inside the Kan, so they stop at the first tile/enemy in path order. Runtherd hit rect matches the sprite.
+- Hero uses the plain gretchin variant D with a red scarf (`heroScarf`).
+- Work-grot scenes: kind 3 power-armour repair (spanner + hanging suit), 4 welding (sparks), 5 oiling an engine, plus haul, crank, sweep. Props are scenery, not solid.
+- `loadLevel` shifts any work-grot out of a vent plume; DAKKA FOUNDRY's first grot moved too. Test: `tests/bullets.cjs`.
