@@ -117,3 +117,5 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - `loadLevel` shifts any work-grot out of a vent plume; DAKKA FOUNDRY's first grot moved too. Test: `tests/bullets.cjs`.
 
 - Hero now uses the supplied hero sheet (idle/walk/run/jump/crouch/talk/caught; climb and leading rows unused). `heroFrame(P,talking)`.
+
+- Props sheet cut into 23 sprites (PROPATLAS): used as level decor (crates, barrels, piles, totem, bench, mech, welder, ammo), as hanging trophies under catwalks, and as scenery for the grot work scenes (mech, welder station, workbench). Not solid.
