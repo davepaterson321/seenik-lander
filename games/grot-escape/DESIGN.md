@@ -125,3 +125,7 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - Mess Hall (`dark:true`, `lamps:[[tx,ty,r,swing]]`): Runtherds only see the player inside a lamp pool (`litAt`) or within 26px. Swinging lamps, faint vision cones, high tables are out of sight (vertical offset >30px).
 - Rooftop Dash: crumbling plates (`f`, solid, fall 26 frames after being stood on, regrow after 260, restored on respawn) and falling debris zones (`debris:[[x0,x1,period]]`, red marker 50 frames before impact, stun 40 + knockback on hit).
 - Tests: `tests/levels.cjs`; `reach.cjs` now covers every level and treats `f` as solid.
+
+## Round 13: darker props + MEGANOB boss
+- Second props sheet (39 sprites, `PROP2`) replaces most bright decor; old props are tinted darker at load and kept for work scenes. Each prop has a target height by subject (`PH`). Lamps, lanterns, fire barrels, floodlights and stoves emit light (`LIGHTP`). Decor density raised to 30%.
+- Level 7 THE MEGANOB PIT (`M` char, `bossB` arena bounds). Boss: 60 hp, walk/shoot bursts (3, 5 in rage <50%), charge (telegraph, smashes crates, stuns himself on a wall: double damage), contact catches the hero / hits the Kan for 2. Dies -> opens `Q` gate, drops 8 teef. HP persists across deaths; position resets. Test: `tests/boss.cjs`.

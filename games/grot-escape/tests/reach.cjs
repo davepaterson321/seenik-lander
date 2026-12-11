@@ -12,10 +12,10 @@ const { chromium } = require('playwright');
         grots:g.grots.map(o=>[Math.floor((o.x+5)/16),Math.floor((o.y+12)/16)]),
         exit:[Math.floor((g.exitT.x+8)/16),Math.floor((g.exitT.y-1)/16)],
         kan:g.kanE?[Math.floor((g.kanE.x+g.kanE.w/2)/16),Math.floor((g.kanE.y+g.kanE.h-1)/16)]:null,
-        vents:g.vents.map(v=>[v.x,v.y])}},i);
+        vents:g.vents.map(v=>[v.x,v.y]),boss:!!g.boss}},i);
     const H=d.grid.length,Wd=d.grid[0].length;
     const mk=(open,crateOpen)=>(x,y)=>{if(x<0||x>=Wd||y<0)return true;if(y>=H)return false;const c=d.grid[y][x];
-      if(c==='#'||c==='f')return true;if(c==='c')return !crateOpen;if('QWE'.includes(c))return !open[c];return false};
+      if(c==='#'||c==='f')return true;if(c==='c')return !crateOpen;if('QWE'.includes(c))return d.boss?false:!open[c];return false};
     const reach=(start,kan,crateOpen)=>{
       const open={Q:false,W:false,E:false};let seen;
       for(let iter=0;iter<4;iter++){
