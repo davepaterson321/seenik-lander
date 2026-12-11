@@ -1826,7 +1826,18 @@ function drawGrot(g,cx,cy){
     const x=Math.round(gx)-8,y=Math.round(by-30-(g.prog>0?7:0));
     R(ctx,'#fff6e0',x,y+1,4,5);R(ctx,'#fff6e0',x+1,y,2,1);R(ctx,'#d8d0b0',x,y+4,4,1);text(String(g.cost),x+7,y-1,'#ffe14a',1)}
 }
-function bubble(txt,x,y,col='#fff'){
+/* Bubbles are queued while entities draw and laid out afterwards: always on top of Kan/orks/hero, never overlapping each other. */
+let bq=null;
+function bubble(txt,x,y,col='#fff'){if(bq)bq.push({txt,x,y,col});else drawBubble(txt,x,y,col)}
+function flushBubbles(){
+  const q=bq;bq=null;if(!q)return;
+  const placed=[];q.sort((a,b)=>b.y-a.y);                 /* lowest first, so higher ones stack above */
+  for(const b of q){
+    const w=tw(b.txt)+10;let y=b.y;const x0=clamp(b.x-w/2,3,W-w-3);
+    for(let n=0;n<8;n++){const hit=placed.some(p=>x0<p.x1&&x0+w>p.x0&&y-14<p.y1&&y+2>p.y0);if(!hit)break;y-=16}
+    placed.push({x0,x1:x0+w,y0:y-14,y1:y+2});drawBubble(b.txt,b.x,y,b.col)}
+}
+function drawBubble(txt,x,y,col='#fff'){
   const w=tw(txt)+10,bx=Math.round(clamp(x-w/2,3,W-w-3)),by=Math.round(y-14);
   R(ctx,'#1c1226',bx-1,by-1,w+2,15);R(ctx,col,bx,by,w,13);R(ctx,mix(col,'#000000',.15),bx,by+12,w,1);
   const tx=Math.round(clamp(x,bx+5,bx+w-8));R(ctx,'#1c1226',tx-1,by+13,6,2);R(ctx,col,tx,by+13,4,1);
@@ -1834,13 +1845,13 @@ function bubble(txt,x,y,col='#fff'){
 }
 function drawEntities(){
   const cx=Math.round(cam.x),cy=Math.round(cam.y);
-  const P=pl;
+  const P=pl;bq=[];
   /* a hiding hero stands behind the barrel; everything else (Runtherds, orks, grots) is drawn after, in front of both */
   const heroBehind=!!(P.hidden&&!P.kan&&!P.caught);
   if(heroBehind){drawHero(cx,cy);const bx=Math.floor((P.x+P.w/2)/T),by=Math.floor((P.y+P.h-2)/T);blit(TS.barrel,bx*T-cx+8,by*T-cy+T)}
   for(const g of grots)if(g.st==='work')drawGrot(g,cx,cy);
   {let near=null,bd=1e9;for(const g of grots)if(g.st==='work'&&g.prog===0){const d=Math.abs((g.x+g.w/2)-(P.x+P.w/2));if(d<38&&Math.abs((g.y+g.h)-(P.y+P.h))<22&&d<bd){bd=d;near=g}}
-   if(near&&!P.caught){const gxp=near.x+near.w/2-cx,gyp=near.y-cy-26-(near.kind===0?6:0);
+   if(near&&!P.caught){const gxp=near.x+near.w/2-cx,gyp=near.y-cy-32-(near.kind===0?6:0)-(P.kan?10:0);
      if(near.cost>0&&!near.paid){bubble(teefN>=near.cost?tt('HOLD E: PAY '+near.cost+' TEEF'):'NEEDS '+near.cost+' TEEF - YOU HAVE '+teefN,gxp,gyp,teefN>=near.cost?'#d8ffd8':'#ffd8c8')}
      else bubble(tt('HOLD E TO TALK'),gxp,gyp,'#d8ffd8')}}
   drawBoss(cx,cy);
@@ -1905,6 +1916,7 @@ function drawEntities(){
   if(!heroBehind)drawHero(cx,cy);
   {const px=P.x+P.w/2-cx,pby=P.y+P.h-cy;
   if(P.sayT>0&&!P.caught)bubble(P.say,px,pby-P.h-18,'#fff')}
+  flushBubbles();
 }
 function drawHero(cx,cy){
   const P=pl;
