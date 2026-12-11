@@ -92,3 +92,8 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - Procedural polygon orks (`orkM`) read as clunky next to the user's miniature-style reference, so the four enemy sprites are now cut from that reference sheet (axe, shoota, grenade-thrower, nob with banner + power claw), background-keyed, downscaled to 2x density and embedded as base64 (`ORKART`, `mkOrkArt`). `orkM` stays as the fallback until the images decode.
 - Mapping: choppa->axe ork, shoota->shoota ork, bomb->grenade ork, nob->nob. Walk frames are faked (shear + bob about the feet); mad mood = red tint; hit flash = white tint.
 - Gretchins, Runtherd, squig and Kan are still procedural.
+
+## Round 8: animated ork sheets
+- Replaced the single-pose ork cut-outs with the user's four animation sheets (axe, gun, grenade, nob): idle x4, walk x4, attack/shoot/throw/claw x4, hit x2, death x3. Frames are keyed off the sheet background, de-labelled, scaled (boys .62, nob .80), anchored on the feet and packed into one quantised PNG atlas per character (`ORKATLAS`, ~340 KB total); `mkOrkArt` slices them into 2x-density canvases (red tint for the alerted mood).
+- `orkFrame(o)` picks the frame from AI state: ko -> death 0/1/2 by `koT`; `flash` -> hit; `attack` -> attack frames by `o.at` (impact on at=24 lands on the swing frame); `o.aim`/`o.fx` (set when a bullet/bomb is released) -> shoot/throw frames; moving -> walk; else idle. Procedural `orkM` sprites remain as a fallback until the atlases decode.
+- The nob's "shoot" row is cut but unused (nobs are melee only).
