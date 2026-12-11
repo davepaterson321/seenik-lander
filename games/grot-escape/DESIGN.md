@@ -115,3 +115,5 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - Hero uses the plain gretchin variant D with a red scarf (`heroScarf`).
 - Work-grot scenes: kind 3 power-armour repair (spanner + hanging suit), 4 welding (sparks), 5 oiling an engine, plus haul, crank, sweep. Props are scenery, not solid.
 - `loadLevel` shifts any work-grot out of a vent plume; DAKKA FOUNDRY's first grot moved too. Test: `tests/bullets.cjs`.
+
+- Hero now uses the supplied hero sheet (idle/walk/run/jump/crouch/talk/caught; climb and leading rows unused). `heroFrame(P,talking)`.
