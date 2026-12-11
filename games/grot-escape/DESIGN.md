@@ -143,3 +143,9 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 ## Round 16: Kan clears the Meganob, darker Mess Hall
 - Kan jump 5.7 -> 6.9 (about 4.5 tiles) with air speed 1.8, so it can hop over the boss. Landing on the Meganob's head (falling, feet in his top 26px) bounces the Kan instead of hurting it. No damage dealt.
 - `dark` levels: ambient fill rgba(1,0,4,.95), stronger light pools, a glowing warm edge ring at the exact radius where a Runtherd can see you (`litAt`, r*.82), and a smaller personal light (26px hero, 44px Kan) so the shadows really are dark.
+
+## Round 17: grot reactions, personalities, work poses (user sheets)
+- New atlas `GXATLAS` (cut from three user magenta-key sheets, scaled .42, recoloured brown cap/overalls -> blue / red / khaki for variants b/c/d) sliced into `GX[variant][anim]`: noticed convinced refuses scared pay cheer wait haul crank wrench weld oil sweep crawl pad shout sneak grab. `grotXFrame(g,X)` picks the frame; the old procedural grot and tools remain as fallback when `GX` is null. The tools (spanner, torch, oil can, broom, shell, crank) are now part of the frames; the big props stay separate (`wprops`).
+- Personalities (`g.pers`): cheery / scared / grumpy (`H`/`J` stubborn grots are grumpy). Talking: NOTICED for ~36 frames (`g.rt`), then a reply bubble from `REPLY[pers]`, then cheery = grinning, grumpy = REFUSES, scared = SCARED (scared grots also talk ~13% slower), end = throws the tool away / fist pump. Blocked by missing teef = REFUSES. Work grots cower and shout when a Runtherd is spotting/chasing within 220px.
+- Freed grots play a 36-frame intro before running (`g.intro`: PAY frames if they cost teef, else cheer), run in SNEAK frames if a Runtherd is within 150px, wait with WAIT frames, cheer when the hero comes near, say banter now and then.
+- Not built yet: the helper-job frames (crawl, pad, shout, grab) are in the atlas but no mechanic uses them.
