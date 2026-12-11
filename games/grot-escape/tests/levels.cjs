@@ -24,5 +24,12 @@ await p.evaluate(()=>{});
 r=await p.evaluate(()=>{const g=__g;g.loadLevel(2);g.introT=0;const R=g.runs[0],P=g.pl;R.x=20*16;R.y=11*16-24;R.dir=1;R.st='patrol';R.wait=0;R.b0=R.b1=R.x;
   P.x=24*16;P.y=10*16-3;P.vx=P.vy=0;P.inv=0;let s=false;for(let i=0;i<60;i++){g.step();P.x=24*16;if(R.st!=='patrol'){s=true;break}}return s});
 ok('lit player in range is spotted',r===true);
+// freed grots run to the exit and wait; work props stay put when the grot turns
+r=await p.evaluate(()=>{const g=__g;g.loadLevel(0);g.introT=0;const G=g.grots[0],P=g.pl;P.inv=1e9;
+  const ps=G.pside;G.face=-ps;const side=G.pside;
+  P.x=G.x-8;P.y=G.y;g.keys.KeyE=true;for(let i=0;i<120;i++){g.step();P.x=G.x-8;P.y=G.y}g.keys.KeyE=false;
+  const freed=G.st;let t=0;for(;t<1500&&G.st!=='wait';t++){g.step()}
+  return {ps,side,freed,final:G.st,t,dx:Math.abs(G.x-g.exitT.x),dy:Math.abs(G.y+G.h-g.exitT.y)}});
+ok('prop side fixed; freed grot runs to exit and waits',r.ps===r.side&&r.freed==='run'&&r.final==='wait'&&r.dx<140&&r.dy<20,r);
 ok('no page errors '+JSON.stringify(errs),errs.length===0);
 await b.close();process.exit(fail?1:0)})();

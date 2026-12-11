@@ -129,3 +129,7 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 ## Round 13: darker props + MEGANOB boss
 - Second props sheet (39 sprites, `PROP2`) replaces most bright decor; old props are tinted darker at load and kept for work scenes. Each prop has a target height by subject (`PH`). Lamps, lanterns, fire barrels, floodlights and stoves emit light (`LIGHTP`). Decor density raised to 30%.
 - Level 7 THE MEGANOB PIT (`M` char, `bossB` arena bounds). Boss: 60 hp, walk/shoot bursts (3, 5 in rage <50%), charge (telegraph, smashes crates, stuns himself on a wall: double damage), contact catches the hero / hits the Kan for 2. Dies -> opens `Q` gate, drops 8 teef. HP persists across deaths; position resets. Test: `tests/boss.cjs`.
+
+## Round 14: freed grots run for the exit; fixed prop side
+- Freed grots no longer follow. They sprint for the exit (drawn behind the scenery so they pass through objects, ground chosen nearest the door's floor) and wait in a line beside the door, cheering when the hero is near. Freed grots can't be lost any more.
+- Work-scene props are fixed to a per-grot side (`pside`); turning to talk no longer moves or flips them.

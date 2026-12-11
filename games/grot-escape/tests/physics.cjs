@@ -23,10 +23,10 @@ const { chromium } = require('playwright');
   ok('vent lifts hero onto high platform',r.got,JSON.stringify(r));
   // 4. talk: persuade the first grot on L1 (grot at col 11), hold E for 1.2 s
   r=await R(()=>{place(0,10,10,3);freeze();run(80,{e:1});const g=__g.grots[0];return {st:g.st,n:__g.followers.length}});
-  ok('holding E persuades a grot',r.st==='follow'&&r.n===1,JSON.stringify(r));
+  ok('holding E persuades a grot',r.st==='run'&&r.n===1,JSON.stringify(r));
   // 5. stubborn grot needs teef
   r=await R(()=>{place(0,39,10,3);freeze();const h=__g.grots.find(g=>g.cost>0);run(150,{e:1});const a=h.st;__g.teef=4;run(150,{e:1});return {before:a,after:h.st,teefLeft:__g.teef}});
-  ok('stubborn grot refuses without teef, joins and takes 3 teef',r.before==='work'&&r.after==='follow'&&r.teefLeft===1,JSON.stringify(r));
+  ok('stubborn grot refuses without teef, joins and takes 3 teef',r.before==='work'&&r.after==='run'&&r.teefLeft===1,JSON.stringify(r));
   // 6. pad opens gate
   r=await R(()=>{place(0,45,7,3);freeze();const before=__g.tileAt(50,5);for(let i=0;i<40;i++)__g.step();return {before,after:__g.tileAt(50,5),on:!!__g.padOn.q}});
   ok('pad opens gate',r.before==='Q'&&r.after==='.'&&r.on,JSON.stringify(r));
@@ -37,7 +37,7 @@ const { chromium } = require('playwright');
   ok('hiding behind a barrel avoids detection',!r.caught&&!r.spot&&r.hid,JSON.stringify(r));
   // 8. caught: unsafe followers go back to work, safe ones stay
   r=await R(()=>{place(0,10,10,3);freeze();run(80,{e:1});const g=__g.grots[0];__g.catchPlayer(__g.runs[0]);for(let i=0;i<120;i++)__g.step();return {st:g.st,n:__g.followers.length,x:__g.pl.x/16}});
-  ok('caught: unsafe follower returns to work, player respawns',r.st==='work'&&r.n===0&&r.x<5,JSON.stringify(r));
+  ok('caught: freed grot is kept, player respawns',r.st!=='work'&&r.n===1&&r.x<5,JSON.stringify(r));
   // 9. exit needs a follower
   r=await R(()=>{place(0,81,10,3);freeze();for(let i=0;i<10;i++)__g.step();const m1=__g.mode;const g=__g.grots[0];g.st='follow';__g.followers.push(g);for(let i=0;i<10;i++)__g.step();return {m1,m2:__g.mode,info:__g.clearInfo}});
   ok('exit only works with a freed grot',r.m1==='play'&&r.m2==='clear',JSON.stringify(r));
