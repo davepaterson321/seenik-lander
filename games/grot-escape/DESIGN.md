@@ -102,3 +102,4 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - Kan sprites cut from the user's sheet (idle/walk/shoot/saw x4, jump x4, hit x2, death x3), scale .72, one quantised atlas (`KANATLAS`, ~125 KB), sliced by `mkKanArt` into 2x-density canvases. Bottom-row frames use hard-coded x cuts because the frames touch.
 - `kanFrame(P)` picks: caught/wrecked -> death by `caught` countdown; `stun` -> hit; `smash` -> saw; `fireCd` -> shoot; airborne -> jump (rising/falling), `landT` (new, set on landing) -> landing dust; moving -> walk; else idle. The parked empty Kan pickup reuses idle frame 0 (the sheet has no empty variant). Procedural `kanDraw` remains as fallback.
 - Bullet spawn moved to +36px to match the muzzle.
+- Kan jump frames: thin air-line marks and specks are stripped from jump/hit frames, and the jump frames are scaled up (x1.2-1.35) because the artist drew them smaller than the idle pose.
