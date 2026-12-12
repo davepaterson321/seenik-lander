@@ -1167,7 +1167,7 @@ cv.addEventListener('pointerdown',e=>{mpos(e);mouse.click=true;initAudio()});
 /* ------------------------------------------------------------ runtime state */
 let mode='title',frame=0,lvl=0,LV=null,grid=[],MW=0,MH=0;
 let crumbs=[],debris=[],returners=[];
-let movers=[],springs=[],spots=[],holdGates={},scene=[];
+let movers=[],springs=[],spots=[],holdGates={},scene=[],gateCols={};
 let pl,grots=[],followers=[],runs=[],orks=[],teefs=[],vents=[],kanE=null,cps=[],parts=[],hist=[];
 let teefN=0,spawn={x:0,y:0,kan:false},cam={x:0,y:0,shake:0},exitT=null,introT=0,hintTxt='',padOn={},msgs=[];
 let menuSel=0,clearInfo=null,levelFrame=0,bullets=[],ebul=[],bombs=[],blasts=[],koCount=0,fireCd=0;
@@ -1206,7 +1206,7 @@ const solidCh=c=>c==='#'||c==='Q'||c==='W'||c==='E'||c==='c'||c==='f'||c==='j'||
 
 function loadLevel(i){
   lvl=i;LV=LEVELS[i];if(LV.drive){loadDrive();return}grid=B(LV.w,LV.h,LV.build.bind(LV));
-  MW=LV.w;MH=LV.h;wprops=null;grots=[];followers=[];runs=[];orks=[];teefs=[];vents=[];cps=[];parts=[];msgs=[];padOn={};kanE=null;teefN=0;hist=[];crumbs=[];debris=[];returners=[];boss=null;exitT=null;movers=[];springs=[];spots=[];holdGates={};scene=[];bullets=[];ebul=[];bombs=[];blasts=[];koCount=0;fireCd=0;
+  MW=LV.w;MH=LV.h;wprops=null;grots=[];followers=[];runs=[];orks=[];teefs=[];vents=[];cps=[];parts=[];msgs=[];padOn={};kanE=null;teefN=0;hist=[];crumbs=[];debris=[];returners=[];boss=null;exitT=null;movers=[];springs=[];spots=[];holdGates={};scene=[];gateCols={};bullets=[];ebul=[];bombs=[];blasts=[];koCount=0;fireCd=0;
   let rI=0,oI=0,gi=0;
   for(let x=0;x<MW;x++)for(let y=0;y<MH;y++){
     const c=grid[y][x],fx=x*T,fy=(y+1)*T;
@@ -1224,7 +1224,7 @@ function loadLevel(i){
     else if(c==='u'||c==='y'){spots.push({k:'hold',g:c==='u'?'U':'Y',x:fx+8,y:fy,occ:null,on:false});grid[y][x]='.'}
     else if(c==='d'){spots.push({k:'decoy',x:fx+8,y:fy,occ:null});grid[y][x]='.'}
     else if(c==='s'){spots.push({k:'stool',x:fx+8,y:fy,occ:null});grid[y][x]='.'}
-    else if(c==='U'||c==='Y'){(holdGates[c]=holdGates[c]||[]).push({x,y,open:false})}
+    else if(c==='U'||c==='Y'){(holdGates[c]=holdGates[c]||[]).push({x,y,open:false});if(!gateCols[x]||gateCols[x].y>y)gateCols[x]={y,ch:c}}
   }
   movers=(LV.movers||[]).map(m=>({ax:m.ax,a:m.a,b:m.b,x:m.ax==='x'?m.a:m.at*T,y:m.ax==='x'?m.at*T:m.a,w:m.n*T,h:6,spd:m.spd||.6,dir:1,pause:40,dx:0,dy:0}));
   scene=(LV.scene||[]).map(([n,tx,ty,layer,th,cover,flip])=>({n,x:tx*T+8,y:ty*T,layer,th:th||PH[n],cover:!!cover,flip:flip?-1:1}));
@@ -1943,6 +1943,7 @@ function drawTiles(){
       let depth=0;for(let k=1;k<5&&solidCh(tileAt(x,y-k));k++)depth++;
       if(depth>=2){ctx.globalAlpha=Math.min(.5,(depth-1)*.14);R(ctx,'#0a0610',px,py,T,T);ctx.globalAlpha=1}
       if(!solidCh(tileAt(x,y+1))&&tileAt(x,y+1)!=='='){R(ctx,'rgba(0,0,0,.28)',px,py+T-3,T,3)}
+      const gc=gateCols[x];if(gc&&y<gc.y){const col=gc.ch==='U'?'#ffd040':'#d070f0';ctx.globalAlpha=.3;R(ctx,col,px,py,T,T);ctx.globalAlpha=1;R(ctx,col,px,py,1,T);R(ctx,col,px+T-1,py,1,T)}
     }else if(c==='='){ctx.drawImage(TS.plat,px,py)}
     else if(c==='c'){ctx.drawImage(TS.crate,px,py)}
     else if(c==='f'){const cr=crumbs.find(q=>q.x===x&&q.y===y),sh=cr&&!cr.gone?Math.round(Math.sin(cr.t*1.7)*1.2):0,drop=cr&&!cr.gone?Math.floor(cr.t/9):0;
@@ -1955,6 +1956,7 @@ function drawTiles(){
       for(let i=0;i<4;i++)R(ctx,i%2?'#a8a8b8':'#e8e8f4',px+4,top+3+i*Math.max(1,Math.floor((Math.max(3,hh)-3)/4)),8,1);
       bev(ctx,'#e0a020',px+1,top,14,3);R(ctx,'#fff0a0',px+2,top,12,1);R(ctx,'#7a4a08',px+1,top+2,14,1)}
     else if(c==='Q'||c==='W'||c==='E'||c==='U'||c==='Y'){ctx.drawImage(TS.gate[c],px,py);
+      if((c==='U'||c==='Y')&&!solidCh(tileAt(x,y-1))||((c==='U'||c==='Y')&&tileAt(x,y-1)==='#')&&gateCols[x]&&gateCols[x].y===y){const col=c==='U'?'#ffd040':'#d070f0';ctx.globalAlpha=.25+.1*Math.sin(frame*.1);R(ctx,col,px-3,py-2,T+6,T*2+2);ctx.globalAlpha=1;text(tt('GATE'),px+8,py-12,col,1,{align:'center'})}
       if(!solidCh(tileAt(x,y-1))||y===0){const pulse=(frame>>4)%2;R(ctx,pulse?'#fff':TH[LV.theme].glow,px+7,py+1,2,2)}}
     else if(c==='q'||c==='w'||c==='e'){
       const on=padOn[c],col=c==='q'?'#e03030':c==='w'?'#3070e0':'#30c060';
@@ -1977,6 +1979,9 @@ function drawSpots(){
   const cx=Math.round(cam.x),cy=Math.round(cam.y);
   for(const sp of spots){const px=Math.round(sp.x-cx),py=Math.round(sp.y-cy);
     if(px<-20||px>W+20)continue;
+    {const col=sp.k==='hold'?(sp.g==='U'?'#ffd040':'#d070f0'):sp.k==='decoy'?'#ff9a50':'#60d0ff';
+      ctx.globalAlpha=.16+.06*Math.sin(frame*.1);R(ctx,col,px-8,py-44,16,44);ctx.globalAlpha=1;
+      text(sp.k==='hold'?'PAD':sp.k==='decoy'?'DECOY':'STOOL',px,py-(sp.k==='decoy'?40:34),col,1,{align:'center'})}
     if(sp.k==='hold'){const col=sp.g==='U'?'#ffd040':'#d070f0';R(ctx,'#14101a',px-9,py-4,18,4);bev(ctx,'#4a4a58',px-8,py-3,16,3);
       if(!sp.on){bev(ctx,col,px-6,py-6,12,3);R(ctx,lite(col,.6),px-5,py-6,5,1)}
       if(!sp.on&&frame%50<25)R(ctx,col,px-1,py-14,3,3)}
@@ -1989,7 +1994,7 @@ function drawSpots(){
 function drawScene(layer){
   const cx=Math.round(cam.x),cy=Math.round(cam.y);
   for(const it of scene){if(it.layer!==layer)continue;const px=Math.round(it.x-cx);if(px<-80||px>W+80)continue;
-    pblit(it.n,px,Math.round(it.y-cy),it.flip,it.th)}
+    if(layer==='bg')ctx.globalAlpha=.42;pblit(it.n,px,Math.round(it.y-cy),it.flip,it.th);ctx.globalAlpha=1}
   if(layer==='fg'&&!pl.hidden&&!pl.kan&&!pl.caught&&runs.some(r=>r.st!=='ko'))for(const it of scene)if(it.cover&&it.layer==='fg'&&Math.abs(it.x-(pl.x+pl.w/2))<coverHW(it)+10&&Math.abs(it.y-(pl.y+pl.h))<8){
     const bob=Math.round(Math.sin(frame*.12)*1.5),px=Math.round(it.x-cx),py=Math.round(it.y-cy)-it.th-4;
     text(tt('HOLD DOWN'),px,py-10,'#9ae060',1,{align:'center'});poly(ctx,'#9ae060',[[px-4,py+bob],[px+4,py+bob],[px,py+5+bob]])}
