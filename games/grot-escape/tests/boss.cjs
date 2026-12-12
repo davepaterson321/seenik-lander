@@ -20,5 +20,13 @@ ok('hit=1, stunned hit=2, death opens gate',r.d1===1&&r.d2===2&&r.gate0==='Q'&&r
 // hero (no Kan) touching boss gets caught
 r=await p.evaluate(L=>{const g=__g;g.loadLevel(L);g.introT=0;const B=g.boss,P=g.pl;B.aggro=true;P.x=B.x+10;P.y=B.y+B.h-13;P.inv=0;g.step();return {caught:P.caught}},L);
 ok('touching the boss catches the hero',r.caught>0,r);
+// arena seal: blocked on foot, passable in the Kan, bricks up behind you, hero can not return
+r=await p.evaluate(L=>{const g=__g;g.loadLevel(L);g.introT=0;const P=g.pl,S=g.LEVELS[L].seal;const out={};
+  const col=S.x;out.closed=g.tileAt(col,5);
+  g.setKan(true);P.x=(col-3)*16;P.y=11*16-g.KH;P.inv=1e9;
+  for(let i=0;i<200&&P.x<(S.at+2)*16;i++){g.keys.ArrowRight=true;g.step()}g.keys.ArrowRight=false;
+  out.sealed=g.tileAt(col,5);out.x=Math.round(P.x/16);
+  P.vx=0;for(let i=0;i<90;i++){g.keys.ArrowLeft=true;g.step()}g.keys.ArrowLeft=false;out.stayedIn=P.x>col*16;return out},L);
+ok('Meganob arena seals behind the Kan',r.closed!=='.'&&r.sealed==='#'&&r.stayedIn,r);
 ok('no page errors '+JSON.stringify(errs),errs.length===0);
 await b.close();process.exit(fail?1:0)})();

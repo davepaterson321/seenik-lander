@@ -55,7 +55,7 @@ const { chromium } = require('playwright');
   r=await R(()=>{place(4,70,10,0);freeze();__g.setKan(true);const R0=__g.runs[1];R0.st='patrol';R0.x=72*16;R0.y=11*16-24;let caught=false,fled=false;for(let i=0;i<150;i++){__g.step();if(__g.pl.caught>0)caught=true;if(R0.st==='flee')fled=true}return {caught,fled}});
   ok('runtherd flees a Kan',!r.caught&&r.fled,JSON.stringify(r));
   // 12. re-catch loop: Runtherd standing on the checkpoint must go home and leave the respawned grot alone
-  r=await R(()=>{place(0,60,10,3);freeze();const R0=__g.runs[1];__g.spawn.x=60*16+3;__g.spawn.y=10*16+3;R0.x=60*16+20;R0.y=11*16-24;R0.dir=-1;R0.st='chase';
+  r=await R(()=>{place(0,50,10,3);freeze();const R0=__g.runs[1];__g.spawn.x=50*16+3;__g.spawn.y=10*16+3;R0.x=50*16+20;R0.y=11*16-24;R0.dir=-1;R0.st='chase';
       let catches=0,was=false;for(let i=0;i<400;i++){const P=__g.pl;if(i===2)__g.catchPlayer(R0);__g.step();const c=P.caught>0;if(c&&!was)catches++;was=c}
       return {catches,runX:R0.x/16,inv:__g.pl.inv}});
   ok('caught once only: Runtherd returns home, grot not re-caught at respawn',r.catches===1&&r.runX>60,JSON.stringify(r));
