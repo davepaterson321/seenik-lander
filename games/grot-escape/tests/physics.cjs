@@ -65,7 +65,7 @@ const { chromium } = require('playwright');
   // 14. shooting: Kan shoots an ork, ork charges, gets knocked out, drops teef
   r=await R(()=>{place(4,38,10,0);__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});__g.setKan(true);const P=__g.pl;P.x=41*16;P.y=11*16-__g.KH;P.face=1;P.inv=0;
       const o=__g.orks.find(q=>Math.abs(q.x-46*16)<20);o.x=46*16;o.y=11*16-o.h;let charged=false,lowest=__g.pl.hp;
-      for(let i=0;i<260&&o.st!=='ko';i++){__g.keys.ArrowDown=true;__g.step();if(o.st==='charge'||o.st==='attack')charged=true;lowest=Math.min(lowest,__g.pl.hp)}__g.keys.ArrowDown=false;
+      for(let i=0;i<260&&o.st!=='ko';i++){__g.keys.KeyE=true;__g.step();if(o.st==='charge'||o.st==='attack')charged=true;lowest=Math.min(lowest,__g.pl.hp)}__g.keys.KeyE=false;
       for(let i=0;i<80;i++)__g.step();
       return {st:o.st,hp:o.hp,charged,ko:__g.koCount,drops:__g.teef,tiles:0,planted:__g.pl.hp>0}});
   ok('Kan shoots an ork: it charges, is knocked out, KO counted',r.st==='ko'&&r.charged&&r.ko>=1&&r.planted,JSON.stringify(r));
@@ -82,11 +82,11 @@ const { chromium } = require('playwright');
   ok('Runtherd outside his zone walks back inside',r.x+14<=r.b1+2&&r.x>=r.b0-2,JSON.stringify(r));
   // 17. shooting a Runtherd knocks him out
   r=await R(()=>{place(4,12,10,0);__g.orks.forEach(x=>{x.x=-9999,x.st='ko'});__g.setKan(true);const P=__g.pl;P.x=10*16;P.y=11*16-__g.KH;P.face=1;const R0=__g.runs[0];R0.x=17*16;R0.y=11*16-24;
-      for(let i=0;i<500&&R0.st!=='ko';i++){__g.keys.ArrowDown=true;__g.step();if(__g.pl.caught)__g.pl.caught=0}__g.keys.ArrowDown=false;return {st:R0.st}});
+      for(let i=0;i<500&&R0.st!=='ko';i++){__g.keys.KeyE=true;__g.step();if(__g.pl.caught)__g.pl.caught=0}__g.keys.KeyE=false;return {st:R0.st}});
   ok('Kan can shoot a Runtherd',r.st==='ko',JSON.stringify(r));
   // 18. a crate takes three bullets
   r=await R(()=>{place(4,34,10,0);__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});__g.orks.forEach(x=>{x.x=-9999,x.st='ko'});__g.setKan(true);const P=__g.pl;P.x=36*16;P.y=11*16-__g.KH;P.face=1;const before=__g.tileAt(40,9);
-      for(let i=0;i<60;i++){__g.keys.ArrowDown=true;__g.step()}__g.keys.ArrowDown=false;return {before,after:__g.tileAt(40,9)}});
+      for(let i=0;i<60;i++){__g.keys.KeyE=true;__g.step()}__g.keys.KeyE=false;return {before,after:__g.tileAt(40,9)}});
   ok('bullets break a crate',r.before==='c'&&r.after==='.',JSON.stringify(r));
   // 19. orks leap a pit to reach the Kan; shoota orks shoot back
   r=await R(()=>{__g.loadLevel(5);__g.introT=0;__g.runs.forEach(x=>{x.x=-9999,x.st='ko'});const o=__g.orks.find(q=>Math.abs(q.x-88*16)<24);o.wp='choppa';__g.setKan(true);const P=__g.pl;P.x=95*16;P.y=11*16-__g.KH;P.inv=999;

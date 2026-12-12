@@ -184,3 +184,6 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 ### Round 21b: Dreadnaught is now an arena, not a driving level
 - Level 12 (`arena:true`) is a fixed single-screen platformer: no scrolling, the Dread stands on the right. On foot, you jump onto three BUTTON pads (on planks) to short it out (each one stuns it and takes 6 of its 40 hp) while dodging dakka (aimed shots, jump them), the buzzsaw sweep (stay off the floor: planks are safe) and lobbed bombs (red target marks the landing). The third button makes the grots drop the Killa Kan; get in and shoot/smash it to finish. Exit opens when it dies.
 - Code: `dd` entity, `updDread/drawDread/drawDreadBar/dreadButton/dreadDmg`; test `tests/arena.cjs`. The old driving-boss code (`D.dr`) is now unused. JUMP is hidden on the remaining driving level (trukk chase).
+
+### Round 21c: arena rework
+- Pads now power Mek-style tesla pylons (copper rings, blue orb, red cable). Standing on a ZAP pad arcs lightning to the Dread, stuns it and damages it. The saw sweep became a flamer: the barrel glows, a jet of fire runs along the floor and leaves burning patches (about 4 s); jump to the planks. The Dread paces left/right (except while flaming). Kan: FIRE (E/Z/J/X, touch FIRE) only shoots; SMASH (F/K/Down, touch SMASH button) only swings; walking into crates and orks still auto-smashes.

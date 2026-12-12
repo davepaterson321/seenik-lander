@@ -50,3 +50,7 @@ Idle x4, walk x6, run x6, jump/fall x2, scared run x4, sneak x4, wait x4, cheer 
 
 ## Optional story stills (full-screen, 1920x1080, painted)
 1. The factory at dusk with orks marching away and grots working. 2. The hero talking to a grot. 3. The outer gate. 4. The car in the desert. 5. The Dreadnaught rising over the dunes.
+
+## Added after the arena rebuild
+- Dreadnaught WALK cycle (4-6 frames, same size and baseline as the idle) so it can pace side to side instead of sliding. Also a FLAMER pose: barrel glowing then spewing (the current flame is drawn in code).
+- Tesla pylon (optional, in the style of the Big Mek photos: copper rings, blue glass orbs, red cables, cyan lightning): off x1, charged x2, zapping x3. Today they are drawn in code.
