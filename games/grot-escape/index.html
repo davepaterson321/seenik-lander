@@ -2037,6 +2037,7 @@ function grotPose(g){
   if(g.st==='follow'||g.st==='run'||g.st==='wait'||g.st==='back'||g.st==='buddy'){return g.air?3:(g.mv>.4?(((frame>>3)%2)?1:2):0)}
   return 0;
 }
+const GXS=.8;   /* the work/reaction art was drawn chunkier than the hero: scale it so grots read slightly smaller than him */
 function drawGrot(g,cx,cy){
   const X=GX&&GX[g.v];
   const by=g.y+g.h-cy+(g.yo||0),gx=g.x+g.w/2-cx;
@@ -2085,7 +2086,7 @@ function drawGrot(g,cx,cy){
      else gf=A.idle[((frame>>4)+(g.seed|0))%4];
    }
    const xf=X?grotXFrame(g,X):null;
-   blit(xf||gf||SPR['g_'+g.v][pose],gx,by,face,1)}
+   blit(xf||gf||SPR['g_'+g.v][pose],gx,by,face,1,xf?GXS:1)}
   if(post)post();
   if(g.st==='work'&&g.prog>0){
     const w=18,x=Math.round(gx-w/2),y=Math.round(by-34);
@@ -2652,7 +2653,7 @@ requestAnimationFrame(t=>{last=t;loop(t)});
 window.__g={get wprops(){return wprops},get pl(){return pl},get grots(){return grots},get followers(){return followers},get returners(){return returners},get runs(){return runs},get orks(){return orks},
   get grid(){return grid},get mode(){return mode},set mode(v){mode=v},get teef(){return teefN},set teef(v){teefN=v},get cam(){return cam},
   get lvl(){return lvl},get kanE(){return kanE},get vents(){return vents},get spawn(){return spawn},get exitT(){return exitT},get frame(){return frame},get clearInfo(){return clearInfo},
-  get padOn(){return padOn},get D(){return D},get spots(){return spots},get movers(){return movers},get scene(){return scene},get springs(){return springs},get holdGates(){return holdGates},doCall,updHold,get introT(){return introT},set introT(v){introT=v},SPR,DEC,orkFrame,kanFrame,rtFrame,get KART(){return KART},
+  get padOn(){return padOn},get GX(){return GX},get GART(){return GART},get D(){return D},get spots(){return spots},get movers(){return movers},get scene(){return scene},get springs(){return springs},get holdGates(){return holdGates},doCall,updHold,get introT(){return introT},set introT(v){introT=v},SPR,DEC,orkFrame,kanFrame,rtFrame,get KART(){return KART},
   get boss(){return boss},hitBoss,updBoss,get debris(){return debris},get crumbs(){return crumbs},doRespawnFall,litAt,get bullets(){return bullets},get ebul(){return ebul},get bombs(){return bombs},get koCount(){return koCount},kanHit,hitOrk,hitRun,fireKan,KW,KH,KANHP,keys,pressed,loadLevel,LEVELS,solidCh,tileAt,setKan,clearLevel,catchPlayer,step,tch};
 })();
 </script>
