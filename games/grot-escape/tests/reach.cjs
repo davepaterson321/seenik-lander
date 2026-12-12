@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   let fail=0;
   const NL=await p.evaluate(()=>__g.LEVELS.length);
   for(let i=0;i<NL;i++){
-    if(i>=7){console.log('L'+(i+1)+' skipped (buddy/drive mechanics: see buddies.cjs, drive.cjs)');continue}
+    if(await p.evaluate(i=>!!__g.LEVELS[i].drive,i)){console.log('L'+(i+1)+' driving level: see drive.cjs');continue}
     const d=await p.evaluate(i=>{__g.loadLevel(i);const g=__g;
       return {grid:g.grid.map(r=>r.join('')),pl:[Math.floor((g.pl.x+5)/16),Math.floor((g.pl.y+12)/16)],
         grots:g.grots.map(o=>[Math.floor((o.x+5)/16),Math.floor((o.y+12)/16)]),

@@ -1047,75 +1047,48 @@ const LEVELS=[
     b.rect(30,9,1,2,'c');b.rect(38,10,1,1,'c');b.rect(46,9,1,2,'c');b.puts([34,42,50],10,'t');
     b.put(62,10,'M');b.rect(72,1,1,10,'Q');b.put(75,10,'X');
   }},
- {name:'THE BATTERED WALLS',blurb:'OUTSIDE AT LAST. BRING A BUDDY.',theme:6,w:120,h:16,tm:1.1,hc:3,loud:true,
-  runB:[[105,113]],orkB:[],
-  movers:[{ax:'x',a:1376,b:1552,at:12,n:3,spd:.6}],
-  scene:[['ruinB',9,12,'bg',92],['ruinA',15,12,'fg',92,true],['fence',19,12,'bg',40],['scaffold',26,12,'bg',96],['sandbags',33,12,'bg',30],
-         ['ruinD',31,12,'fg',100,true],['ruinC',50,12,'bg',92],['ruinB',57,12,'bg',92],['ruinA',60,12,'fg',92,true],['stakes',66,12,'bg',30],
-         ['ruinD',69,12,'bg',100],['ruinB',84,12,'bg',92],['ruinC',96,12,'bg',92],['scaffold',104,12,'bg',96],['ruinA',107,12,'fg',92,true],['ruinC',111,12,'fg',92,true]],
-  hints:[[1,10,'OUTSIDE! WALK BEHIND THE WALLS. HOLD DOWN TO HIDE'],[18,28,'FREE THE BUDDY. HE FOLLOWS YOU'],[34,40,'STAND AT THE BOX AND PRESS C. HE GIVES YOU A LEG UP'],
-         [49,60,'PRESS C AT THE PAD. THE BUDDY HOLDS THE GATE OPEN'],[68,72,'SPRING PADS LAUNCH YOU HIGH'],[85,92,'RIDE THE PLANK. WATCH THE GAP'],
-         [101,110,'A DECOY LURES THE RUNTHERD AWAY']],
+ {name:'THE BATTERED WALLS',blurb:'OUTSIDE AT LAST. HIDE BEHIND THE WALLS OR GO OVER THE TOP.',theme:6,w:100,h:16,hc:3,loud:true,
+  runB:[[14,24],[37,45],[62,72],[87,93]],orkB:[],
+  scene:[['ruinB',10,12,'bg',92],['fence',27,12,'bg',40],['scaffold',20,12,'bg',96],['ruinC',50,12,'bg',92],['sandbags',58,12,'bg',30],['ruinB',80,12,'bg',92],
+         ['ruinA',12,12,'fg',92,true],['ruinA',22,12,'fg',92,true],['ruinD',35,12,'fg',100,true],['ruinA',43,12,'fg',92,true],
+         ['ruinC',63,12,'fg',92,true],['ruinA',69,12,'fg',92,true],['ruinD',85,12,'fg',100,true],['ruinA',89,12,'fg',92,true],['ruinC',94,12,'fg',92,true]],
+  hints:[[1,12,'GO OVER THE TOP (UP THE PLANKS) OR SNEAK BELOW'],[13,30,'RUNTHERDS CANT SEE YOU UP HIGH'],[33,52,'HOLD DOWN BEHIND A WALL TO HIDE'],
+         [54,66,'CLIMB UP AND RUN ACROSS THE TOP'],[80,98,'HIDE, THEN DASH TO THE EXIT']],
   build(b){
     b.ground(12);
-    b.put(3,11,'P');b.put(7,11,'C');b.put(12,11,'G');b.put(20,11,'B');b.puts([5,16,22],11,'t');b.pit(24,3,12);
-    b.put(29,11,'B');b.put(36,11,'s');b.rect(39,8,8,4,'#');b.put(43,7,'G');b.puts([41,45],7,'t');b.put(48,11,'C');
-    b.put(52,11,'u');b.rect(62,1,1,9,'#');b.rect(62,10,1,2,'U');b.puts([55,58],11,'t');b.put(66,11,'C');
-    b.put(71,12,'j');b.rect(73,7,6,5,'#');b.puts([75,76],6,'t');b.put(84,11,'C');
-    b.pit(86,14,12);b.put(93,10,'t');
-    b.put(100,11,'C');b.put(102,12,'j');b.plat(104,6,8);b.put(110,5,'X');
-    b.put(108,11,'R');b.put(105,11,'G');b.put(114,11,'d');b.puts([110,112],11,'t');
+    b.put(3,11,'P');b.plat(4,10,3);b.plat(7,8,22);b.puts([11,15,19,23],7,'t');b.puts([16,20],11,'t');b.put(18,11,'R');b.put(31,11,'C');
+    b.put(41,11,'R');b.puts([39,47],11,'t');
+    b.put(54,11,'C');b.plat(56,10,2);b.plat(59,8,2);b.plat(62,6,2);b.plat(65,4,10);b.puts([67,70,73],3,'t');b.put(68,11,'R');b.puts([60,66],11,'t');b.put(77,11,'C');
+    b.pit(81,3,12);b.put(82,9,'t');b.put(91,11,'R');b.puts([88,93],11,'t');b.put(96,11,'X');
   }},
- {name:'THE OUTER WALLS',blurb:'MORE WALLS. THE GATES ARE CLOSE.',theme:6,w:124,h:16,tm:1.1,hc:3,loud:true,
-  runB:[[25,34],[112,119]],orkB:[],
-  movers:[{ax:'x',a:672,b:816,at:12,n:3,spd:.6}],
-  scene:[['ruinB',8,12,'bg',92],['ruinA',23,12,'fg',92,true],['fence',16,12,'bg',40],['ruinD',30,12,'fg',100,true],['scaffold',38,12,'bg',96],
-         ['ruinC',55,12,'bg',92],['sandbags',64,12,'bg',30],['ruinB',74,12,'bg',92],['ruinD',79,12,'bg',100],['stakes',93,12,'bg',30],['ruinC',95,12,'bg',92],
-         ['scaffold',110,12,'bg',96],['ruinA',113,12,'fg',92,true],['ruinC',118,12,'fg',92,true,true]],
-  hints:[[1,12,'THE WALLS GO ON. STAY BEHIND THEM'],[16,37,'RUNTHERD! TAKE THE HIGH PLANK OVER HIS HEAD. HE CANT SEE UP THERE'],[40,53,'RIDE THE PLANK ACROSS'],
-         [58,68,'BUDDY ON THE PAD HOLDS THE GATE. PRESS C'],[80,92,'SPRING UP TO THE LEDGE'],[94,108,'STOOL SPOT. PRESS C FOR A LEG UP'],[108,121,'ONE LAST RUNTHERD BEFORE THE EXIT']],
+ {name:'THE OUTER GATES',blurb:'DOWN, UP AND OVER. THE GATE IS AT THE END.',theme:6,w:100,h:16,hc:3,loud:true,
+  runB:[[14,20],[42,52],[67,77],[90,95]],orkB:[],
+  scene:[['ruinB',16,12,'bg',92],['scaffold',9,12,'bg',96],['fence',30,12,'bg',40],['ruinC',60,12,'bg',92],['ruinB',78,12,'bg',92],['stakes',82,12,'bg',30],
+         ['ruinA',40,12,'fg',92,true],['ruinD',47,12,'fg',100,true],['ruinA',54,12,'fg',92,true],['ruinC',66,12,'fg',92,true],['ruinA',71,12,'fg',92,true],['ruinD',76,12,'fg',100,true],
+         ['ruinA',92,12,'fg',92,true],['ruinC',95,12,'fg',92,true]],
+  hints:[[1,14,'RUN ALONG THE TOP. DROP DOWN AT THE END'],[34,54,'GO OVER THE PLANKS OR HIDE BEHIND WALLS'],[58,66,'JUMP THE GAP'],[78,90,'CLIMB OVER THE BLOCK'],[90,99,'THE OUTER GATE! DASH FOR IT']],
   build(b){
     b.ground(12);
-    b.put(3,11,'P');b.put(6,11,'C');b.put(10,11,'B');b.put(14,11,'G');b.puts([8,16],11,'t');b.put(18,11,'d');
-    b.put(29,11,'R');b.puts([26,32],11,'t');b.put(36,11,'C');
-    b.rect(19,10,2,2,'#');b.rect(21,9,2,3,'#');b.plat(23,8,14);b.puts([27,32],7,'t');
-    b.pit(42,12,12);b.put(48,9,'t');b.put(55,11,'C');b.put(58,11,'B');b.put(61,11,'u');
-    b.rect(70,1,1,9,'#');b.rect(70,10,1,2,'U');b.puts([64,67],11,'t');b.put(72,11,'G');b.put(75,11,'H');b.put(78,11,'C');
-    b.put(83,12,'j');b.rect(85,7,6,5,'#');b.put(88,6,'G');b.puts([86,90],6,'t');b.put(93,11,'C');
-    b.put(97,11,'s');b.rect(100,8,8,4,'#');b.puts([102,106],7,'t');b.put(104,7,'G');
-    b.put(109,11,'C');b.put(116,11,'R');b.put(108,11,'d');b.put(121,11,'X');b.puts([111,114],11,'t');
+    b.put(3,3,'P');b.plat(1,4,23);b.puts([8,13,18],3,'t');b.put(16,11,'R');
+    b.plat(25,8,9);b.put(29,7,'t');b.put(35,11,'C');
+    b.plat(36,10,2);b.plat(39,8,2);b.plat(41,8,12);b.puts([44,49],7,'t');b.put(47,11,'R');b.puts([43,51],11,'t');
+    b.pit(58,3,12);b.put(59,10,'t');b.put(63,11,'C');b.put(72,11,'R');b.puts([68,75],11,'t');
+    b.plat(80,10,2);b.plat(82,8,2);b.rect(85,6,4,6,'#');b.puts([86,87],5,'t');b.put(79,11,'C');b.put(93,11,'R');b.put(97,11,'X');
   }},
- {name:'THE OUTER GATES',blurb:'TWO GATES. TWO BUDDIES. ONE ESCAPE.',theme:6,w:92,h:16,tm:1.1,hc:3,jc:4,loud:true,
-  runB:[[35,47]],orkB:[],
-  scene:[['ruinB',9,12,'bg',92],['fence',14,12,'bg',40],['scaffold',22,12,'bg',96],['ruinA',38,12,'fg',92,true],['ruinD',45,12,'fg',100,true],
-         ['sandbags',50,12,'bg',30],['ruinC',55,12,'bg',92],['stakes',61,12,'bg',30],['ruinB',75,12,'bg',92],['scaffold',80,12,'bg',96],['ruinC',86,12,'bg',92]],
-  hints:[[1,12,'THE OUTER GATES! NEARLY OUT'],[14,30,'FREE ALL THREE BUDDIES'],[26,34,'SEND A BUDDY TO DECOY THE RUNTHERD'],
-         [48,62,'SEND ONE BUDDY TO EACH PAD. PRESS C AT EACH'],[62,74,'BOTH GATES OPEN WHILE BUDDIES HOLD THE PADS'],[75,90,'RUN FOR THE DESERT!']],
-  build(b){
-    b.ground(12);
-    b.put(3,11,'P');b.put(6,11,'C');b.put(10,11,'B');b.put(14,11,'B');b.put(18,11,'B');b.put(23,11,'G');b.puts([8,20,26],11,'t');
-    b.put(29,11,'d');b.put(31,11,'C');b.put(41,11,'R');b.puts([34,43],11,'t');
-    b.put(50,11,'C');b.put(52,11,'u');b.put(58,11,'y');b.puts([54,56],11,'t');
-    b.rect(66,1,1,9,'#');b.rect(66,10,1,2,'U');b.rect(70,1,1,9,'#');b.rect(70,10,1,2,'Y');b.puts([68],11,'t');
-    b.put(74,11,'C');b.put(77,11,'H');b.put(86,11,'X');
-  }},
- {name:'INTO THE DESERT',blurb:'OUT OF THE GATES. SOMETHING SHINY AHEAD...',theme:7,w:120,h:16,tm:1.1,hc:3,loud:true,car:true,
-  runB:[[54,60],[100,108]],orkB:[],
-  movers:[{ax:'x',a:1024,b:1168,at:12,n:3,spd:.65}],
+ {name:'INTO THE DESERT',blurb:'OUT THE GATES! SOMETHING SHINY AHEAD...',theme:7,w:110,h:16,hc:3,loud:true,car:true,
+  runB:[[54,60],[96,104]],orkB:[],
   outro:'FOUND A CAR! NOW GO GO GO!',
-  scene:[['ruinA',20,12,'bg',92],['stakes',36,12,'bg',30],['ruinB',40,12,'bg',92],['ruinD',53,12,'fg',100,true],['sandbags',46,12,'bg',30],['ruinC',57,12,'fg',92,true],
-         ['ruinB',78,12,'bg',92],['scaffold',92,12,'bg',96],['ruinA',102,12,'fg',92,true],['ruinC',107,12,'fg',92,true,true]],
-  hints:[[1,12,'THE DESERT! NO WALLS, SO WATCH FOR RUNTHERDS'],[34,46,'DUNE CRACKS. THE SAND PLATES CRUMBLE'],[46,62,'RUNTHERD! TAKE THE HIGH PLANK, OR HIDE BEHIND THE RUINS'],
-         [64,78,'RIDE THE PLANK. PRESS C FOR A BUDDY IF YOU NEED'],[80,94,'SPRING UP TO THE LEDGE'],[108,119,'A CAR! JUMP IN!']],
+  scene:[['ruinA',20,12,'bg',92],['stakes',36,12,'bg',30],['ruinB',40,12,'bg',92],['sandbags',46,12,'bg',30],['ruinB',80,12,'bg',92],['scaffold',90,12,'bg',96],
+         ['ruinD',53,12,'fg',100,true],['ruinC',57,12,'fg',92,true],['ruinA',97,12,'fg',92,true],['ruinC',102,12,'fg',92,true]],
+  hints:[[1,12,'THE DESERT. NO WALLS HERE, SO WATCH THE RUNTHERDS'],[34,46,'SAND PLATES CRUMBLE. KEEP MOVING'],[46,62,'OVER THE PLANK OR HIDE'],[64,78,'HOP THE PLANKS'],[96,108,'A CAR! JUMP IN!']],
   build(b){
     b.ground(12);
-    b.put(3,11,'P');b.put(6,11,'C');b.put(10,11,'G');b.put(14,11,'B');b.puts([8,12],11,'t');
-    b.rect(20,11,22,1,'#');b.rect(26,10,10,1,'#');b.put(30,9,'G');b.puts([28,33],9,'t');
+    b.put(3,11,'P');b.put(6,11,'C');b.puts([8,12],11,'t');
+    b.rect(20,11,22,1,'#');b.rect(26,10,10,1,'#');b.puts([28,33],9,'t');
     b.pit(42,3,12);b.rect(42,12,3,1,'f');b.put(41,10,'t');
-    b.put(46,11,'C');b.put(57,11,'R');b.puts([52,58],11,'t');b.rect(48,10,2,2,'#');b.plat(50,8,12);b.puts([54,59],7,'t');b.put(63,11,'C');b.put(62,11,'B');
-    b.pit(64,12,12);b.put(70,9,'t');b.put(77,11,'C');
-    b.put(82,12,'j');b.rect(84,7,6,5,'#');b.put(87,6,'H');b.puts([85,89],6,'t');b.put(93,11,'C');
-    b.put(99,11,'d');b.put(104,11,'R');b.puts([96,110],11,'t');b.put(113,11,'X');
+    b.put(46,11,'C');b.rect(48,10,2,2,'#');b.plat(50,8,12);b.puts([54,59],7,'t');b.put(57,11,'R');b.puts([52,58],11,'t');b.put(63,11,'C');
+    b.pit(65,12,12);b.plat(66,10,2);b.plat(70,9,2);b.plat(74,10,2);b.put(70,8,'t');b.put(78,11,'C');
+    b.plat(80,10,2);b.plat(83,8,2);b.plat(86,6,6);b.puts([88,90],5,'t');b.put(100,11,'R');b.puts([98,104],11,'t');b.put(106,11,'X');
   }},
  {name:'TRUKK CHASE',blurb:'DRIVE! AN ORK TRUKK IS RIGHT BEHIND YA.',theme:7,drive:true,trukk:32,speed:2.4,dens:1,
   drivemsg:'UP AND DOWN TO STEER. HOLD FIRE. SHOOT DA TRUKK WHEN IT PASSES',
@@ -1167,7 +1140,7 @@ cv.addEventListener('pointerdown',e=>{mpos(e);mouse.click=true;initAudio()});
 /* ------------------------------------------------------------ runtime state */
 let mode='title',frame=0,lvl=0,LV=null,grid=[],MW=0,MH=0;
 let crumbs=[],debris=[],returners=[];
-let movers=[],springs=[],spots=[],holdGates={},scene=[],gateCols={};
+let movers=[],springs=[],spots=[],holdGates={},scene=[],gateCols={},teefTot=0;
 let pl,grots=[],followers=[],runs=[],orks=[],teefs=[],vents=[],kanE=null,cps=[],parts=[],hist=[];
 let teefN=0,spawn={x:0,y:0,kan:false},cam={x:0,y:0,shake:0},exitT=null,introT=0,hintTxt='',padOn={},msgs=[];
 let menuSel=0,clearInfo=null,levelFrame=0,bullets=[],ebul=[],bombs=[],blasts=[],koCount=0,fireCd=0;
@@ -1236,6 +1209,7 @@ function loadLevel(i){
         const nx=g.x+g.w/2+dd*dist,col=Math.floor(nx/T);
         if(solidCh(tileAt(col,Math.floor((g.y+g.h+1)/T)))&&!solidCh(tileAt(col,Math.floor((g.y+g.h-2)/T)))&&Math.abs(nx-vx)>=14){g.x=nx-g.w/2;g.hx=g.x;done=true}}}}}
   grots.total=grots.length;
+  teefTot=teefs.length;
   mkTiles(TH[LV.theme]);mkProps(TH[LV.theme]);mkBg(TH[LV.theme]);genDecor();
   pl={hp:KANHP,wreck:false,inv:0,x:spawn.x,y:spawn.y,w:10,h:13,vx:0,vy:0,onG:false,face:1,coy:0,jb:0,kan:false,hidden:false,caught:0,stun:0,smash:0,smashCd:0,pose:0,walkT:0,prevVy:0,talkT:0};
   respawnFill();cam.x=clamp(pl.x-W/2,0,MW*T-W);cam.y=clamp(pl.y-H/2,0,MH*T-H);
@@ -1374,8 +1348,7 @@ function updPlayer(){
     if(!setKan(true)){kanE.taken=false;toast('NO ROOM!')}else{sfx('kan');burst(P.x+10,P.y+13,12,['#b05a22','#c8c8c8','#fff'],2,26);toast('KILLA KAN! HOLD FIRE TO SHOOT');cam.shake=7}
   }
   if(exitT&&Math.abs(exitT.x+8-(P.x+P.w/2))<14&&Math.abs(exitT.y-(P.y+P.h))<10){
-    if(followers.length>0||LV.car)clearLevel();
-    else if(frame%70===0){say(P,'I NEED A GROT TA FREE!',60);sfx('nope')}
+    clearLevel();
   }
 }
 /* ---------- moving platforms, stools, springs, foreground cover ---------- */
@@ -1625,7 +1598,6 @@ function updFollowers(){
       g.face=P.x<g.x?-1:1;g.yo=GX?0:(near?-Math.abs(Math.sin(frame*.16+k*1.7))*3:0);
       if(near&&!g.near)say(g,pick(['YOU DID IT!','LEGEND!','ABOUT TIME, BOSS!']),70);
       g.near=near;
-      if(!near&&g.sayT===0&&Math.random()<.002)say(g,pick(BANTER),90);
     }
   });
 }
@@ -1851,8 +1823,8 @@ function updOrk(o){
   }
 }
 function clearLevel(){
-  const n=followers.length,tot=grots.total,stars=n>=tot?3:n>=Math.ceil(tot*.6)?2:1;
-  clearInfo={ko:koCount,n,tot,stars,teef:teefN,left:tot-n,time:Math.floor(levelFrame/60),outro:LV.outro};
+  const n=followers.length,tot=grots.total,stars=tot===0?(teefN>=teefTot?3:teefN>=Math.ceil(teefTot*.6)?2:1):n>=tot?3:n>=Math.ceil(tot*.6)?2:1;
+  clearInfo={ko:koCount,n,tot,stars,teef:teefN,left:tot-n,time:Math.floor(levelFrame/60),outro:LV.outro,noGrots:tot===0,teefTot};
   const k='L'+lvl;if(!best[k]||best[k]<stars){best[k]=stars;store.set('grotBest',best)}
   mode='clear';sfx('win');
 }
@@ -2041,7 +2013,7 @@ function drawDecor(){
     R(ctx,c.on?'#f06050':'#6a6a72',px+10,fy,15,1);
     R(ctx,c.on?'#ffe14a':'#3a3a42',px+13,fy+3,3,3);R(ctx,c.on?'#ffe14a':'#3a3a42',px+19+fl,fy+3,3,3);R(ctx,c.on?'#2a1010':'#2a2a32',px+14,fy+7,6,1)}
   if(exitT&&LV.car)drawBuggy(exitT.x-cx,exitT.y-cy);
-  else if(exitT){const px=exitT.x-cx,py=exitT.y-cy,open=followers.length>0;
+  else if(exitT){const px=exitT.x-cx,py=exitT.y-cy,open=true;
     R(ctx,'#14101a',px-6,py-40,28,40);bev(ctx,'#5a5666',px-7,py-41,30,5);bev(ctx,'#5a5666',px-7,py-41,5,41);bev(ctx,'#5a5666',px+18,py-41,5,41);
     const gl=.6+Math.sin(frame*.1)*.2;
     ctx.globalAlpha=gl;R(ctx,open?'#7cf08c':'#7a9a88',px-2,py-36,20,36);ctx.globalAlpha=1;
@@ -2267,18 +2239,17 @@ function drawLighting(){
   lctx.globalCompositeOperation='destination-out';
   const cx=Math.round(cam.x),cy=Math.round(cam.y),L=propLights();
   for(const l of L){const x=l.x-cx,y=l.y-cy;if(x<-l.r||x>W+l.r||y<-l.r||y>H+l.r)continue;
-    for(let i=0;i<4;i++){lctx.globalAlpha=dk?.55:.34;lctx.beginPath();lctx.arc(x,y,l.r*(1-i*.22),0,6.283);lctx.fill()}}
+    const gr=lctx.createRadialGradient(x,y,l.r*.15,x,y,l.r),a=dk?.95:.5;gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(.65,'rgba(0,0,0,'+(a*.8)+')');gr.addColorStop(1,'rgba(0,0,0,0)');lctx.fillStyle=gr;lctx.beginPath();lctx.arc(x,y,l.r,0,6.283);lctx.fill()}
   lctx.globalAlpha=1;
   ctx.drawImage(lightC,0,0);
   ctx.globalCompositeOperation='lighter';
   for(const l of L){const x=l.x-cx,y=l.y-cy;if(x<-l.r||x>W+l.r||y<-l.r||y>H+l.r)continue;
-    ctx.fillStyle=l.c;for(let i=0;i<3;i++){ctx.globalAlpha=dk?.1:.05;ctx.beginPath();ctx.arc(x,y,l.r*.62*(1-i*.3),0,6.283);ctx.fill()}}
+    ctx.fillStyle=l.c;ctx.globalAlpha=dk?.12:.06;ctx.beginPath();ctx.arc(x,y,l.r*.55,0,6.283);ctx.fill()}
   ctx.globalAlpha=1;
   if(dk)for(const l of lampsNow()){      /* the lit zone where a Runtherd can see you: bright warm edge + glow */
     const x=l.x-cx,y=l.y-cy,r=l.r*.82;if(x<-r||x>W+r)continue;
     const gr=ctx.createRadialGradient(x,y,r*.1,x,y,r);gr.addColorStop(0,'rgba(255,214,130,.34)');gr.addColorStop(.8,'rgba(255,180,90,.12)');gr.addColorStop(1,'rgba(255,200,120,.0)');
     ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();
-    ctx.globalAlpha=.55+.15*Math.sin(frame*.1);ctx.strokeStyle='#ffd890';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.stroke();ctx.globalAlpha=1;
     R(ctx,'#fff4c8',Math.round(x)-2,Math.round(y)-1,5,3)}
   ctx.globalCompositeOperation='source-over';
   /* floating embers */
@@ -2300,7 +2271,7 @@ function hazard(x,y,w,h){for(let i=0;i<w;i+=6){poly(ctx,(i/6)%2?'#1c1c24':'#e8c0
 function drawHUD(){
   drawBossBar();
   const tot=grots.total,pw=tot*21+10;
-  plate(4,4,pw,22);
+  if(tot>0)plate(4,4,pw,22);
   for(let i=0;i<tot;i++){
     const free=i<followers.length,x=9+i*21,src=SPR['g_'+['a','b','c','d'][i%4]][0];
     ctx.globalAlpha=free?1:.35;if(src.sd)ctx.drawImage(src,2,1,src.width-4,Math.round((src.width-4)*17/22),x,7,22,17);else ctx.drawImage(src,3,0,22,17,x,7,22,17);ctx.globalAlpha=1;
@@ -2630,6 +2601,8 @@ function drawClear(){
     poly(ctx,col,[[x+8,66],[x+10,71],[x+16,71],[x+11,75],[x+13,81],[x+8,77],[x+3,81],[x+5,75],[x,71],[x+6,71]]);if(k<c.stars)R(ctx,'#fff6a0',x+7,68,2,3)}
   if(c.drive){text('CAR HEALTH  '+c.n+' OF '+c.tot,W/2,92,'#fff6e0',1,{align:'center'});text('TIME  '+c.time+' SECONDS',W/2,106,'#ffe14a',1,{align:'center'});
     text(c.outro||(c.stars===3?'NOT A SCRATCH. SMOOTH DRIVING!':c.stars===2?'A BIT DENTED. STILL RUNNING.':'HELD TOGETHER WITH SPIT AND GLUE.'),W/2,120,'#b8e890',1,{align:'center'})}
+  else if(c.noGrots){text('TEEF  '+c.teef+' OF '+c.teefTot,W/2,98,'#ffe14a',1,{align:'center'});
+  text(c.outro||(c.stars===3?'EVERY TOOTH! LEGEND!':c.stars===2?'NOT BAD. A FEW TEEF LEFT.':'YOU CAN GO BACK FOR MORE.'),W/2,114,'#b8e890',1,{align:'center'})}
   else{text('GROTS FREED  '+c.n+' OF '+c.tot,W/2,92,'#fff6e0',1,{align:'center'});
   text('TEEF  '+c.teef+(lvl>=2?'     ORKS DOWN  '+c.ko:''),W/2,106,'#ffe14a',1,{align:'center'});
   text(c.outro||(c.stars===3?'EVERY LAST GROT. LEGEND!':c.stars===2?'NOT BAD. A FEW LEFT BEHIND.':'YOU CAN GO BACK FOR MORE.'),W/2,120,'#b8e890',1,{align:'center'})}

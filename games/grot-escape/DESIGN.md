@@ -168,3 +168,8 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - Level select pages 7 levels at a time. Tests: `tests/drive.cjs` (steering, scroll, trukk phases, dread attacks, win/lose); `reach.cjs` skips levels 8 and up.
 - Fix (user report): in level 9 the decoy pulled the Runtherd toward the hero, so there was no way past. Levels 9 and 11 now have a high plank route over the first Runtherd (stairs up, one-way plank). Runtherd sight needs a vertical gap under 24px (was 30), so a hero on the plank is unseen; the ground route still works by hiding behind the walls.
 - Readability pass (user report): bg scenery drawn at 42% alpha, hold-gate wall columns tinted in their colour, GATE / PAD / STOOL / DECOY labels with light beams, pads colour-matched to their gate.
+
+## Round 20: simpler, stealth-and-climb format (user feedback: too visually complex)
+- Grots are optional everywhere: the exit is always open and grots only affect stars. Levels with no grots (8-10) rate stars by teef collected, and the grot bar is hidden for them. Grot chatter bubbles are off.
+- Levels 8-10 (The Battered Walls, The Outer Gates, Into the Desert) were rebuilt as plain tiered platforming: planks to climb, drops back down, gaps to jump, and Runtherds on the ground. Two routes per stretch: go over the top (a Runtherd can't see 24px+ above him) or hide behind the foreground walls (hold down). No pads, gates, stools, decoys or buddies. The buddy/spot/spring/mover code is still in the file but unused (the test for it was removed).
+- Lighting: dark levels use one soft radial pool per light (no stacked rings, no outline ring).
