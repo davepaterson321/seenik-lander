@@ -12,7 +12,7 @@ How to make a sheet (same recipe as the earlier ones, which worked well):
 |---|---|---|
 | Player car (levels 11-12) | the Killa Kan sprite | 1. Buggy sheet |
 | Ork trukk | drawn in code | 2. Trukk sheet |
-| Dreadnaught | the Killa Kan at 2x | 3. Dreadnaught sheet |
+| Dreadnaught | DONE: your Deff Dread sheet is in the game (idle/shoot/saw/bomb/hit/death). Still missing: a damaged-idle variant | optional |
 | Road junk, mines, wrecks | drawn in code | 4. Road props sheet |
 | Grots riding / helping in the car | the walking grot art, scaled | 5. Grot passenger sheet |
 | Hero | older, thinner style | 6. Hero redo (same chunky style as the grot reaction sheets) |
