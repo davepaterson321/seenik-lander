@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const p=await (await b.newContext({viewport:{width:768,height:432}})).newPage();p.on('pageerror',e=>errs.push(String(e)));
 await p.goto('file:///home/user/seenik-lander/games/grot-escape/index.html');await p.waitForTimeout(1000);
 let fail=0;const ok=(n,c,x)=>{console.log(c?'PASS':'FAIL',n,x===undefined?'':JSON.stringify(x));if(!c)fail++};
-const L=await p.evaluate(()=>__g.LEVELS.length-1);
+const L=await p.evaluate(()=>6);
 // boss exists, aggro, shoots, charges through crates
 let r=await p.evaluate(L=>{const g=__g;g.loadLevel(L);g.introT=0;const B=g.boss,P=g.pl;g.setKan(true);P.x=45*16;P.y=11*16-g.KH;P.inv=1e9;P.hp=999;
   const out={hp0:B.hp,shots:0,charged:false,crateGone:false,stunned:false};const c0=g.tileAt(46,9);
