@@ -2589,7 +2589,7 @@ function drawHow(){
 function drawPause(){
   drawPlay();R(ctx,'rgba(10,6,16,.72)',0,0,W,H);
   text('PAUSED',W/2,34,'#ffe14a',4,{align:'center'});
-  menu([{label:'RESUME',fn:()=>{mode='play'}},{label:'RESTART LEVEL',fn:()=>loadLevel(lvl)},{label:muted?'SOUND: OFF':'SOUND: ON',fn:()=>setMute(!muted)},{label:'QUIT TO TITLE',fn:()=>go('title')}],84,22);
+  menu([{label:'RESUME',fn:()=>{mode='play'}},{label:'RESTART LEVEL',fn:()=>loadLevel(lvl)},{label:'< PREVIOUS LEVEL',fn:()=>loadLevel((lvl+LEVELS.length-1)%LEVELS.length)},{label:'NEXT LEVEL >',fn:()=>loadLevel((lvl+1)%LEVELS.length)},{label:'LEVEL SELECT',fn:()=>{lvPage=Math.floor(lvl/7);go('levels')}},{label:muted?'SOUND: OFF':'SOUND: ON',fn:()=>setMute(!muted)},{label:'QUIT TO TITLE',fn:()=>go('title')}],64,19);
   if(pressed.Escape||pressed.KeyP)mode='play';
 }
 function drawClear(){
