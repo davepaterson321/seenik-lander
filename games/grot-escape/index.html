@@ -1091,7 +1091,7 @@ const LEVELS=[
   runB:[[54,60],[96,104]],orkB:[],
   outro:'FOUND A CAR! NOW GO GO GO!',
   scene:[['ruinA',20,12,'bg',92],['stakes',36,12,'bg',30],['ruinB',40,12,'bg',92],['sandbags',46,12,'bg',30],['ruinB',80,12,'bg',92],['scaffold',90,12,'bg',96],
-         ['ruinD',53,12,'fg',100,true],['ruinC',57,12,'fg',92,true],['ruinA',97,12,'fg',92,true],['ruinC',102,12,'fg',92,true]],
+         ['ruinD',53,12,'fg',58,true],['ruinC',57,12,'fg',58,true],['ruinA',97,12,'fg',92,true],['ruinC',102,12,'fg',92,true]],
   hints:[[1,12,'THE DESERT. NO WALLS HERE, SO WATCH THE RUNTHERDS'],[34,46,'SAND PLATES CRUMBLE. KEEP MOVING'],[46,62,'OVER THE PLANK OR HIDE'],[64,78,'HOP THE PLANKS'],[96,108,'A CAR! JUMP IN!']],
   build(b){
     b.ground(12);
@@ -2249,6 +2249,24 @@ function drawEntities(){
      if(near.cost>0&&!near.paid){bubble(teefN>=near.cost?tt('HOLD E: PAY '+near.cost+' TEEF'):'NEEDS '+near.cost+' TEEF - YOU HAVE '+teefN,gxp,gyp,teefN>=near.cost?'#d8ffd8':'#ffd8c8')}
      else bubble(tt('HOLD E TO TALK'),gxp,gyp,'#d8ffd8')}}
   drawBoss(cx,cy);drawDread(cx,cy);
+  if(kanE&&!kanE.taken){
+    blit(KART?KART.idle[0]:SPR.kanE[0],kanE.x+kanE.w/2-cx,kanE.y+kanE.h-cy,1);
+    if(Math.abs(kanE.x+kanE.w/2-(P.x+P.w/2))<40)bubble(tt('PRESS E'),kanE.x+kanE.w/2-cx,kanE.y-cy-8,'#c8f0f8');
+    if(frame%40<4)addP(kanE.x+4,kanE.y-4,0,-.6,30,'#9a9aa8',2,0);
+  }
+  for(let k=followers.length-1;k>=0;k--){const g=followers[k];if(g.st!=='wait')continue;drawGrot(g,cx,cy);if(g.sayT>0)bubble(g.say,g.x+5-cx,g.y-cy-14,'#d8ffd8')}
+  for(const g of grots)if(g.st==='work'&&g.sayT>0)bubble(g.say,g.x+5-cx,g.y-cy-20,'#d8ffd8');
+  for(const g of followers)if(g.buddy){drawGrot(g,cx,cy);if(g.sayT>0)bubble(g.say,g.x+5-cx,g.y-cy-14,'#d8ffd8')}
+  if(!P.caught&&!P.kan&&!P.hidden)for(const sp of spots){if(Math.abs(sp.x-(P.x+P.w/2))<56&&Math.abs(sp.y-(P.y+P.h))<30&&followers.some(g=>g.buddy&&g.intro<=0)){
+    bubble(tt(sp.occ?'PRESS C: CALL BACK':'PRESS C: SEND BUDDY'),sp.x-cx,sp.y-cy-(sp.k==='decoy'?38:26),'#ffe8a0');break}}
+  if(!heroBehind)drawHero(cx,cy);
+  {const px=P.x+P.w/2-cx,pby=P.y+P.h-cy;
+  if(P.sayT>0&&!P.caught)bubble(P.say,px,pby-P.h-18,'#fff')}
+  flushBubbles();
+}
+/* Runtherds and orks are drawn after the foreground walls, so they are always visible walking in front of cover (only the hero hides behind it) */
+function drawFoes(){
+  const cx=Math.round(cam.x),cy=Math.round(cam.y),P=pl;bq=[];
   for(const o of orks){
     const sc=1,sH=o.big?80:50,ox=o.x+o.w/2-cx,oy=o.y+o.h-cy;
     if(o.st==='ko'){
@@ -2270,11 +2288,6 @@ function drawEntities(){
     if(((o.st==='attack'&&o.at<24)||o.aim>0)&&frame%6<4)text('!',ox-3,oy-sH-16,'#ff5030',3);
     if(o.hp<o.maxhp){const w=o.big?24:18,x=Math.round(ox-w/2),y=Math.round(oy-sH-6);R(ctx,'#10081c',x-1,y-1,w+2,5);R(ctx,'#5a1818',x,y,w,3);R(ctx,'#e84830',x,y,Math.max(0,Math.round(w*o.hp/o.maxhp)),3)}
     if(o.sayT>0)bubble(o.say,ox,oy-sH-(o.hp<o.maxhp?10:2),'#ffd8c8');
-  }
-  if(kanE&&!kanE.taken){
-    blit(KART?KART.idle[0]:SPR.kanE[0],kanE.x+kanE.w/2-cx,kanE.y+kanE.h-cy,1);
-    if(Math.abs(kanE.x+kanE.w/2-(P.x+P.w/2))<40)bubble(tt('PRESS E'),kanE.x+kanE.w/2-cx,kanE.y-cy-8,'#c8f0f8');
-    if(frame%40<4)addP(kanE.x+4,kanE.y-4,0,-.6,30,'#9a9aa8',2,0);
   }
   for(const r of runs){
     if(r.st==='ko'){
@@ -2305,14 +2318,6 @@ function drawEntities(){
     if(r.st==='search')text('?',bx-3,by-52,'#fff',3);
     if(r.sayT>0)bubble(r.say,bx,by-46,'#ffe8b0');
   }
-  for(let k=followers.length-1;k>=0;k--){const g=followers[k];if(g.st!=='wait')continue;drawGrot(g,cx,cy);if(g.sayT>0)bubble(g.say,g.x+5-cx,g.y-cy-14,'#d8ffd8')}
-  for(const g of grots)if(g.st==='work'&&g.sayT>0)bubble(g.say,g.x+5-cx,g.y-cy-20,'#d8ffd8');
-  for(const g of followers)if(g.buddy){drawGrot(g,cx,cy);if(g.sayT>0)bubble(g.say,g.x+5-cx,g.y-cy-14,'#d8ffd8')}
-  if(!P.caught&&!P.kan&&!P.hidden)for(const sp of spots){if(Math.abs(sp.x-(P.x+P.w/2))<56&&Math.abs(sp.y-(P.y+P.h))<30&&followers.some(g=>g.buddy&&g.intro<=0)){
-    bubble(tt(sp.occ?'PRESS C: CALL BACK':'PRESS C: SEND BUDDY'),sp.x-cx,sp.y-cy-(sp.k==='decoy'?38:26),'#ffe8a0');break}}
-  if(!heroBehind)drawHero(cx,cy);
-  {const px=P.x+P.w/2-cx,pby=P.y+P.h-cy;
-  if(P.sayT>0&&!P.caught)bubble(P.say,px,pby-P.h-18,'#fff')}
   flushBubbles();
 }
 function drawHero(cx,cy){
@@ -2644,7 +2649,7 @@ function drawPlay(){
   if(LV.drive){drawDrive();return}
   ctx.save();
   if(cam.shake>0)ctx.translate(Math.round((Math.random()-.5)*cam.shake),Math.round((Math.random()-.5)*cam.shake));
-  drawBg();drawRunners();drawTiles();drawMovers();drawDecor();drawSpots();drawTeef();drawBarrels();drawEntities();drawScene('fg');
+  drawBg();drawRunners();drawTiles();drawMovers();drawDecor();drawSpots();drawTeef();drawBarrels();drawEntities();drawScene('fg');drawFoes();
   if(pl.hidden){const cx=Math.round(cam.x),cy=Math.round(cam.y);
     const bx=Math.floor((pl.x+pl.w/2)/T),by=Math.floor((pl.y+pl.h-2)/T);
     text('HIDDEN',bx*T-cx+8,by*T-cy-26,'#9ae060',1,{align:'center'})}
