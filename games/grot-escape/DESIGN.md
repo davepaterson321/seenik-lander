@@ -175,3 +175,8 @@ Debug hook: `window.__g` (pl, grots, followers, runs, orks, grid, loadLevel(i), 
 - Lighting: dark levels use one soft radial pool per light (no stacked rings, no outline ring).
 - Sizing (user report): the reaction/work art (GXATLAS) was chunkier than the hero; drawGrot now scales it by GXS=.8 so grots stand slightly shorter than the hero. Checked on a side-by-side sheet against hero, Runtherd, ork, nob and Kan.
 - Testing aid: pause menu now has PREVIOUS LEVEL, NEXT LEVEL and LEVEL SELECT (all levels are always unlocked).
+
+## Round 21: owner direction (see DIRECTION.md and ASSETS.md)
+- Controls: CALL removed. One contextual ACTION button (TALK / ENTER / FIRE; dimmed when nothing is near) plus JUMP; HIDE appears only beside a wall or barrel (`canHide`). The Kan fires with ACTION (or F/Down) and smashes crates and enemies in front by itself while moving into them. Driving: ACTION fires, stick steers.
+- Level 1 rebuilt as the tutorial (jump, climb planks, hide at barrels, optional grots). Mess Hall is lit (not `dark`). Meganob Pit seals the arena (`LV.seal`): you need the Kan to pass the door, then it bricks up behind you and the checkpoint moves inside. The Dreadnaught now has grot helpers (2 to 6 depending on grots freed) who shoot, and rally at half health.
+- Sprites: `anchorBody` centres reaction/work frames on the head and torso (`c.ax`, used in `blit`) so frames with tools don't make the grot slide.

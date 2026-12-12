@@ -19,8 +19,8 @@
   #touch button.on{background:rgba(160,255,90,.5)}
   @media (pointer:coarse){#touch{display:block}}
   #touch button{width:62px;height:62px;font-size:15px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.32)}
-  #td{right:16px;bottom:92px;width:62px;height:50px;border-color:rgba(160,255,90,.6)!important}
-  #tc{right:164px;bottom:18px;border-radius:50%;border-color:rgba(255,220,120,.6)!important}#tj{right:16px;bottom:18px;height:66px}#ta{right:90px;bottom:18px;border-radius:50%}
+  #td{right:30px;bottom:116px;width:70px;height:46px;border-color:rgba(160,255,90,.7)!important}
+  #tj{right:16px;bottom:18px;width:84px!important;height:84px!important;border-radius:50%;font-size:17px!important;background:rgba(255,255,255,.16)!important}#ta{right:112px;bottom:30px;width:74px!important;height:74px!important;border-radius:50%;border-color:rgba(255,220,120,.7)!important;transition:opacity .15s}#ta.idle{opacity:.38}#td{display:none}
   #tp{right:14px;top:10px;width:48px!important;height:36px!important;font-size:13px!important;border-radius:8px!important}
   #stick{position:absolute;left:22px;bottom:18px;width:136px;height:136px;border-radius:50%;pointer-events:auto;touch-action:none;
     background:radius-gradient(circle,rgba(255,255,255,.08),rgba(255,255,255,.03));background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.28)}
@@ -32,9 +32,8 @@
 <div id="wrap"><canvas id="c" width="768" height="432" tabindex="0"></canvas></div>
 <div id="touch">
   <div id="stick"><div id="knob"></div></div>
-  <button id="td" data-k="down">&#9660; HIDE</button>
-  <button id="tj" data-k="jump">JUMP</button><button id="ta" data-k="act">TALK</button>
-  <button id="tc" data-k="call">CALL</button>
+  <button id="td" data-k="down">HIDE</button>
+  <button id="tj" data-k="jump">JUMP</button><button id="ta" data-k="act" class="idle">ACT</button>
   <button id="tp" data-k="pause">II</button>
 </div>
 <script>
@@ -91,6 +90,7 @@ function spr(w,h,fn,ol=true){
   g.translate(1,1);fn(g);if(ol)outline(c);return c;
 }
 function blit(c,cx,by,face=1,alpha=1,sc=1){
+  if(c.ax)cx-=c.ax*face*sc/(c.sd||1);
   const x=Math.round(cx),y=Math.round(by),w=Math.round(c.width*sc/(c.sd||1)),h=Math.round(c.height*sc/(c.sd||1));
   if(alpha<1)ctx.globalAlpha=alpha;
   if(face<0){ctx.save();ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(c,-w/2,y-h+1,w,h);ctx.restore()}
@@ -598,6 +598,14 @@ function buildWorkProps(){
   return list}
 const pw_=n=>{const f=PFR[n][0];return f[2]/f[3]*PH[n]};
 let GART=null,RTART=null,SQART=null,GX=null;
+/* Frames with tools or props are wider on one side, so centring the canvas makes the grot slide when frames change.
+   Anchor on the head/torso instead: the centroid of the top 45% of opaque pixels. */
+function anchorBody(c){
+  const k=mkC(c.width,c.height).getContext('2d');k.drawImage(c,0,0);const d=k.getImageData(0,0,c.width,c.height).data;
+  let sx=0,n=0;const y1=Math.floor(c.height*.45);
+  for(let y=0;y<y1;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>40){sx+=x;n++}
+  c.ax=n?Math.round(sx/n-c.width/2):0;
+}
 function sliceAtlas(im,fr){
   const out={};
   for(const an in fr)out[an]=fr[an].map(([x,y,w,h])=>{
@@ -640,7 +648,7 @@ function mkGrotRtArt(){
     GART=A;
   };
   gi.src=GRATLAS.img;
-  const xi=new Image();xi.onload=()=>{const A={};for(const v in GXATLAS.fr)A[v]=sliceAtlas(xi,GXATLAS.fr[v]);GX=A};xi.src=GXATLAS.img;
+  const xi=new Image();xi.onload=()=>{const A={};for(const v in GXATLAS.fr){A[v]=sliceAtlas(xi,GXATLAS.fr[v]);for(const an in A[v])for(const c of A[v][an])anchorBody(c)}GX=A};xi.src=GXATLAS.img;
   const ri=new Image();
   ri.onload=()=>{const A=sliceAtlas(ri,RTATLAS.fr);SQART=A.sq;delete A.sq;RTART=A};
   ri.src=RTATLAS.img;
@@ -934,20 +942,20 @@ function B(w,h,fn){
   fn(api);return g;
 }
 const LEVELS=[
- {name:'THE SHELL SHOP',blurb:'FREE THE GROTS. FIND THE EXIT.',theme:0,w:84,h:14,tm:1,hc:3,
-  runB:[[69,78]],orkB:[[51,58]],
-  hints:[[1,9,'ARROWS OR A D TO MOVE    SPACE OR W TO JUMP'],[9,14,'STAND NEXT TO A GROT AND HOLD E TO TALK'],[22,25,'JUMP THE GAP'],
-         [37,41,'STUBBORN GROTS WANT 3 TEEF FIRST'],[41,46,'STEP ON THE PAD TO OPEN THE GATE'],
-         [56,60,'A RUNTHERD! HE CATCHES GROTS. HIDE OR SNEAK'],[60,65,'HOLD DOWN AT A BARREL TO HIDE FROM HIM'],[65,69,'OR TAKE THE HIGH ROAD OVER THE TOP']],
+ {name:'THE SHELL SHOP',blurb:'THE ORKS ARE AWAY. TIME TO LEAVE.',theme:0,w:88,h:14,tm:1,hc:3,
+  runB:[[34,42],[62,70]],orkB:[],
+  hints:[[1,10,'STICK MOVES. JUMP BUTTON JUMPS. GRAB THE TEEF'],[10,16,'JUMP THE GAP'],[16,25,'HOLD TALK NEXT TO A GROT TO CONVINCE HIM'],
+         [25,34,'CLIMB THE PLANKS. RUNTHERDS CANT SEE UP HIGH'],[34,47,'OR HIDE BEHIND A BARREL. HOLD HIDE'],[54,72,'OVER THE TOP OR HIDE. YOUR CHOICE'],[76,86,'THE EXIT!']],
   build(b){
-    b.ground(11);b.pit(26,3,11);
-    b.put(3,10,'P');b.put(11,10,'G');b.put(14,10,'t');b.plat(20,9,4);b.put(21,8,'t');
-    b.put(31,10,'C');b.put(35,10,'G');b.puts([34,38],10,'t');b.put(40,10,'H');
-    b.plat(44,9,4);b.put(45,8,'q');b.rect(50,1,1,10,'Q');
-    b.put(55,10,'O');b.put(60,10,'C');b.put(58,10,'t');
-    b.puts([67,73],10,'b');b.put(71,10,'R');
-    b.plat(64,9,2);b.plat(67,7,14);b.put(74,6,'G');b.puts([70,78],6,'t');b.put(76,10,'H');
-    b.put(81,10,'X');
+    b.ground(11);
+    b.put(3,10,'P');b.puts([6,8],10,'t');b.pit(12,2,11);b.put(13,8,'t');
+    b.puts([16,20],10,'t');b.put(18,10,'G');b.put(23,10,'C');
+    b.plat(26,9,3);b.plat(29,7,3);b.plat(32,5,12);b.puts([35,39,42],4,'t');
+    b.put(37,10,'R');b.puts([35,40],10,'b');
+    b.put(46,10,'C');b.put(50,10,'G');b.puts([48,52],10,'t');
+    b.plat(55,9,2);b.plat(58,7,12);b.puts([61,65,68],6,'t');
+    b.put(66,10,'R');b.puts([61,66],10,'b');
+    b.put(73,10,'C');b.put(78,10,'G');b.put(84,10,'X');
   }},
  {name:'DAKKA FOUNDRY',blurb:'STEAM VENTS WILL LIFT YOU.',theme:1,w:96,h:16,tm:1.25,hc:3,
   runB:[[64,76],[87,92]],orkB:[[32,43]],
@@ -968,11 +976,11 @@ const LEVELS=[
     b.put(87,12,'v');b.plat(86,8,7);b.put(90,7,'G');b.puts([92],7,'t');
     b.puts([85,91],12,'b');b.put(89,12,'R');b.put(93,12,'X');
   }},
- {name:'THE MESS HALL',blurb:'STAY IN THE SHADOWS.',theme:4,w:104,h:14,tm:1.15,hc:3,loud:true,dark:true,
+ {name:'THE MESS HALL',blurb:'RUNTHERDS EVERYWHERE. HIDE AND SNEAK.',theme:4,w:104,h:14,tm:1.15,hc:3,loud:true,
   lamps:[[14,6,96,0],[19,6,104,0],[27,6,104,0],[47,6,104,22],[56,6,104,22],[73,6,104,0],[79,6,104,16],[83,6,96,0],[89,6,104,0],[94,6,96,0]],
   runB:[[16,30],[44,60],[70,84],[86,96]],orkB:[],
-  hints:[[1,12,'RUNTHERDS ONLY SEE YOU IN THE LIGHT'],[12,18,'STAY IN THE DARK. WAIT FOR HIM TO WALK AWAY'],
-         [18,31,'HIGH TABLES ARE OUT OF HIS SIGHT. OR HIDE BEHIND BARRELS'],[43,60,'SWINGING LAMPS. TIME YOUR RUN'],[66,72,'TALKING IS NOISY. DO IT IN THE DARK']],
+  hints:[[1,12,'MORE RUNTHERDS. HIDE BEHIND BARRELS'],[12,31,'HIGH TABLES ARE OUT OF HIS SIGHT'],
+         [43,60,'WAIT FOR HIM TO WALK AWAY'],[66,72,'TALKING IS NOISY. WAIT TILL HE IS FAR AWAY']],
   build(b){
     b.ground(11);
     b.put(3,10,'P');b.puts([6],10,'t');b.put(9,10,'G');
@@ -1003,7 +1011,7 @@ const LEVELS=[
  {name:'KILLA KAN KORRAL',blurb:'CLIMB IN. SHOOT THE ORKS.',theme:2,w:98,h:14,tm:1.5,hc:4,jc:5,loud:true,
   runB:[[12,24],[68,78]],orkB:[[31,38],[43,49],[47,53],[65,70],[77,84],[87,91]],
   hints:[[1,8,'RUNTHERD AHEAD. HOLD DOWN AT A BARREL TO HIDE'],[27,31,'STAND BY THE KAN AND PRESS E TO CLIMB IN'],
-         [32,40,'HOLD FIRE (DOWN OR F) TO SHOOT. E SMASHES CRATES'],[41,53,'ORKS FIGHT BACK. SHOOT THEM. THEY DROP TEEF'],
+         [32,40,'HOLD FIRE TO SHOOT. THE KAN SMASHES CRATES BY ITSELF'],[41,53,'ORKS FIGHT BACK. SHOOT THEM. THEY DROP TEEF'],
          [56,62,'FREE THE CAGED GROTS THEN GO ON'],[63,70,'ONE GAP. THEN TALKING IS NOISY'],[85,91,'SMASH THE CRATE WALL TO REACH THE EXIT']],
   build(b){
     b.ground(11);b.pit(62,2,11);
@@ -1038,12 +1046,12 @@ const LEVELS=[
     b.rect(104,6,3,5,'c');b.put(108,10,'N');b.put(110,10,'X');
   }},
  {name:'THE MEGANOB PIT',blurb:'CLIMB IN. TAKE DOWN THE BOSS.',theme:3,w:78,h:14,tm:1.3,hc:4,jc:6,loud:true,
-  runB:[],orkB:[],bossB:[22,70],
-  hints:[[1,10,'CLIMB IN THE KAN BEFORE YOU FACE HIM'],[20,40,'MEGANOB SHOOTS AND CHARGES. KEEP MOVING'],[40,70,'HE CRASHES THROUGH CRATES. A STUNNED MEGANOB TAKES DOUBLE DAMAGE']],
+  runB:[],orkB:[],bossB:[22,70],seal:{x:25,y0:1,y1:10,at:27},
+  hints:[[1,10,'CLIMB IN THE KAN BEFORE YOU FACE HIM'],[23,29,'NO WAY BACK ONCE YOU DROP IN!'],[20,40,'MEGANOB SHOOTS AND CHARGES. KEEP MOVING'],[40,70,'HE CRASHES THROUGH CRATES. A STUNNED MEGANOB TAKES DOUBLE DAMAGE']],
   build(b){
     b.ground(11);
     b.put(3,10,'P');b.put(6,10,'C');b.put(9,10,'K');b.puts([12,15,18],10,'t');
-    b.put(13,10,'G');b.put(16,10,'G');b.put(19,10,'H');
+    b.put(13,10,'G');b.put(16,10,'G');b.put(19,10,'H');b.rect(25,1,1,10,'W');
     b.rect(30,9,1,2,'c');b.rect(38,10,1,1,'c');b.rect(46,9,1,2,'c');b.puts([34,42,50],10,'t');
     b.put(62,10,'M');b.rect(72,1,1,10,'Q');b.put(75,10,'X');
   }},
@@ -1094,15 +1102,15 @@ const LEVELS=[
   drivemsg:'UP AND DOWN TO STEER. HOLD FIRE. SHOOT DA TRUKK WHEN IT PASSES',
   outro:'TRUKK SCRAPPED. BUT SOMETHING BIG IS COMING...'},
  {name:'THE DREADNAUGHT',blurb:'DA BIGGEST ORK EVER BUILT. TWICE DA SIZE OF A KAN.',theme:7,drive:true,dread:80,speed:2,dens:.55,
-  drivemsg:'DODGE THE DAKKA. LEAVE THE LANE WHEN IT SHOWS RED',
+  drivemsg:'THE GROTS ARE WITH YOU! DODGE THE DAKKA. LEAVE THE LANE WHEN IT SHOWS RED',
   outro:'DREADNAUGHT DOWN! THE WASTELAND IS YOURS.'}
 ];
 
 /* ------------------------------------------------------------ input */
 const isTouch=()=>document.body.classList.contains('touch')||(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
-const tt=t=>isTouch()?t.replace('HOLD DOWN','HOLD STICK DOWN').replace('HOLD E','HOLD TALK').replace('PRESS E','TAP TALK').replace(/ARROWS OR A D TO MOVE +SPACE OR W TO JUMP/,'STICK MOVES. JUMP BUTTON JUMPS').replace('PRESS DOWN','HOLD HIDE').replace('PRESS C','TAP CALL').replace('HOLD FIRE (DOWN OR F)','HOLD FIRE'):t;
+const tt=t=>isTouch()?t.replace('HOLD DOWN','HOLD HIDE').replace('HOLD E TO TALK','HOLD THE TALK BUTTON').replace('HOLD E','HOLD TALK').replace('PRESS E','TAP ENTER').replace(/ARROWS OR A D TO MOVE +SPACE OR W TO JUMP/,'STICK MOVES. JUMP BUTTON JUMPS').replace('PRESS DOWN','HOLD HIDE').replace('PRESS C','TAP CALL').replace('HOLD FIRE (DOWN OR F)','HOLD FIRE'):t;
 const keys={},pressed={};
-const KMAP={left:['ArrowLeft','KeyA'],right:['ArrowRight','KeyD'],down:['ArrowDown','KeyS'],jump:['Space','ArrowUp','KeyW'],act:['KeyE','KeyZ','KeyJ','KeyX'],call:['KeyC']};
+const KMAP={left:['ArrowLeft','KeyA'],right:['ArrowRight','KeyD'],down:['ArrowDown','KeyS'],jump:['Space','ArrowUp','KeyW'],act:['KeyE','KeyZ','KeyJ','KeyX'],};
 const tch={};
 addEventListener('keydown',e=>{
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
@@ -1178,6 +1186,7 @@ function tileAt(x,y){if(x<0||x>=MW||y<0)return'#';if(y>=MH)return'.';return grid
 const solidCh=c=>c==='#'||c==='Q'||c==='W'||c==='E'||c==='c'||c==='f'||c==='j'||c==='U'||c==='Y';
 
 function loadLevel(i){
+  if(LEVELS[i].seal)LEVELS[i].seal.done=false;
   lvl=i;LV=LEVELS[i];if(LV.drive){loadDrive();return}grid=B(LV.w,LV.h,LV.build.bind(LV));
   MW=LV.w;MH=LV.h;wprops=null;grots=[];followers=[];runs=[];orks=[];teefs=[];vents=[];cps=[];parts=[];msgs=[];padOn={};kanE=null;teefN=0;hist=[];crumbs=[];debris=[];returners=[];boss=null;exitT=null;movers=[];springs=[];spots=[];holdGates={};scene=[];gateCols={};bullets=[];ebul=[];bombs=[];blasts=[];koCount=0;fireCd=0;
   let rI=0,oI=0,gi=0;
@@ -1305,6 +1314,7 @@ function updPlayer(){
   if(!kan&&P.onG)for(const it of scene)if(it.cover&&it.layer==='fg'&&Math.abs((P.x+P.w/2)-it.x)<coverHW(it)&&Math.abs((P.y+P.h)-it.y)<8)nearBarrel=true;   /* hide behind a foreground wall */
   const wasHid=P.hidden;
   const grotNear=grots.some(g=>g.st==='work'&&Math.abs((g.x+g.w/2)-(P.x+P.w/2))<30&&Math.abs((g.y+g.h)-(P.y+P.h))<22);
+  canHide=!kan&&nearBarrel&&P.onG;
   P.hidden=!kan&&nearBarrel&&P.onG&&(held('down')||(held('act')&&!grotNear));
   if(P.hidden&&!wasHid)burst(P.x+5,P.y+8,4,['#4a3a2a'],.8,12);
   let ax=0;if(!P.hidden&&!P.stun){if(held('left'))ax--;if(held('right'))ax++}
@@ -1500,10 +1510,19 @@ function updTalk(){
       if(fe&&!g.fear&&g.sayT===0)say(g,'EEK! RUNTHERD!',60);g.fear=fe}
   }
 }
+/* Boss arena: you need the Kan to pass the door; once you are inside, the way back is bricked up. */
+function updSeal(){
+  const S=LV.seal;if(!S||S.done)return;
+  const col=(ch)=>{for(let y=S.y0;y<=S.y1;y++)grid[y][S.x]=ch};
+  if(!pl.kan){if(grid[S.y0][S.x]!=='W'){col('W')}return}
+  if(grid[S.y0][S.x]==='W')col('.');
+  if(pl.x>S.at*T){col('#');S.done=true;sfx('boom');cam.shake=Math.max(cam.shake,10);toast('NO WAY BACK! FACE THE MEGANOB!',150);burst(S.x*T+8,pl.y,14,['#aaa','#666','#fff'],2.4,26);
+    spawn={x:(S.at+1)*T,y:11*T-13,kan:true}}
+}
 function updKanSmash(){
   const P=pl;if(!P.kan||P.caught)return;
   fireCd=Math.max(0,fireCd-1);
-  if(held('act')&&P.smashCd===0&&P.smash===0){
+  if(P.smashCd===0&&P.smash===0&&(P.vx*P.face>.4||held('act'))){
     const fx=P.face>0?P.x+P.w:P.x-20;
     let hit=0;
     for(let y=Math.floor(P.y/T);y<=Math.floor((P.y+P.h-1)/T);y++)for(let x=Math.floor(fx/T);x<=Math.floor((fx+20)/T);x++){
@@ -1518,7 +1537,7 @@ function updKanSmash(){
       sfx('smash');cam.shake=9;
     }
   }
-  if((held('down')||keys.KeyF||keys.KeyK)&&fireCd===0&&P.smash===0)fireKan();
+  if((held('down')||held('act')||keys.KeyF||keys.KeyK)&&fireCd===0&&P.smash===0)fireKan();
 }
 const crateHp={};
 function fireKan(){
@@ -1824,6 +1843,7 @@ function updOrk(o){
 }
 function clearLevel(){
   const n=followers.length,tot=grots.total,stars=tot===0?(teefN>=teefTot?3:teefN>=Math.ceil(teefTot*.6)?2:1):n>=tot?3:n>=Math.ceil(tot*.6)?2:1;
+  {const m=store.get('grotFreed',{});m['L'+lvl]=Math.max(m['L'+lvl]||0,n);store.set('grotFreed',m)}
   clearInfo={ko:koCount,n,tot,stars,teef:teefN,left:tot-n,time:Math.floor(levelFrame/60),outro:LV.outro,noGrots:tot===0,teefTot};
   const k='L'+lvl;if(!best[k]||best[k]<stars){best[k]=stars;store.set('grotBest',best)}
   mode='clear';sfx('win');
@@ -1833,7 +1853,7 @@ function updatePlay(){
   frame++;levelFrame++;
   if(pressed.Escape||pressed.KeyP){mode='pause';menuSel=0;pressed.Escape=pressed.KeyP=false;return}
   if(pressed.KeyR){loadLevel(lvl);return}
-  updMovers();updPlayer();if(tapd('call'))doCall();updTalk();updKanSmash();updBullets();
+  updMovers();updPlayer();updSeal();updTalk();updKanSmash();updBullets();
   for(const t of teefs)if(t.fall&&!t.got){t.vy+=.3;t.x+=t.vx;t.y+=t.vy;t.vx*=.97;const c=tileAt(Math.floor((t.x+3)/T),Math.floor((t.y+8)/T));if(t.vy>0&&(solidCh(c)||c==='=')){t.fall=false;t.y=Math.floor((t.y+8)/T)*T-8}}
   const P=pl;
   hist.push({cx:P.x+P.w/2,by:P.y+P.h,face:P.face,air:!P.onG,mv:Math.abs(P.vx)});if(hist.length>400)hist.shift();
@@ -2311,10 +2331,11 @@ function driveInput(){
 }
 function loadDrive(){
   grots=[];followers=[];runs=[];orks=[];teefs=[];parts=[];msgs=[];boss=null;exitT=null;bullets=[];ebul=[];bombs=[];blasts=[];vents=[];cps=[];spots=[];movers=[];scene=[];
-  grots.total=0;teefN=0;koCount=0;
+  grots.total=0;teefN=0;koCount=0;canHide=false;
   pl={x:0,y:0,w:10,h:13,kan:true,hp:KANHP,caught:0,hidden:false,face:1};
   cam={x:0,y:0,shake:0};
   D={t:0,dist:0,sc:LV.speed||2.3,car:{x:70,y:165,hp:KANHP,inv:0,fire:0},bul:[],eb:[],obs:[],sh:[],sp:70,tr:null,dr:null,win:0,over:0};
+  if(LV.dread){const m=store.get('grotFreed',{});let sum=0;for(const k in m)sum+=m[k];D.help=Math.max(2,Math.min(6,2+Math.floor(sum/3)))}else D.help=0;
   if(LV.trukk)D.tr={x:-90,y:165,w:64,hp:LV.trukk,max:LV.trukk,ph:'back',pt:0,fire:120,flash:0};
   if(LV.dread)D.dr={x:W-72,y:165,hp:LV.dread,max:LV.dread,at:'idle',pt:150,last:'',flash:0,mark:0,n:0};
   introT=170;levelFrame=0;hintTxt='';mode='play';
@@ -2357,6 +2378,9 @@ function updDrive(){
     D.obs.push({k,x:W+30,y:rnd(RD.top+4,RD.bot),w:k==='wreck'?38:k==='barrel'?12:16,hp:1,vx:0});
   }
   /* player bullets */
+  if(D.help&&!D.win&&!D.over&&D.t>60){const rage=D.dr&&D.dr.hp<D.dr.max*.5,per=rage?30:52;
+    for(let i=0;i<D.help;i++)if((D.t+i*9)%per===0){D.bul.push({x:c.x-4-i*7,y:c.y-26-(i%2)*3,vx:5.6});sfx('dakka')}
+    if(rage&&!D.rally){D.rally=1;toast('THE GROTS RALLY! GIVE IT DAKKA!',120)}}
   for(const b of D.bul){b.x+=b.vx;if(b.x>W+20)b.dead=true}
   /* obstacles */
   for(const o of D.obs){
@@ -2470,6 +2494,8 @@ function drawDrive(){
     if(Dn.at==='saw'&&Dn.pt>=70&&Dn.pt<96){R(ctx,'#e8e8f4',Math.round(Dn.x-150),Math.round(Dn.mark-6),130,12);for(let i=0;i<9;i++)R(ctx,'#8a8a98',Math.round(Dn.x-150+i*14+(frame%14)),Math.round(Dn.mark-9),4,3);R(ctx,'#ff9a30',Math.round(Dn.x-150),Math.round(Dn.mark-1),130,2)}
     blit(f,x,y,-1,1,2);if(Dn.flash>0){ctx.globalAlpha=.45;blit(f,x,y,-1,1,2);ctx.globalAlpha=1}
     if(Dn.at==='dakka'&&Dn.pt%13<3)R(ctx,'#ffe14a',x-42,y-48,6,5)}]);
+  for(let i=0;i<(D.help||0);i++)L.push([c.y-1-i*.01,()=>{const v='abcd'[i%4],A=GART&&GART[v],hx=Math.round(c.x-6-i*7),hy=Math.round(c.y-8-(i%2)*3);
+    if(A)blit(A.idle[((frame>>4)+i)%4],hx,hy,1,1,.8);else R(ctx,'#9ae060',hx-3,hy-10,6,10)}]);
   L.push([c.y,()=>{const x=Math.round(c.x),y=Math.round(c.y+Math.sin(frame*.7)*.6);ell(ctx,'rgba(0,0,0,.3)',x,Math.round(c.y),18,3);
     if(c.inv>0&&(frame>>2)%2)return;
     const f=KART?(c.fire>0?KART.shoot[c.fire>6?1:c.fire>3?2:3]:KART.idle[(frame>>3)%4]):SPR.kanE[0];blit(f,x,y,1,1,1)}]);
@@ -2579,7 +2605,7 @@ function drawLevels(){
 function drawHow(){
   titleBg(frame);plate(14,10,W-28,H-20,'#3a3644');
   text('HOW TO ESCAPE',W/2,20,'#ffe14a',2,{align:'center'});
-  const L=[['ARROWS / A D','MOVE'],['SPACE / W / UP','JUMP'],['HOLD E','TALK A GROT INTO ESCAPING'],['HOLD DOWN / S / E','AT A BARREL: HIDE FROM RUNTHERDS'],['E BY A KILLA KAN','CLIMB IN. E SMASHES CRATES'],['DOWN / F IN A KAN','FIRE THE DAKKA GUN. SHOOT ORKS'],['C','SEND A BUDDY GROT TO A MARKED SPOT'],['P / ESC','PAUSE      R: RESTART LEVEL']];
+  const L=[['ARROWS / A D','MOVE'],['SPACE / W / UP','JUMP'],['E / Z / X  (ACTION)','HOLD TO TALK A GROT. ENTER A KILLA KAN'],['DOWN / S','HIDE BEHIND A WALL OR BARREL'],['E / F IN A KAN','FIRE. THE KAN SMASHES CRATES BY ITSELF'],['E / SPACE DRIVING','FIRE. ARROWS STEER UP AND DOWN'],['P / ESC','PAUSE: RESTART, SKIP LEVEL']];
   L.forEach((r,i)=>{text(r[0],30,40+i*14,'#9ae060',1);text(r[1],150,40+i*14,'#fff6e0',1)});
   text('SOME GROTS WANT TEEF FIRST. CHECKPOINT FLAGS',W/2,168,'#e8d0b0',1,{align:'center'});
   text('FREED GROTS RUN TO THE EXIT AND WAIT FOR YOU.',W/2,180,'#e8d0b0',1,{align:'center'});
@@ -2623,10 +2649,21 @@ function drawFinal(){
 /* ------------------------------------------------------------ main loop */
 mkChars();mkTiles(TH[0]);mkProps(TH[0]);
 embers=Array.from({length:46},(_,i)=>({x:Math.random()*W,y:Math.random()*H,s:rnd(.2,.7),p:Math.random()*6.28,c:Math.random()<.5?'#ffb848':'#fff0c0'}));
-let tdLab='';
+let tdLab='';let canHide=false;
 function step(){
   if(pressed.KeyM){setMute(!muted)}
-  {const lab=mode==='play'&&pl&&pl.kan?'\u25cf FIRE':'\u25bc HIDE';if(lab!==tdLab){tdLab=lab;document.getElementById('td').textContent=lab}}
+  {let lab='ACT',idle=true,hide=false;
+   if(mode==='play'&&pl){
+     if(LV&&LV.drive){lab='FIRE';idle=false}
+     else if(pl.kan){lab='FIRE';idle=false}
+     else{const P=pl;
+       if(kanE&&!kanE.taken&&Math.abs(kanE.x+kanE.w/2-(P.x+P.w/2))<40){lab='ENTER';idle=false}
+       else if(grots.some(g=>g.st==='work'&&Math.abs((g.x+g.w/2)-(P.x+P.w/2))<38&&Math.abs((g.y+g.h)-(P.y+P.h))<22)){lab='TALK';idle=false}
+       hide=!!canHide}
+   }
+   if(lab!==tdLab){tdLab=lab;document.getElementById('ta').textContent=lab}
+   const ta=document.getElementById('ta');if(ta.classList.contains('idle')!==idle)ta.classList.toggle('idle',idle);
+   const td=document.getElementById('td');const dsp=hide?'block':'none';if(td.style.display!==dsp)td.style.display=dsp}
   if(mode==='play')updatePlay();else frame++;
   {const hi=false,k=2;ctx.setTransform(k,0,0,k,0,0);ctx.imageSmoothingEnabled=hi;const ir=hi?'auto':'pixelated';if(cv.style.imageRendering!==ir)cv.style.imageRendering=ir}
   switch(mode){

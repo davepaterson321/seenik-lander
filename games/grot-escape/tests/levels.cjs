@@ -16,7 +16,7 @@ r=await p.evaluate(()=>{const g=__g;g.loadLevel(3);g.introT=0;const P=g.pl;P.x=2
 ok('debris spawns and can stun',r.spawned>0&&r.stun>0,r);
 // stealth: unlit Runtherd 70px away does not spot; lit does
 r=await p.evaluate(()=>{const g=__g;
-  const run=(rx,px)=>{g.loadLevel(2);g.introT=0;const R=g.runs[0],P=g.pl;R.x=rx;R.y=11*16-24;R.dir=1;R.st='patrol';R.wait=0;R.b0=R.b1=R.x;P.x=px;P.y=10*16-3;P.vx=P.vy=0;P.inv=0;
+  const run=(rx,px)=>{g.LEVELS[2].dark=true;g.loadLevel(2);g.introT=0;const R=g.runs[0],P=g.pl;R.x=rx;R.y=11*16-24;R.dir=1;R.st='patrol';R.wait=0;R.b0=R.b1=R.x;P.x=px;P.y=10*16-3;P.vx=P.vy=0;P.inv=0;
     let spotted=false;for(let i=0;i<60;i++){g.step();P.x=px;if(R.st!=='patrol'){spotted=true;break}}return {spotted,lit:g.litAt(px+5,P.y+6)}};
   return {dark:run(2*16,9*16),lit:run(20*16,24*16)}});
 ok('dark: unlit player at range is not spotted',r.dark.spotted===false&&r.dark.lit===false,r);
