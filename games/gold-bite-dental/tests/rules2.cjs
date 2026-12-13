@@ -40,15 +40,30 @@ const OUT=process.argv[2]||'/tmp/claude-0/s/264835120023/scratchpad';
  await p.evaluate(()=>__g.evaluate());
  const r3=await p.evaluate(()=>__g.rinse);
  ok('water raises rinse ('+r0.toFixed(2)+' -> '+r3.toFixed(2)+')',r3>r0+0.5);
- // nurse: magnifier + tap tooth opens diagnosis with ordered steps
+ // nurse: button -> numbered teeth -> tap tooth -> persistent checklist
  await p.evaluate(()=>{__g.newPatient();__g.setHeld('mag');});
- const tt=await p.evaluate(()=>{const t=__g.T.find(t=>t.present&&t.L);return{x:t.xc,y:t.y+t.H/2}});
+ await click(24,238);
+ ok('nurse button shows numbered teeth',await p.evaluate(()=>__g.nurseMode));
+ await p.screenshot({path:OUT+'/r2_numbers.png'});
+ const tt=await p.evaluate(()=>{const t=__g.T.find(t=>t.present&&t.L&&t.dirt>0.1);return{i:__g.T.indexOf(t),x:t.xc,y:t.y+t.H/2}});
  await click(tt.x,tt.y);
- const nr=await p.evaluate(()=>__g.nurse&&{n:__g.nurse.name,steps:__g.nurse.steps.length});
- ok('nurse opens with steps',!!nr&&nr.steps>=1);
+ const nr=await p.evaluate(()=>__g.nurse&&{n:__g.nurse.name,steps:__g.nurse.steps.length,open:__g.nurse.open});
+ ok('nurse opens with steps',!!nr&&nr.steps>=1&&nr.open);
  await p.screenshot({path:OUT+'/r2_nurse.png'});
  await click(240,150);
- ok('tap closes nurse',await p.evaluate(()=>!__g.nurse));
+ ok('tap closes panel but keeps checklist',await p.evaluate(()=>__g.nurse&&!__g.nurse.open));
+ await p.evaluate(()=>{__g.setHeld('brush')});
+ await p.screenshot({path:OUT+'/r2_dock.png'});
+ // ticks stay and tick off live
+ const before=await p.evaluate(i=>__g.nurse.steps.map(s=>__g.stepDone(__g.nurse,s)),tt.i);
+ await p.evaluate(i=>{const t=__g.T[i];if(t.L){t.L.pl.fill(0);t.L.ta.fill(0);t.L.sn.fill(0);t.L.sl.fill(0);t.L.fo.fill(0);}t.web=null;t.yel=0;t.cav.forEach(q=>q.state='filled');t.rinse=1;},tt.i);
+ const after=await p.evaluate(()=>({n:__g.nurse.steps.length,done:__g.nurse.steps.filter(s=>__g.stepDone(__g.nurse,s)).length}));
+ ok('checklist keeps every step and ticks them ('+after.done+'/'+after.n+')',after.n>=1&&after.done===after.n&&before.some(v=>!v));
+ await p.screenshot({path:OUT+'/r2_dockdone.png'});
+ // close-up window while holding a tool
+ await p.evaluate(()=>{window.__forcePip=true;__g.setHeld('scaler');});
+ await move(tt.x,tt.y);await p.mouse.down();await p.waitForTimeout(150);await move(tt.x+4,tt.y+3);await p.waitForTimeout(150);
+ await p.screenshot({path:OUT+'/r2_pip.png'});await p.mouse.up();
  // menu: opens, music toggles
  await click(462,39);
  ok('menu opens',await p.evaluate(()=>__g.menuOpen));

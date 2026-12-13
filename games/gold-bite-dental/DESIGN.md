@@ -91,3 +91,11 @@ saliva suction, crooked teeth + wires, tongue/uvula reactions, per-customer favo
 - **Nurse**: with the Magnifier held, tap a tooth -> Nurse Nina gives a plain-English diagnosis and the ordered tool list.
 - **Effects**: foam bubbles (behind and in front of teeth, capped at ~330, popped by Water), tartar/plaque chunks, drill sparks,
   big water splash + rings, droplet particles (cap 900), portrait moods angry/worried, blinking.
+
+## Update v3 (feedback round)
+- Music: lead/arp folded to <= C5, no square waves; warm detuned-saw synth pad + retro 8th-note bass on even tracks.
+- Forgiving targets: tools find the nearest tooth within ~5-6px, bigger erase radii (brush 12, scaler 8.5, polish 11), bigger drill/fill/gem snap.
+- Close-up window (touch only): while a tool is held down, a zoomed inset shows the tool at work on the opposite side of the screen.
+- Magnifier is back to hover-only; its card shows problem name + tool icon + tool name. Key overlay does the same.
+- Nurse: bottom-left button -> teeth get numbered badges -> tap one -> panel with diagnosis + checklist. Steps are never removed;
+  each has a live checkbox (`STEPORD` done tests). Closing the panel leaves a compact docked checklist with the tooth pulsing.

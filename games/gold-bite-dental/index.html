@@ -150,15 +150,21 @@ function mt(f,t,dur,type,v,att,cut){
   g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.setValueAtTime(v,t+Math.max(att,dur-0.12));g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   o.connect(fl);fl.connect(g);g.connect(musBus);o.start(t);o.stop(t+dur+0.05);}catch(e){}
 }
+function fold(m,hi,lo){while(m>hi)m-=12;while(m<lo)m+=12;return m;}
 function playStep(n,t,sd){
- const tr=MU.tr,bar=Math.floor(n/8),s=n%8,deg=tr.prog[bar%tr.prog.length],chord=[deg,deg+2,deg+4];
- if(s===0)chord.forEach(d=>mt(mf(scNote(tr,d)),t,sd*7.8,'sine',0.026,0.4,1100));
- if(s===0||s===4)mt(mf(scNote(tr,deg)-12),t,sd*3.6,'triangle',0.085,0.03,480);
- if(s===6&&bar%2===1)mt(mf(scNote(tr,deg+4)-12),t,sd*1.6,'triangle',0.05,0.03,480);
+ const tr=MU.tr,bar=Math.floor(n/8),s=n%8,deg=tr.prog[bar%tr.prog.length],chord=[deg,deg+2,deg+4],ti=TRACKS.indexOf(tr);
+ const base=fold(scNote(tr,deg)-12,50,38);
+ /* warm synthwave pad: two slightly detuned saws + a sine, soft low-pass */
+ if(s===0)chord.forEach(d=>{const m=fold(scNote(tr,d),64,48),f=mf(m);mt(f*1.005,t,sd*7.8,'sawtooth',0.008,0.6,560);mt(f/1.005,t,sd*7.8,'sawtooth',0.008,0.6,560);mt(f,t,sd*7.8,'sine',0.02,0.5,800);});
+ /* bass: even tracks pulse on every 8th (retro), odd tracks play long notes */
+ if(ti%2===0)mt(mf(base),t,sd*0.95,'triangle',s%4===0?0.075:0.045,0.012,380);
+ else{if(s===0||s===4)mt(mf(base),t,sd*3.6,'triangle',0.08,0.03,380);if(s===6&&bar%2===1)mt(mf(base+7),t,sd*1.6,'triangle',0.05,0.03,380);}
+ /* soft arpeggio, never above C5 */
  const a=MU.arp[s];
- if(a!==null){const note=a<3?scNote(tr,chord[a])+12:scNote(tr,deg)+24;mt(mf(note),t,sd*1.5,bar%4<2?'triangle':'square',bar%4<2?0.034:0.014,0.01,2400);}
+ if(a!==null){const note=fold(a<3?scNote(tr,chord[a]):scNote(tr,deg+7),72,55);mt(mf(note),t,sd*1.5,'triangle',0.03,0.012,1500);}
+ /* gentle lead with a hint of synth */
  if(bar>=4){const ph=Math.floor(bar/2)%2?MU.mel[1]:MU.mel[0],p=ph[(bar%2)*8+s];
-  if(p!==null&&p!==undefined){const d2=[0,1,2,4,5][p%5]+7*Math.floor(p/5);mt(mf(scNote(tr,d2)+12),t,sd*2.2,'sine',0.06,0.02,3000);}}
+  if(p!==null&&p!==undefined){const d2=[0,1,2,4,5][p%5]+7*Math.floor(p/5),note=fold(scNote(tr,d2),72,55),f=mf(note);mt(f,t,sd*2.2,'sine',0.05,0.03,1800);mt(f*1.004,t,sd*2.2,'sawtooth',0.006,0.05,900);}}
 }
 function sched(){
  if(!AC||!SET.mus||!MU.tr)return;
@@ -442,6 +448,7 @@ let held=null,act=null,parts=[],floats=[],flyers=[],bubbles=[],rings=[],msg=null
 let patience=4,pulledBad=0,pulledOk=0,devPaid=0,extras=0,prevExtras=0,rinseAvg=0,bubTalk=null,menuOpen=false,nurse=null,walkT=0,heartFlash=0,keyOpen=false;
 const PW=184,PY=50,PH=208,TABW=20,TAB_Y=108,TAB_H=88,TILE_W=58,TILE_H=45,HEAD_H=24;
 const drawers={R:{open:0,target:0,drag:null},L:{open:0,target:0,drag:null,page:0}};
+const BTN_NURSE={x:4,y:219,w:40,h:38};
 const BTN_DONE={x:416,y:3,w:60,h:27},BTN_KEY={x:416,y:33,w:29,h:12},BTN_MENU={x:447,y:33,w:29,h:12};
 const RES_NEXT={x:70,y:236,w:150,h:18},RES_BACK={x:260,y:236,w:150,h:18},START_BTN={x:170,y:228,w:140,h:24};
 const MENU_ITEMS=['resume','key','music','sound','next'];
@@ -499,7 +506,7 @@ function resetSlot(t){t.rot=false;t.chip=null;t.crown=null;t.cav=[];t.L=null;t.g
 function placeTooth(t,kind){resetSlot(t);t.rinse=0;t.shine=0;t.present=true;t.kind=kind;t.yel=0;t.gloss=1;t.anim=!!GLINT[kind];shapeMask(t);t.dirty=true;}
 
 function newPatient(){
- patientNo++;ouch=0;act=null;patience=4;pulledBad=0;pulledOk=0;devPaid=0;extras=0;prevExtras=0;bubbles=[];rings=[];nurse=null;walkT=0;bubTalk=null;menuOpen=false;heartFlash=0;evaluate.quiet=true;
+ patientNo++;ouch=0;act=null;patience=4;pulledBad=0;pulledOk=0;devPaid=0;extras=0;prevExtras=0;bubbles=[];rings=[];nurse=null;nurseMode=false;walkT=0;bubTalk=null;menuOpen=false;heartFlash=0;evaluate.quiet=true;
  const prev=persona;persona=pick(PERSONAS.filter(p=>p!==prev));
  const baseYel=R(0.12,0.55);
  T=SL.map(s=>mkTooth(s,baseYel));
@@ -632,25 +639,25 @@ function eraseL(arr,t,lx,ly,r,amt,cb){
 function addFoam(t,lx,ly,r,amt){const w=t.w;for(let y=Math.max(0,Math.floor(ly-r));y<=Math.min(t.H-1,Math.ceil(ly+r));y++)for(let x=Math.max(0,Math.floor(lx-r));x<=Math.min(w-1,Math.ceil(lx+r));x++){const i=y*w+x;if(!t.mask[i])continue;if(Math.hypot(x+0.5-lx,y+0.5-ly)>r)continue;t.L.fo[i]=Math.min(255,t.L.fo[i]+amt);}t.dirty=true;}
 function layerSum(arr,t,lx,ly,r){let s=0;for(let y=Math.max(0,Math.floor(ly-r));y<=Math.min(t.H-1,Math.ceil(ly+r));y++)for(let x=Math.max(0,Math.floor(lx-r));x<=Math.min(t.w-1,Math.ceil(lx+r));x++)s+=arr[y*t.w+x];return s;}
 function toolStep(x,y,dist){
- const t=toothAt(x,y,1);if(!t||!t.present)return;
+ const t=toothAt(x,y,5);if(!t||!t.present)return;
  if(!t.L){if(held.id==='brush'||held.id==='scaler'||held.id==='polish'){if(t.kind!=='natural'||t.crown){sfx('soft',400);if(held.id!=='scaler'){soil(t);foamBurst(x,y,1);}}}return;}
  const lx=x-t.x,ly=y-t.y;
  switch(held.id){
   case'brush':{
-   const rem=eraseL(t.L.pl,t,lx,ly,8,130);
-   soil(t);addFoam(t,lx,ly,6,70);foamBurst(x,y,Math.random()<0.7?1:2);sfx('scrub',100);
+   const rem=eraseL(t.L.pl,t,lx,ly,12,150);
+   soil(t);addFoam(t,lx,ly,8,70);foamBurst(x,y,Math.random()<0.7?1:2);sfx('scrub',100);
    if(rem>0){bits(x,y,2,['#f2ecb0','#e8e0a0','#d6cf8a'],70,300);}
-   else if(layerSum(t.L.ta,t,lx,ly,6)>0){if(!act.hintT||time-act.hintT>2){act.hintT=time;floatT(x,y-8,'Hard! Use the scaler','#ffb050');}}
-   else if(layerSum(t.L.sl,t,lx,ly,6)>0){if(!act.hintT||time-act.hintT>2){act.hintT=time;floatT(x,y-8,'Slime! Use water','#9bffbc');}}
+   else if(layerSum(t.L.ta,t,lx,ly,9)>0){if(!act.hintT||time-act.hintT>2){act.hintT=time;floatT(x,y-8,'Hard! Use the scaler','#ffb050');}}
+   else if(layerSum(t.L.sl,t,lx,ly,9)>0){if(!act.hintT||time-act.hintT>2){act.hintT=time;floatT(x,y-8,'Slime! Use water','#9bffbc');}}
    else if(t.web){if(!act.hintT||time-act.hintT>2){act.hintT=time;floatT(x,y-8,'Cobweb! Use tweezers','#e8e8ff');}}
    break;}
   case'scaler':{
-   const rem=eraseL(t.L.ta,t,lx,ly,4.8,125,i=>{if(t.L.sn[i]<150)t.L.sn[i]=150;});
+   const rem=eraseL(t.L.ta,t,lx,ly,8.5,130,i=>{if(t.L.sn[i]<150)t.L.sn[i]=150;});
    if(rem>0){soil(t);sfx('scrape',90);bits(x,y,5,['#8a6c42','#b09560','#d7c28a','#6a4c28'],130,420);}
    break;}
   case'polish':{
-   const rem=eraseL(t.L.sn,t,lx,ly,8,75);
-   soil(t);addFoam(t,lx,ly,5,40);foamBurst(x,y,1);
+   const rem=eraseL(t.L.sn,t,lx,ly,11,85);
+   soil(t);addFoam(t,lx,ly,7,40);foamBurst(x,y,1);
    if(rem>0){sfx('polish',100);}
    if(t.dirt<0.04||rem>0){if(t.gloss<1){t.gloss=Math.min(1,t.gloss+dist*0.012);t.dirty=true;if(t.gloss>=1&&!t.glossDone){t.glossDone=1;sparkle(t.xc,t.y+t.H/2,6,'#ffffff');sfx('ting');}}}
    else if(!act.hintT||time-act.hintT>2){act.hintT=time;floatT(x,y-8,'Clean first!','#ffb050');}
@@ -675,13 +682,13 @@ function contTool(dt){
   }
  }
  else if(held.id==='drill'){
-  const t=toothAt(x,y,1);if(!t||!t.present)return;
+  const t=toothAt(x,y,5);if(!t||!t.present)return;
   sfx('drill',90);
   if(t.kind!=='natural'||t.crown){act.drillT=0;if(!act.hintT||time-act.hintT>1.5){act.hintT=time;floatT(x,y-8,'Nope!','#ff8080');shake(t);}return;}
   if(t.rot){if(!act.hintT||time-act.hintT>1.8){act.hintT=time;floatT(x,y-8,'Too rotten - pull it!','#ffb050');}return;}
   t.shake=0.1;
   const lx=x-t.x,ly=y-t.y;
-  let spot=null;for(const q of t.cav)if(q.state==='decay'&&Math.hypot(lx-q.x,ly-q.y)<q.r+4){spot=q;break;}
+  let spot=null;for(const q of t.cav)if(q.state==='decay'&&Math.hypot(lx-q.x,ly-q.y)<q.r+10){spot=q;break;}
   if(spot){spot.hp=Math.max(0,spot.hp-dt*0.7);t.dirty=true;act.drillT=0;soil(t);if(Math.random()<0.7)bits(x,y,2,['#ffe9a0','#fff','#a09090'],90,200);
    if(spot.hp<=0){spot.state='hole';sparkle(x,y,5,'#ffffff');sfx('pop');floatT(x,y-8,'Drilled!','#7dd3fc');}}
   else{
@@ -690,7 +697,7 @@ function contTool(dt){
   }
  }
  else if(held.id==='whiten'){
-  const t=toothAt(x,y,1);if(!t||!t.present||t.kind!=='natural'||t.crown)return;
+  const t=toothAt(x,y,5);if(!t||!t.present||t.kind!=='natural'||t.crown)return;
   if(t.yel>0){t.yel=Math.max(0,t.yel-dt*0.5);t.dirty=true;soil(t);sfx('polish',160);if(Math.random()<0.4)P(x+R(-8,8),y+R(-8,8),0,R(-20,-8),0.5,'#bfe8ff',2,0);if(t.yel===0){sparkle(t.xc,t.y+t.H/2,8,'#bfe8ff');sfx('ting');floatT(t.xc,t.y,'White!','#bfe8ff');}}
  }
 }
@@ -706,7 +713,7 @@ function extractTooth(t){
  else{pulledOk++;floatT(t.xc,gy-6,'Pop!','#fff');}
 }
 function applyItem(x,y){
- const it=ITEM[held.id];const t=toothAt(x,y,2);
+ const it=ITEM[held.id];const t=toothAt(x,y,6);
  if(!t){say('Tap on a tooth','#ffb050');return;}
  const lx=x-t.x,ly=y-t.y;
  switch(it.cat){
@@ -731,7 +738,7 @@ function applyItem(x,y){
  }
 }
 function tweezTap(x,y){
- const t=toothAt(x,y,2);if(!t||!t.present){return;}
+ const t=toothAt(x,y,6);if(!t||!t.present){return;}
  const lx=x-t.x,ly=y-t.y;
  const opts=[];
  if(t.web){const hb=webHub(t);const wx=t.x+hb.x,wy=t.y+hb.y;t.web=null;t.dirty=true;sfx('soft');sparkle(x,y,5,'#f0f0ff');P(wx,wy,R(-30,30),t.upper?70:-70,1.3,'#111',2,0);floatT(x,y-8,'Web gone!','#e8e8ff');return;}
@@ -743,9 +750,9 @@ function tweezTap(x,y){
  opts.sort((a,b)=>a.d-b.d);opts[0].f();t.dirty=true;sfx('soft');sparkle(x,y,3,'#ffffff');
 }
 function fillTap(x,y){
- const t=toothAt(x,y,2);if(!t||!t.present)return;
+ const t=toothAt(x,y,6);if(!t||!t.present)return;
  const lx=x-t.x,ly=y-t.y;let best=null,bd=1e9;
- for(const q of t.cav){const d=Math.hypot(lx-q.x,ly-q.y);if(d<q.r+6&&d<bd){bd=d;best=q;}}
+ for(const q of t.cav){const d=Math.hypot(lx-q.x,ly-q.y);if(d<q.r+12&&d<bd){bd=d;best=q;}}
  if(!best){floatT(x,y-8,'No hole here','#c8b8d8');return;}
  if(best.state==='decay'){floatT(x,y-8,'Drill it first!','#ffb050');sfx('bonk');return;}
  if(best.state==='filled'){floatT(x,y-8,'Already filled','#c8b8d8');return;}
@@ -755,28 +762,45 @@ function fillTap(x,y){
 /* ---------- dental nurse ---------- */
 const TOOTHNAME=['back molar','premolar','canine','front tooth','front tooth','canine','premolar','back molar'];
 const DX={plaque:'It has sticky plaque on it.',tartar:'Hard tartar has set on it.',stain:'It has stubborn stains.',slime:'It is covered in slime!',foam:'There is leftover foam.',web:'A cobweb is stuck on it.',cavity:'There is a cavity (decay) that needs drilling out.',hole:'There is a drilled hole waiting for a filling.',rot:'This tooth is rotten and cannot be saved.',chip:'This tooth is chipped.',gap:'There is a gap where a tooth should be.',yellow:'It looks a bit yellow.'};
-const STEPORD=[['web',[['tweez','Peel off the cobweb with the Tweezers']]],['tartar',[['scaler','Scrape the tartar off with the Scaler']]],['plaque',[['brush','Scrub the plaque with the Brush']]],['stain',[['polish','Buff the stains away with the Polisher']]],['slime',[['rinse','Wash the slime off with Water']]],['yellow',[['whiten','Dab on Whitening gel']]],['cavity',[['drill','Drill out the soft spot'],['fill','Fill the hole with a Filling']]],['hole',[['fill','Fill the hole with a Filling']]],['rot',[['pliers','Wiggle and pull it out with the Pliers'],['t_white','Fit a new tooth in the gap']]],['chip',[['crownG','Cover it with a Crown (or pull it and fit a new tooth)']]],['gap',[['t_white','Fit a new tooth in the gap']]]];
+const NOTNAT=t=>t.present&&(t.kind!=='natural'||!!t.crown);
+/* [problem, step key, icon, full text, short text, done test] */
+const STEPORD=[
+ ['web','web','tweez','Peel off the cobweb with the Tweezers','Peel off cobweb',t=>!t.web],
+ ['tartar','tartar','scaler','Scrape the tartar off with the Scaler','Scrape tartar',t=>!t.L||cntA(t.L.ta,30)<3],
+ ['plaque','plaque','brush','Scrub the plaque with the Brush','Brush plaque',t=>!t.L||cntA(t.L.pl,30)<4],
+ ['stain','stain','polish','Buff the stains away with the Polisher','Polish stains',t=>!t.L||cntA(t.L.sn,30)<10],
+ ['slime','slime','rinse','Wash the slime off with Water','Wash off slime',t=>!t.L||cntA(t.L.sl,30)<3],
+ ['yellow','yellow','whiten','Dab on Whitening gel','Whiten tooth',t=>t.yel<=0.15],
+ ['cavity','drill','drill','Drill out the soft spot','Drill the spot',t=>t.cav.every(q=>q.state!=='decay')],
+ ['cavity','fill','fill','Fill the hole with a Filling','Fill the hole',t=>t.cav.every(q=>q.state==='filled')],
+ ['hole','fill','fill','Fill the hole with a Filling','Fill the hole',t=>t.cav.every(q=>q.state==='filled')],
+ ['rot','pull','pliers','Wiggle and pull it out with the Pliers','Pull tooth out',t=>!t.present||NOTNAT(t)],
+ ['rot','new','t_white','Fit a new tooth in the gap','Fit new tooth',NOTNAT],
+ ['chip','chip','crownG','Cover it with a Crown (or pull it and fit a new tooth)','Crown it',t=>t.present&&(!!t.crown||t.kind!=='natural'||!t.chip)],
+ ['gap','new','t_white','Fit a new tooth in the gap','Fit new tooth',NOTNAT]];
 function buildNurse(t){
- const ids=diagnose(t),i=T.indexOf(t),nm=(t.upper?'Upper ':'Lower ')+TOOTHNAME[i%8];
+ const ids=diagnose(t),i=T.indexOf(t),nm='Tooth '+(i+1)+': '+(t.upper?'upper ':'lower ')+TOOTHNAME[i%8];
  const dx=ids.map(id=>DX[id]).filter(Boolean);
  const steps=[],seen={};
- for(const [id,list] of STEPORD)if(ids.indexOf(id)>=0)for(const s of list)if(!seen[s[0]]){seen[s[0]]=1;steps.push({ic:s[0],s:s[1]});}
+ for(const [pid,key,ic,full,sh,fn] of STEPORD)if(ids.indexOf(pid)>=0&&!seen[key]){seen[key]=1;steps.push({ic,s:full,sh,fn});}
  const nat=t.present&&t.kind==='natural'&&!t.crown;
- if(t.present&&(t.L||ids.length||t.rinse<1)&&!seen.rinse)steps.push({ic:'rinse',s:'Finish with a Water rinse'});
+ if(t.present&&(t.L||ids.length||t.rinse<1))steps.push({ic:'rinse',s:'Finish with a Water rinse',sh:'Final water rinse',fn:t=>t.present&&t.rinse>=1});
  let tip='';
  if(!t.present)tip='Choose a new tooth from the Bling drawer.';
  else if(nat&&!t.rot)tip='Please do not pull this one - it can be saved!';
  else if(!nat)tip='This is a fancy tooth - no repairs needed.';
  if(!dx.length)dx.push(t.present?'This tooth looks healthy!':'');
- return {t,name:nm,dx,steps,tip,l:0};
+ return {t,name:nm,dx,steps,tip,l:0,open:true,cheered:false};
 }
-function openNurse(t){nurse=buildNurse(t);sfx('soft');}
+const stepDone=(n,s)=>{try{return !!s.fn(n.t);}catch(e){return false;}};
+let nurseMode=false;
+function openNurse(t){nurse=buildNurse(t);nurseMode=false;sfx('soft');}
 
 /* ---------- input ---------- */
 function toLogical(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 function drawerGeom(k){const d=drawers[k];const px=k==='R'?W-d.open*PW:-PW+d.open*PW;return{px,tx:k==='R'?px-TABW:px+PW};}
 function closeDrawers(){drawers.R.target=0;drawers.L.target=0;}
-function selectItem(it){held={type:it.cat==='tool'?'tool':'item',id:it.id};nurse=null;sfx('soft');closeDrawers();}
+function selectItem(it){held={type:it.cat==='tool'?'tool':'item',id:it.id};nurseMode=false;sfx('soft');closeDrawers();}
 function drawerItems(k){return k==='R'?TOOLS:(drawers.L.page?BLING:TEETHITEMS);}
 function tileRect(i){return{x:4+(i%3)*TILE_W,y:HEAD_H+((i/3)|0)*TILE_H,w:TILE_W-2,h:TILE_H-2};}
 function panelClick(k,lx,ly){
@@ -807,7 +831,12 @@ function onDown(x,y){
  if(mode==='result'){resultClick(x,y);return;}
  if(menuOpen){menuClick(x,y);return;}
  if(keyOpen){keyOpen=false;sfx('soft');return;}
- if(nurse){nurse=null;sfx('soft');return;}
+ if(nurse&&nurse.open){nurse.open=false;sfx('soft');return;}
+ if(drawers.L.open<0.3&&hit(x,y,BTN_NURSE)){nurseMode=!nurseMode;closeDrawers();sfx('soft');return;}
+ if(nurse&&!nurse.open){const d=dockRect(),xr={x:d.x+d.w-16,y:d.y,w:16,h:16};
+  if(hit(x,y,xr)){nurse=null;sfx('soft');return;}
+  if(hit(x,y,d)){nurse.open=true;sfx('soft');return;}}
+ if(nurseMode){const t=toothAt(x,y,8);if(t)openNurse(t);else{nurseMode=false;sfx('soft');}return;}
  if(walkT>0)return;
  if(hit(x,y,BTN_DONE)){finish();return;}
  if(hit(x,y,BTN_KEY)){keyOpen=true;sfx('soft');return;}
@@ -815,14 +844,14 @@ function onDown(x,y){
  for(const k of['R','L'])if(drawerDown(k,x,y))return;
  if(drawers.R.open>0.3||drawers.L.open>0.3){closeDrawers();return;}
  if(!held){say('Pick a tool from the drawers!','#ffb050');return;}
- if(held.id==='mag'){const t=toothAt(x,y,2);if(t)openNurse(t);return;}
+ if(held.id==='mag')return;
  beginAct(x,y);
 }
 function beginAct(x,y){
  act={sx:x,sy:y,lx:x,ly:y,grab:null,hintT:0,drillT:0};
  if(held.type==='item'){const it=ITEM[held.id];if(it.cat!=='whiten')applyItem(x,y);return;}
  switch(held.id){
-  case'pliers':{const t=toothAt(x,y,2);if(t&&t.present)act.grab={t,sx:x,sy:y,lx:x};else floatT(x,y-8,'Grab a tooth!','#c8b8d8');break;}
+  case'pliers':{const t=toothAt(x,y,6);if(t&&t.present)act.grab={t,sx:x,sy:y,lx:x};else floatT(x,y-8,'Grab a tooth!','#c8b8d8');break;}
   case'fill':fillTap(x,y);break;
   case'tweez':tweezTap(x,y);break;
   case'rinse':splash(x,y,26,130);break;
@@ -864,7 +893,7 @@ cv.addEventListener('pointermove',e=>{const p=toLogical(e);if(ptr.down&&e.pointe
 const endP=e=>{if(e.pointerId!==ptr.id)return;ptr.down=false;ptr.id=-1;onUp();};
 cv.addEventListener('pointerup',endP);cv.addEventListener('pointercancel',endP);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-window.addEventListener('keydown',e=>{audioInit();if(e.key==='m'||e.key==='M')toggleMus();if(e.key==='Escape'){closeDrawers();keyOpen=false;nurse=null;menuOpen=!menuOpen&&mode==='play';}if((e.key==='k'||e.key==='K')&&mode==='play')keyOpen=!keyOpen;if((e.key==='Enter'||e.key===' ')&&mode==='title')startGame();});
+window.addEventListener('keydown',e=>{audioInit();if(e.key==='m'||e.key==='M')toggleMus();if(e.key==='Escape'){closeDrawers();keyOpen=false;nurse=null;nurseMode=false;menuOpen=!menuOpen&&mode==='play';}if((e.key==='k'||e.key==='K')&&mode==='play')keyOpen=!keyOpen;if((e.key==='Enter'||e.key===' ')&&mode==='title')startGame();});
 
 function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';}
 addEventListener('resize',fit);fit();
@@ -1100,7 +1129,7 @@ function drawDrawer(k){
  }
 }
 function drawCursor(){
- if(!held||mode!=='play'||!ptr.seen||nurse||menuOpen)return;
+ if(!held||mode!=='play'||!ptr.seen||(nurse&&nurse.open)||menuOpen||nurseMode)return;
  if(ptr.type==='touch'&&!ptr.down)return;
  const x=ptr.x,y=ptr.y;
  ctx.fillStyle='rgba(0,0,0,0.18)';ctx.beginPath();ctx.ellipse(x+3,y+2,13,4,0,0,6.2832);ctx.fill();
@@ -1127,24 +1156,76 @@ function drawNursePortrait(x,y,sc){
  f('#222',9,11,2,2);f('#222',14,11,2,2);f('#e87a7a',7,14,2,1);f('#e87a7a',16,14,2,1);f('#a02040',10,15,5,1);f('#fff',11,15,3,1);
  ctx.restore();
 }
-function drawNurse(dt){
- const n=nurse;n.l=Math.min(1,n.l+dt*5);
+function checkBox(x,y,on,sz){
+ sz=sz||11;rrect(x,y,sz,sz,on?'#1f9a3a':'#8a6a3a');rrect(x+1,y+1,sz-2,sz-2,on?'#3fd35f':'#fff8e8');
+ if(on){ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+sz*0.22,y+sz*0.52);ctx.lineTo(x+sz*0.43,y+sz*0.74);ctx.lineTo(x+sz*0.8,y+sz*0.26);ctx.stroke();ctx.lineCap='butt';}
+}
+function dockRect(){
+ const n=nurse,h=24+n.steps.length*16+4,w=140;
+ const x=n.t.xc<240?W-TABW-w-4:TABW+4;return{x,y:64,w,h};
+}
+function drawNurseUI(dt){
+ if(mode!=='play')return;
+ const bh=hov(BTN_NURSE);
+ softBtn('nurse',BTN_NURSE,'',nurseMode?'#e0a020':'#2a9aa8');
+ drawNursePortrait(BTN_NURSE.x+7,BTN_NURSE.y+3,1.1);ftx('Nurse',BTN_NURSE.x+BTN_NURSE.w/2,BTN_NURSE.y+BTN_NURSE.h-10,'#fff',7,700,'c','rgba(0,0,0,0.4)');
+ if(patientNo===1&&!nurse&&!nurseMode&&Math.floor(time*2)%2===0){rrect(BTN_NURSE.x+BTN_NURSE.w+3,BTN_NURSE.y+10,54,14,'#6a4a00');rrect(BTN_NURSE.x+BTN_NURSE.w+4,BTN_NURSE.y+11,52,12,'#ffd83a');ftx('Need help?',BTN_NURSE.x+BTN_NURSE.w+30,BTN_NURSE.y+14,'#3a2000',8,700,'c');}
+ if(nurseMode){
+  ctx.fillStyle='rgba(10,4,16,0.35)';ctx.fillRect(0,50,W,H-50);
+  for(let i=0;i<T.length;i++){const t=T[i],x=t.x+(t.ox||0),y=t.y+(t.oy||0);
+   ctx.strokeStyle=t.present?'rgba(255,240,150,0.9)':'rgba(255,200,200,0.8)';ctx.lineWidth=1;ctx.setLineDash(t.present?[]:[3,2]);ctx.strokeRect(x+0.5,y+0.5,t.w-1,t.H-1);ctx.setLineDash([]);
+   const by=t.upper?y-3:y+t.H+3,bx=x+t.w/2;
+   ctx.fillStyle='#3a2146';ctx.beginPath();ctx.arc(bx,by,7.5,0,6.2832);ctx.fill();ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(bx,by,6.5,0,6.2832);ctx.fill();
+   ftx(String(i+1),bx,by-2.5,'#3a2146',8,700,'c');}
+  const m='Tap a tooth number to ask the nurse',mw=tw(m,1,9,700)+16;rrect(240-mw/2,56,mw,14,'#120a18');ftx(m,240,59,'#ffe27a',9,700,'c');
+ }
+ if(!nurse)return;
+ const n=nurse,t=n.t;
+ const alld=n.steps.length&&n.steps.every(s=>stepDone(n,s));
+ if(alld&&!n.cheered){n.cheered=true;sparkle(t.xc,t.y+t.H/2,10,'#9bffbc');sfx('ting');}
+ if(!alld)n.cheered=false;
+ const pulse=0.55+0.45*Math.sin(time*5);
+ ctx.strokeStyle='rgba(255,226,122,'+pulse+')';ctx.lineWidth=1.4;ctx.strokeRect(Math.round(t.x+t.ox)+0.5,Math.round(t.y+t.oy)+0.5,t.w-1,t.H-1);
+ if(!n.open){
+  const d=dockRect();ctx.globalAlpha=0.93;
+  rrect(d.x-1,d.y-1,d.w+2,d.h+2,alld?'#1f9a3a':'#3a2146');rrect(d.x,d.y,d.w,d.h,'#fff4d6');
+  ftx(alld?'All done!':n.name.replace(/^Tooth (\d+): /,'Tooth $1 - '),d.x+6,d.y+4,alld?'#14803a':'#6a2a8a',7.5,700);
+  ftx('x',d.x+d.w-8,d.y+4,'#8a78a0',9,700,'c');
+  n.steps.forEach((s,i)=>{const y=d.y+20+i*16,dn=stepDone(n,s);checkBox(d.x+5,y,dn,10);ctx.globalAlpha=dn?0.5:0.93;ctx.drawImage(ICON[s.ic],d.x+19,y-3,16,16);ftx(s.sh,d.x+38,y+2.5,dn?'#14803a':'#3a2146',7.5,dn?600:700);ctx.globalAlpha=0.93;});
+  ctx.globalAlpha=1;
+  return;
+ }
+ // full panel
+ n.l=Math.min(1,n.l+dt*5);
  const w=420,x=30,tx=x+82,tw0=w-96;
- const dxl=[];for(const s of n.dx)if(s)for(const l of wrapText(s,tw0,9,600))dxl.push(l);
+ const dxl=[];for(const q of n.dx)if(q)for(const l of wrapText(q,tw0,9,600))dxl.push(l);
  const tipl=n.tip?wrapText(n.tip,tw0,8.5,600):[];
  const h=28+dxl.length*11+(n.steps.length?12+n.steps.length*20:0)+tipl.length*10+16;
- const y=n.t.upper?H-h-6:54;
+ const y=t.upper?H-h-6:54;
  ctx.globalAlpha=n.l;
- const t=n.t;ctx.strokeStyle='#ffe27a';ctx.lineWidth=1.4;ctx.strokeRect(Math.round(t.x+t.ox)+0.5,Math.round(t.y+t.oy)+0.5,t.w-1,t.H-1);
  rrect(x-1,y-1,w+2,h+2,'#3a2146');rrect(x,y,w,h,'#fff4d6');
  drawNursePortrait(x+8,y+8,2.8);ftx('Nurse Nina',x+8+34,y+8+72,'#6a2a8a',8,700,'c');
  let cy=y+9;ftx(n.name,tx,cy,'#6a2a8a',10.5,700);cy+=15;
  for(const l of dxl){ftx(l,tx,cy,'#3a2146',9,600);cy+=11;}
- if(n.steps.length){cy+=3;ftx('Do this, in order:',tx,cy,'#8a5a00',8.5,700);cy+=10;
-  n.steps.forEach((s,i)=>{rrect(tx,cy-1,tw0,19,'#f0dcb0');ftx((i+1)+'.',tx+5,cy+5,'#8a5a00',9,700);ctx.drawImage(ICON[s.ic],tx+17,cy-1,20,20);ftx(s.s,tx+42,cy+5,'#3a2146',8.5,600);cy+=20;});}
+ if(n.steps.length){cy+=3;ftx(alld?'All done - lovely work!':'Do this, in order (ticks stay as you go):',tx,cy,alld?'#14803a':'#8a5a00',8.5,700);cy+=10;
+  n.steps.forEach((s,i)=>{const dn=stepDone(n,s);rrect(tx,cy-1,tw0,19,dn?'#d4f0cc':'#f0dcb0');checkBox(tx+4,cy+2,dn,12);ctx.drawImage(ICON[s.ic],tx+21,cy-1,20,20);ftx((i+1)+'. '+s.s,tx+46,cy+5,dn?'#14803a':'#3a2146',8.5,600);cy+=20;});}
  if(tipl.length){cy+=2;for(const l of tipl){ftx(l,tx,cy,'#14803a',8.5,700);cy+=10;}}
- ftx('Tap anywhere to close',x+w-8,y+h-9,'#a890c0',7,600,'r');
+ ftx('Tap anywhere to close - the checklist stays on screen',x+w-8,y+h-9,'#a890c0',7,600,'r');
  ctx.globalAlpha=1;
+}
+/* close-up window: shows the tool at work so a finger on the screen never hides it */
+function drawPip(){
+ if(mode!=='play'||!held||held.id==='mag'||!ptr.down||!act||menuOpen||keyOpen||(nurse&&nurse.open))return;
+ if(ptr.type!=='touch'&&!window.__forcePip)return;
+ const rw=46,rh=36,bw=100,bh=78,bs=S;
+ if(!drawPip.buf)drawPip.buf=mkc(rw*bs,rh*bs);
+ const sx=clamp(ptr.x-rw/2,0,W-rw),sy=clamp(ptr.y-rh*0.6,0,H-rh);
+ const b0=drawPip.buf.getContext('2d');b0.clearRect(0,0,rw*bs,rh*bs);b0.drawImage(cv,sx*bs,sy*bs,rw*bs,rh*bs,0,0,rw*bs,rh*bs);
+ let x=ptr.x<240?W-TABW-bw-6:TABW+6,y=64;
+ if(nurse&&!nurse.open){const d=dockRect();if(Math.abs(d.x-x)<bw)y=d.y+d.h+6;}
+ rrect(x-2,y-2,bw+4,bh+4,'#ffe27a');rrect(x-1,y-1,bw+2,bh+2,'#2b1a3a');
+ ctx.drawImage(drawPip.buf,0,0,rw*bs,rh*bs,x,y,bw,bh);
+ ftx('Close-up',x+bw/2,y+bh-6,'#fff',7,700,'c','#000');
 }
 function drawMenu(){
  ctx.fillStyle='rgba(10,4,16,0.7)';ctx.fillRect(0,0,W,H);
@@ -1185,7 +1266,7 @@ function drawTitle(){
  rrect(70,10,340,92,'#ffd83a');rrect(71,11,338,90,'#2b1a3a');
  txt('GOLD BITE DENTAL',240,18,'#ffd83a',4,'#6a3a00','c');
  ftx('Clean them. Fix them. Bling them.',240,48,'#c8b0e0',10,600,'c');
- ftx('Use the magnifier, then tap a tooth to ask your nurse what to do',240,64,'#e0d0f0',8.5,600,'c');
+ ftx('Hover the magnifier for a quick look, or ask your nurse for a full checklist',240,64,'#e0d0f0',8.5,600,'c');
  ftx('Give each patient what they ask for - and a gentle final rinse',240,76,'#e0d0f0',8.5,600,'c');
  if(best)ftx('Best score '+best,240,90,'#ffe27a',9,700,'c');
  if(innerHeight>innerWidth)ftx('Tip: turn your device sideways',240,214,'#ffe27a',9,700,'c','#000');
@@ -1233,9 +1314,12 @@ function swatch(x,y,id){
  if(id==='slime'){box('#fff',x+4,y+3,2,1);box(css(SLH),x+4,y+3,2,1);}
 }
 const JOIN={'>':'then','OR':'or'};
+const SHORTN={t_white:'New tooth',crownG:'Crown',rinse:'Water',whiten:'Whitener'};
+const toolName=id=>SHORTN[id]||ITEM[id].name;
+function iconRowW(d){let w=0;d.tools.forEach((id,i)=>{if(i)w+=tw(JOIN[d.join]||'',1,7.5,700)+6;w+=22+tw(toolName(id),1,8,700)+4;});return w;}
 function iconRow(x,y,d,col){
  let cx=x;
- d.tools.forEach((id,i)=>{if(i){const j=JOIN[d.join]||'';ftx(j,cx+1,y+7,col||'#ffe27a',7.5,700);cx+=tw(j,1,7.5,700)+4;}ctx.drawImage(ICON[id],cx,y,20,20);cx+=22;});
+ d.tools.forEach((id,i)=>{if(i){const j=JOIN[d.join]||'';ftx(j,cx+1,y+7,col||'#ffe27a',7.5,700);cx+=tw(j,1,7.5,700)+6;}ctx.drawImage(ICON[id],cx,y,20,20);cx+=22;const nm=toolName(id);ftx(nm,cx,y+7,'#3a2146',8,700);cx+=tw(nm,1,8,700)+4;});
  return cx-x;
 }
 function drawLens(){
@@ -1249,31 +1333,30 @@ function drawLens(){
  ctx.lineWidth=3;ctx.strokeStyle='#e5e7eb';ctx.beginPath();ctx.arc(cx,cy,r+1.5,0,6.2832);ctx.stroke();
  ctx.lineWidth=1;ctx.strokeStyle='#8a94a2';ctx.beginPath();ctx.arc(cx,cy,r+3.2,0,6.2832);ctx.stroke();
  ctx.lineCap='round';ctx.lineWidth=6;ctx.strokeStyle='#6a3d14';ctx.beginPath();ctx.moveTo(cx+r*0.74,cy+r*0.74);ctx.lineTo(cx+r*0.74+18,cy+r*0.74+18);ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#a8743a';ctx.beginPath();ctx.moveTo(cx+r*0.74+1,cy+r*0.74-1);ctx.lineTo(cx+r*0.74+17,cy+r*0.74+15);ctx.stroke();ctx.lineCap='butt';
- const t=toothAt(cx,cy,0);if(!t){ftx('Tap a tooth to ask the nurse',cx,cy+r+10,'#fff',7.5,600,'c','#000');return;}
+ const t=toothAt(cx,cy,0);if(!t){ftx('Hover over a tooth',cx,cy+r+10,'#fff',7.5,600,'c','#000');return;}
  ctx.strokeStyle='#ffe27a';ctx.lineWidth=1.2;ctx.strokeRect(Math.round(t.x+t.ox)+0.5,Math.round(t.y+t.oy)+0.5,t.w-1,t.H-1);
  let ids=diagnose(t);const ok=!ids.length;if(ok)ids=['ok'];
  ids=ids.slice(0,5);
  const rows=[];
  for(const id of ids){
   if(id==='ok'){rows.push({id,w:tw('Looks great!',1,9,700)+8});continue;}
-  const d=PROBS[id];let w=tw(d.n,1,9,700)+10;for(let i=0;i<d.tools.length;i++){w+=22;if(i)w+=tw(JOIN[d.join]||'',1,7.5,700)+4;}rows.push({id,w});
+  const d=PROBS[id];rows.push({id,w:tw(d.n,1,9,700)+18+iconRowW(d)});
  }
- const cw=Math.max(...rows.map(q=>q.w))+10,ch=rows.length*23+16;
+ const cw=Math.max(...rows.map(q=>q.w))+10,ch=rows.length*23+8;
  let bx=cx+r+16;if(bx+cw>W-4)bx=cx-r-16-cw;bx=clamp(bx,4,W-cw-4);
  const by=clamp(cy-ch/2,60,H-ch-16);
  rrect(bx-1,by-1,cw+2,ch+2,'#3a2146');rrect(bx,by,cw,ch,'#fff4d6');
  rows.forEach((q,i)=>{const y=by+4+i*23;
   if(q.id==='ok'){ftx('Looks great!',bx+6,y+6,'#14803a',9,700);return;}
   const d=PROBS[q.id];ftx(d.n,bx+6,y+7,'#4a3020',9,700);iconRow(bx+6+tw(d.n,1,9,700)+8,y,d,'#8a2a8a');});
- ftx('Tap for nurse advice',bx+cw/2,by+ch-7,'#8a78a0',6.5,600,'c');
 }
 function drawKey(){
  ctx.fillStyle='rgba(10,4,16,0.82)';ctx.fillRect(0,46,W,H-46);
  rrect(13,49,454,210,'#ffd83a');rrect(14,50,452,208,'#2b1a3a');
  ftx('What each problem needs',240,57,'#ffe27a',13,700,'c','#000');
- ftx('Pick the magnifier and tap a tooth to ask the nurse for a full diagnosis',240,75,'#c8b0e0',8.5,600,'c');
+ ftx('Hold the magnifier over a tooth for a quick look, or tap the Nurse button for step-by-step help',240,75,'#c8b0e0',8.5,600,'c');
  PROB_ORDER.forEach((id,i)=>{const col=i<6?0:1,row=i%6,x=28+col*226,y=90+row*25,d=PROBS[id];
-  swatch(x,y+3,id);ftx(d.n,x+22,y+10,'#ffffff',9,700);iconRow(x+78,y,d,'#ffe27a');});
+  swatch(x,y+3,id);ftx(d.n,x+22,y+10,'#ffffff',9,700);rrect(x+74,y,146,22,'#fff4d6');iconRow(x+78,y+1,d,'#8a2a8a');});
  ftx('Do the steps in order. Finish every patient with a Water rinse for full marks!',240,242,'#9bdcff',8.5,700,'c');
  ftx('Tap anywhere to close',240,252,'#7dff9a',8,600,'c');
 }
@@ -1313,10 +1396,10 @@ function render(dt){
  ctx.clearRect(0,0,W,H);
  drawStage();
  drawParts(dt);
- if(mode==='play'&&held&&held.id==='mag'&&!keyOpen&&!nurse&&!menuOpen&&drawers.R.open<0.3&&drawers.L.open<0.3)drawLens();
+ if(mode==='play'&&held&&held.id==='mag'&&!keyOpen&&!(nurse&&nurse.open)&&!nurseMode&&!menuOpen&&drawers.R.open<0.3&&drawers.L.open<0.3)drawLens();
  if(mode==='title'){drawTitle();return;}
  drawHUD();
- if(mode==='play'){drawHint();drawDrawer('L');drawDrawer('R');if(!(held&&held.id==='mag'))drawCursor();if(nurse)drawNurse(dt);if(keyOpen)drawKey();if(menuOpen)drawMenu();}
+ if(mode==='play'){drawHint();drawNurseUI(dt);drawDrawer('L');drawDrawer('R');if(!(held&&held.id==='mag'))drawCursor();drawPip();if(keyOpen)drawKey();if(menuOpen)drawMenu();}
  else{drawResult();drawParts(0);}
 }
 
@@ -1333,7 +1416,7 @@ window.__g={
  get result(){return result;},get cash(){return cash;},get ouch(){return ouch;},get patientNo(){return patientNo;},get persona(){return persona;},
  get patience(){return patience;},get rinse(){return rinseAvg;},get extras(){return extras;},get nurse(){return nurse;},get menuOpen(){return menuOpen;},get pulledBad(){return pulledBad;},get bubbles(){return bubbles.length;},
  set persona(p){persona=p;},set patience(v){patience=v;},
- drawers,ptr,WISH,SL,TOOLS,TEETHITEMS,BLING,PERSONAS,SET,TRACKS,evaluate,newPatient,finish,startGame,placeTooth,extractTooth,paintTooth,loseHeart,
+ get nurseMode(){return nurseMode;},BTN_NURSE,openNurse,stepDone,drawers,ptr,WISH,SL,TOOLS,TEETHITEMS,BLING,PERSONAS,SET,TRACKS,evaluate,newPatient,finish,startGame,placeTooth,extractTooth,paintTooth,loseHeart,
  setHeld:id=>{held=id?{type:ITEM[id].cat==='tool'?'tool':'item',id}:null;},
  client:(x,y)=>{const r=cv.getBoundingClientRect();return{x:r.left+x*r.width/W,y:r.top+y*r.height/H};}
 };

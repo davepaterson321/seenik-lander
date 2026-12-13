@@ -26,6 +26,7 @@ const { chromium } = require('playwright');
   await pick('L',1,8);for(const i of[10,11,12]){const q=await p.evaluate(i=>({x:__g.T[i].xc,y:__g.T[i].y+__g.T[i].H/2}),i);await click(q.x,q.y)}
   ok('braces fitted',await p.evaluate(()=>[10,11,12].every(i=>__g.T[i].braces)));
   // tweezers remove braces from 12
+  await p.evaluate(()=>{__g.T[12].web=null});
   await pick('R',0,8);{const q=await p.evaluate(()=>({x:__g.T[12].xc,y:__g.T[12].y+__g.T[12].H/2}));await click(q.x,q.y)}
   ok('tweezers remove braces',await p.evaluate(()=>!__g.T[12].braces));
   // crown: needs a rotten tooth
