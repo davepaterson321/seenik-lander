@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   const click=async(x,y)=>{const c=await C(x,y);await p.mouse.click(c.x,c.y);await p.waitForTimeout(80)};
   const move=async(x,y)=>{const c=await C(x,y);await p.mouse.move(c.x,c.y)};
   const ok=(n,v)=>console.log((v?'PASS ':'FAIL ')+n);
-  await p.mouse.click(480,270);await p.waitForTimeout(300);
+  await p.mouse.click(480,270);await p.waitForTimeout(300);await click(240,150);await p.waitForTimeout(200);
   // drag right tab leftwards to open
   await move(473,152);await p.mouse.down();for(let x=473;x>=380;x-=8){await move(x,152);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(500);
   ok('drag opens right drawer',await p.evaluate(()=>__g.drawers.R.open>0.9));
@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
   await pick('L',1,8);for(const i of[10,11,12]){const q=await p.evaluate(i=>({x:__g.T[i].xc,y:__g.T[i].y+__g.T[i].H/2}),i);await click(q.x,q.y)}
   ok('braces fitted',await p.evaluate(()=>[10,11,12].every(i=>__g.T[i].braces)));
   // tweezers remove braces from 12
-  await pick('R',0,7);{const q=await p.evaluate(()=>({x:__g.T[12].xc,y:__g.T[12].y+__g.T[12].H/2}));await click(q.x,q.y)}
+  await pick('R',0,8);{const q=await p.evaluate(()=>({x:__g.T[12].xc,y:__g.T[12].y+__g.T[12].H/2}));await click(q.x,q.y)}
   ok('tweezers remove braces',await p.evaluate(()=>!__g.T[12].braces));
   // crown: needs a rotten tooth
   await p.evaluate(()=>{__g.T[13].rot=true;__g.T[13].dirty=true});
@@ -34,7 +34,7 @@ const { chromium } = require('playwright');
   ok('gold crown on rotten tooth',await p.evaluate(()=>__g.T[13].crown==='gold'));
   // upper-row pliers pull DOWN
   await p.evaluate(()=>{__g.T[4].rot=true;__g.T[4].dirty=true});
-  await pick('R',0,6);{const q=await p.evaluate(()=>({x:__g.T[4].xc,y:__g.T[4].y+__g.T[4].H/2}));await move(q.x,q.y);await p.mouse.down();
+  await pick('R',0,7);{const q=await p.evaluate(()=>({x:__g.T[4].xc,y:__g.T[4].y+__g.T[4].H/2}));await move(q.x,q.y);await p.mouse.down();
    for(let i=0;i<8;i++){await move(q.x+(i%2?10:-10),q.y);await p.waitForTimeout(20)}
    for(let i=0;i<14;i++){await move(q.x,q.y+i*2.5);await p.waitForTimeout(20)}await p.mouse.up();}
   ok('upper tooth pulled out by pulling down',await p.evaluate(()=>!__g.T[4].present));
@@ -45,7 +45,7 @@ const { chromium } = require('playwright');
   await pick('L',0,3);{const q=await p.evaluate(()=>({x:__g.T[4].xc,y:__g.T[4].y+__g.T[4].H/2}));await click(q.x,q.y)}
   ok('fang fitted into gap',await p.evaluate(()=>__g.T[4].present&&__g.T[4].kind==='fang'&&__g.T[4].len>__g.T[4].h));
   // drill a healthy tooth -> ouch + hole
-  await pick('R',0,4);{const q=await p.evaluate(()=>({x:__g.T[9].xc,y:__g.T[9].y+__g.T[9].H/2}));await move(q.x,q.y);await p.mouse.down();await p.waitForTimeout(1200);await p.mouse.up();}
+  await pick('R',0,5);{const q=await p.evaluate(()=>({x:__g.T[9].xc,y:__g.T[9].y+__g.T[9].H/2}));await move(q.x,q.y);await p.mouse.down();await p.waitForTimeout(1200);await p.mouse.up();}
   ok('drilling healthy tooth is an ouch',await p.evaluate(()=>__g.ouch>=1&&__g.T[9].cav.some(c=>c.state==='hole')));
   await p.screenshot({path:'/tmp/claude-0/s/264835120023/scratchpad/tools2.png'});
   console.log('errors',errs.join(' | ')||'none');

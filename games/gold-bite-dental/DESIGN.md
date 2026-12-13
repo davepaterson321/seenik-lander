@@ -35,8 +35,15 @@ Open `index.html` in a browser. Headless checks live in `tests/` (see `tests/REA
   `health = 1 - penalty / initialPenalty`. Score = 40% wishes + 60% health - 5 per ouch; any gap caps score at 55.
   Stars: 90 / 75 / 55. Thumb up at 55+. Pay = 0.6 x score + 8 per wish.
 
+## Problems (all visually distinct; see the in-game KEY)
+Plaque (crusty beige/green) - brush, leaves foam. Tartar (brown lumps) - scaler. Stains (yellow-brown) - polisher. Slime (green goo with drips,
+layer `sl`) - water. Foam - water. Cobweb (`t.web`, white strands + spider) - tweezers. Cavity (purple) - drill then filling. Rotten
+(black/green, buzzing flies) and chipped - pliers or a crown. Gap - fit a tooth. Yellow teeth - whitening gel (optional unless wished).
+`PROBS` table drives both the KEY overlay and the magnifier card; `diagnose(t)` reads a tooth's live state.
+
 ## Tools (right drawer)
-Brush (erase plaque, leaves foam) - Scaler (erase tartar, leaves stain) - Polisher (erase stain, raises gloss, needs
+Magnifier (first tool; held at the start of a game; lens follows the pointer, 2x zoom, card lists the problems of the tooth under
+the lens with the tool icons needed, `LOOKS GREAT!` when clean; on touch the lens sits above the finger) - Brush (erase plaque, leaves foam) - Scaler (erase tartar, leaves stain) - Polisher (erase stain, raises gloss, needs
 clean tooth) - Water (hold: clears foam, a little plaque) - Drill (hold on purple cavity -> hole; holding on a healthy tooth
 makes a hole + OUCH) - Filling (tap a drilled hole) - Pliers (wiggle sideways to loosen, then pull away from the gum:
 down for upper teeth, up for lower) - Tweezers (tap to peel gems/stickers/braces/crown).
@@ -54,6 +61,8 @@ heart stickers, braces (tap again to remove; wire links neighbours), whitening g
   gold/wooden...). 1 wish early, up to 3 later. Problems also ramp slightly with patient number.
 - Foam from brushing/polishing counts as dirt (small weight) so the Water tool has a purpose.
 - First patient shows blinking PULL ME! tags on both drawer tabs until each has been opened once.
+- KEY button (top right, or K) opens the legend; it also opens automatically on the very first start. Magnifier is held by default
+  so a new player sees the diagnosis cards immediately. Added after the owner found problems hard to tell apart.
 - Touch: the tool icon is drawn above the contact point (tip = finger position) and hidden when the finger lifts.
 
 ## Ideas not built yet

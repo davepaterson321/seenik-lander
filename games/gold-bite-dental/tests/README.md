@@ -10,4 +10,5 @@ Screenshots go to the optional `outdir` argument (default: the Claude scratchpad
 | flow.cjs | Open both drawers, brush, rinse, drill, fill, pliers pull, fit gold tooth, gem, DONE -> result -> next patient |
 | tools2.cjs | Tab dragging, whitening, braces, tweezers, crown, upper-row pliers, fang fit, healthy-drill ouch (PASS/FAIL lines) |
 | rules.cjs | Touch input (mobile emulation), perfect-play scoring (expects 100 / 3 stars / thumbs up) |
+| magnifier.cjs | KEY overlay, magnifier lens + diagnosis (slime, web, plaque, tartar, cavity, rot, chip), screenshots |
 | showcase.cjs | Fills the mouth with every tooth kind for a visual check |
