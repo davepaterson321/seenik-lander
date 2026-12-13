@@ -1,0 +1,72 @@
+// New mechanics: patience hearts, pulled-good-tooth penalty, personality traits, final rinse, nurse, menu/music.
+const { chromium } = require('playwright');
+const OUT=process.argv[2]||'/tmp/claude-0/s/264835120023/scratchpad';
+(async()=>{
+ const b=await chromium.launch();const c=await b.newContext({viewport:{width:960,height:540}});const p=await c.newPage();
+ const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+ await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(300);
+ let fails=0;const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++;};
+ const C=(x,y)=>p.evaluate(([x,y])=>__g.client(x,y),[x,y]);
+ const click=async(x,y)=>{const q=await C(x,y);await p.mouse.click(q.x,q.y);await p.waitForTimeout(100)};
+ const move=async(x,y)=>{const q=await C(x,y);await p.mouse.move(q.x,q.y)};
+ await p.mouse.click(480,270);await p.waitForTimeout(300);await click(240,150);await p.waitForTimeout(200);
+ // 10 original tracks
+ ok('10 tracks',await p.evaluate(()=>__g.TRACKS.length===10&&new Set(__g.TRACKS.map(t=>t.name)).size===10));
+ // pulling a savable tooth costs a heart and counts as pulled-good
+ await p.evaluate(()=>{__g.newPatient();const t=__g.T.find(t=>t.present&&t.kind==='natural'&&!t.rot&&!t.chip);t.cav=[];window.__t=__g.T.indexOf(t);__g.extractTooth(t);});
+ const r1=await p.evaluate(()=>({pat:__g.patience,pb:__g.pulledBad}));
+ ok('pulling healthy tooth loses a heart',r1.pat===3&&r1.pb===1);
+ // pulling a rotten tooth is fine
+ await p.evaluate(()=>{__g.newPatient();const t=__g.T.find(t=>t.present);t.rot=true;__g.extractTooth(t);});
+ ok('pulling rotten tooth is free',await p.evaluate(()=>__g.patience===4&&__g.pulledBad===0));
+ // picky customer: unrequested fancy tooth makes them worry, two make them angry and cost a heart
+ await p.evaluate(()=>{__g.newPatient();__g.persona=__g.PERSONAS.find(q=>q.trait==='picky');__g.wishes.length=0;
+   const gap=__g.T.filter(t=>!t.present);const ts=__g.T.filter(t=>t.present&&t.kind==='natural');
+   __g.placeTooth(ts[0],'ruby');__g.placeTooth(ts[1],'cheese');__g.evaluate();});
+ const r2=await p.evaluate(()=>({pat:__g.patience,ex:__g.extras}));
+ ok('picky: 2 extras = 1 heart lost',r2.ex>=2&&r2.pat<=3);
+ // artsy customer loves extras
+ await p.evaluate(()=>{__g.newPatient();__g.persona=__g.PERSONAS.find(q=>q.trait==='artsy');__g.wishes.length=0;
+   const ts=__g.T.filter(t=>t.present&&t.kind==='natural');__g.placeTooth(ts[0],'ruby');__g.placeTooth(ts[1],'cheese');__g.placeTooth(ts[2],'rainbow');__g.evaluate();});
+ ok('artsy: extras cost nothing',await p.evaluate(()=>__g.patience===4&&__g.extras>=3));
+ // final rinse: water over teeth raises the rinse average
+ await p.evaluate(()=>{__g.newPatient();__g.setHeld('rinse');});
+ const r0=await p.evaluate(()=>__g.rinse);
+ await click(10,10);// no-op
+ await p.evaluate(()=>{__g.drawers.R.target=0;});
+ await move(60,150);await p.mouse.down();
+ for(let k=0;k<2;k++)for(let x=60;x<=430;x+=14){await move(x,k?190:120);await p.waitForTimeout(30)}
+ await p.waitForTimeout(100);await p.screenshot({path:OUT+'/r2_water.png'});await p.mouse.up();
+ await p.evaluate(()=>__g.evaluate());
+ const r3=await p.evaluate(()=>__g.rinse);
+ ok('water raises rinse ('+r0.toFixed(2)+' -> '+r3.toFixed(2)+')',r3>r0+0.5);
+ // nurse: magnifier + tap tooth opens diagnosis with ordered steps
+ await p.evaluate(()=>{__g.newPatient();__g.setHeld('mag');});
+ const tt=await p.evaluate(()=>{const t=__g.T.find(t=>t.present&&t.L);return{x:t.xc,y:t.y+t.H/2}});
+ await click(tt.x,tt.y);
+ const nr=await p.evaluate(()=>__g.nurse&&{n:__g.nurse.name,steps:__g.nurse.steps.length});
+ ok('nurse opens with steps',!!nr&&nr.steps>=1);
+ await p.screenshot({path:OUT+'/r2_nurse.png'});
+ await click(240,150);
+ ok('tap closes nurse',await p.evaluate(()=>!__g.nurse));
+ // menu: opens, music toggles
+ await click(462,39);
+ ok('menu opens',await p.evaluate(()=>__g.menuOpen));
+ await p.screenshot({path:OUT+'/r2_menu.png'});
+ const mus0=await p.evaluate(()=>__g.SET.mus);
+ await click(240,84+2*25+10);
+ ok('music toggles',await p.evaluate(m=>__g.SET.mus!==m,mus0));
+ await click(240,84+10);
+ ok('resume closes menu',await p.evaluate(()=>!__g.menuOpen));
+ // walkout at zero patience
+ await p.evaluate(()=>{__g.newPatient();__g.patience=1;__g.loseHeart('test');});
+ await p.waitForTimeout(1800);
+ ok('walk out ends visit',await p.evaluate(()=>__g.mode==='result'&&__g.result.walk&&__g.result.pay===0));
+ await p.screenshot({path:OUT+'/r2_walk.png'});
+ // result screen bill for a good visit
+ await click(240,245);await p.waitForTimeout(300);
+ await p.evaluate(()=>{__g.newPatient();for(const t of __g.T){if(!t.present)__g.placeTooth(t,'white');t.rinse=1;}__g.finish();});
+ await p.waitForTimeout(1800);await p.screenshot({path:OUT+'/r2_result.png'});
+ console.log('errors',errs.join(' | ')||'none');console.log(fails?'FAILURES: '+fails:'ALL PASS');
+ await b.close();process.exit(fails?1:0);
+})();

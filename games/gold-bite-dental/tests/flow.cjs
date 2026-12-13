@@ -12,19 +12,19 @@ const OUT=process.argv[2]||'/tmp/claude-0/s/264835120023/scratchpad';
   const drag=async(pts)=>{await move(pts[0][0],pts[0][1]);await down();for(const q of pts.slice(1)){await move(q[0],q[1]);await p.waitForTimeout(12)}await up()};
   const st=()=>p.evaluate(()=>({mode:__g.mode,held:__g.held&&__g.held.id,health:+__g.health.toFixed(2),stats:__g.stats}));
   const pickTool=async(i)=>{ // open right drawer by tapping tab, tap tile i
-    await click(473,152);await p.waitForTimeout(500);
-    const col=i%2,row=Math.floor(i/2);await click(480-112+2+col*54+26,50+22+row*38+18);await p.waitForTimeout(500);};
+    await click(470,150);await p.waitForTimeout(500);
+    const col=i%3,row=Math.floor(i/3);await click(296+4+col*58+28,50+24+row*45+20);await p.waitForTimeout(500);};
   const pickBling=async(page,i)=>{
-    await click(7,152);await p.waitForTimeout(500);
-    if(page){await click(2+56+26,50+10);await p.waitForTimeout(100);}
-    const col=i%2,row=Math.floor(i/2);await click(2+col*54+26,50+22+row*38+18);await p.waitForTimeout(500);};
+    await click(10,150);await p.waitForTimeout(500);
+    if(page){await click(138,62);await p.waitForTimeout(100);}
+    const col=i%3,row=Math.floor(i/3);await click(4+col*58+28,50+24+row*45+20);await p.waitForTimeout(500);};
   await p.mouse.click(480,270);await p.waitForTimeout(300);await click(240,150);await p.waitForTimeout(200);
   // force a known patient: seed by building then editing
   await p.evaluate(()=>{});
   console.log('start',JSON.stringify(await st()));
-  await click(473,152);await p.waitForTimeout(500);await p.screenshot({path:OUT+'/drawerR.png'});
+  await click(470,150);await p.waitForTimeout(500);await p.screenshot({path:OUT+'/drawerR.png'});
   await click(240,150);await p.waitForTimeout(500); // outside click closes
-  await click(7,152);await p.waitForTimeout(500);await p.screenshot({path:OUT+'/drawerL.png'});
+  await click(10,150);await p.waitForTimeout(500);await p.screenshot({path:OUT+'/drawerL.png'});
   await click(240,150);await p.waitForTimeout(500);
   // brush a dirty tooth
   const target=await p.evaluate(()=>{const t=__g.T.filter(t=>t.present&&t.L&&!t.rot).sort((a,b)=>b.dirt-a.dirt)[0];return{id:t.id,x:t.x,y:t.y,w:t.w,H:t.H,d:t.dirt}});
@@ -65,10 +65,10 @@ const OUT=process.argv[2]||'/tmp/claude-0/s/264835120023/scratchpad';
   }
   await p.screenshot({path:OUT+'/mid.png'});
   // done
-  await click(449,18);await p.waitForTimeout(1200);
+  await click(446,16);await p.waitForTimeout(1200);
   console.log('result',JSON.stringify(await p.evaluate(()=>__g.result&&{score:__g.result.score,stars:__g.result.stars,up:__g.result.up,hints:__g.result.hints})));
   await p.screenshot({path:OUT+'/result.png'});
-  await p.waitForTimeout(800);await click(168,231);await p.waitForTimeout(400);
+  await p.waitForTimeout(800);await click(145,245);await p.waitForTimeout(400);
   console.log('after next',JSON.stringify(await st()),'patient',await p.evaluate(()=>__g.patientNo));
   console.log('errors',errs.join(' | ')||'none');
   await b.close();

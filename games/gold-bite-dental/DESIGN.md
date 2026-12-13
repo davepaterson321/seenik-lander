@@ -67,4 +67,27 @@ heart stickers, braces (tap again to remove; wire links neighbours), whitening g
 
 ## Ideas not built yet
 Tooth jar / collection of pulled teeth, tips-funded shop (unlock rarer teeth), timer mode, floss tool, mirror tool,
-saliva suction, crooked teeth + wires, tongue/uvula reactions, per-customer favourite colour, music.
+saliva suction, crooked teeth + wires, tongue/uvula reactions, per-customer favourite colour.
+
+## Relaxing update (v2)
+- **Hi-res canvas**: logical 480x270, backing store 3x (`S=3`) so real text is crisp; pixel art is still drawn at logical pixels.
+  `txt()` now uses real text (Fredoka via Google Fonts, falling back to Trebuchet/system-ui); all-caps strings are auto-converted to
+  sentence case by `fixc()`. The 3x5 pixel font is kept only for big headings (scale > 1).
+- **Bigger tools**: drawer tiles 58x45 with 32px icons (3 columns, drawer 184px wide), cursor tools drawn at 48px, lens radius 36,
+  larger tool radii. Joystick deliberately not added: direct touch/mouse is faster and more intuitive for children.
+- **Soft UI**: `softBtn()` rounded buttons with eased hover/press (no hard clicks). MENU button opens Resume / Problem key /
+  Music on-off / Sounds on-off / Next tune. Settings persist in localStorage (`goldbite_v2`).
+- **Audio**: all SFX go through a low-pass bus with attack envelopes (sine/triangle only). Scraper = soft wooden tock, drill =
+  low hum, water = airy swish. **Music**: 10 original generative tracks (`TRACKS`: key, scale, chord loop, seeded tune), triangle
+  bass, sine pads, soft arpeggio, echo; each plays twice then shuffles to the next. Nothing is copied from real songs.
+- **Rules**: 4 patience hearts per patient. Pulling a *savable* natural tooth (not rotten/chipped) = -1 heart and a pulled-good fee;
+  every 2nd healthy-drill ouch = -1 heart; each granted wish gives a heart back. 0 hearts = patient walks out (score capped 15).
+- **Personalities** (`persona.trait`): *picky* (worried at 1 unrequested extra, loses a heart per 2), *easygoing* (tolerates 2),
+  *free spirit* (extras are loved, flair bonus). "Extras" = unrequested fancy teeth, gems beyond a gem wish, unwished stickers/braces.
+- **Final rinse**: each tooth has `rinse` 0..1, reset by any treatment, raised by the Water tool. RINSE bar in HUD; 10% of score.
+- **Score** = 35% wishes + 45% health + 10% rinse + 10% patience - ouches*3 - good-teeth-pulled*6 (+ flair), gaps cap 55.
+- **Bill** on result screen: itemised (clean teeth, fillings, pulls, new teeth, crowns, gems, braces, wishes, rinse bonus, flair,
+  tip) minus fees (good teeth pulled, ouches). Customer pays the total; cash accumulates.
+- **Nurse**: with the Magnifier held, tap a tooth -> Nurse Nina gives a plain-English diagnosis and the ordered tool list.
+- **Effects**: foam bubbles (behind and in front of teeth, capped at ~330, popped by Water), tartar/plaque chunks, drill sparks,
+  big water splash + rings, droplet particles (cap 900), portrait moods angry/worried, blinking.
