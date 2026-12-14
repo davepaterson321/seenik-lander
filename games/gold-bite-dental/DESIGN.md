@@ -126,3 +126,11 @@ saliva suction, crooked teeth + wires, tongue/uvula reactions, per-customer favo
 - Tests: `tests/hidden.cjs`.
 
 - Follow-up: in the X-ray every unfilled problem is purple (decay at the top of the crown = drill+fill). Internal rot (`t.abs.k` = `root` halo at the tip, or `pulp` mass inside the tooth) is purple too and needs the tooth removed.
+
+## v7 – tooth shades
+- 5 shades (`SHADE_YEL`), same yellow tint the natural teeth use. Replacement "Tooth" (was White) carries `t.shade`; it is painted through the white ramp mixed with `YEL`.
+- **Shade guide** tool (11th tool): lens-style like the magnifier. Held against a tooth it shows that tooth's shade; over a gap it shows the target to aim for.
+- **Target** = mean yellowness of the patient's natural, uncrowned, non-rotten teeth, computed live (`targetShade()`), so whitening moves the target.
+- **Picker**: holding the Tooth item shows a vertical 1–5 strip at the left edge; shade 1 (bright white) is the default and resets for every patient (`curShade`).
+- **Scoring**: ≥2 steps off = 0.6 penalty each + hint; exact match pays £5 on the bill. Fancy teeth are exempt. Nurse gains a "Match shade" step for gap/rot/inner-rot.
+- Tests: `tests/shade.cjs`.
