@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');const OUT=process.argv[2]||'.';
+(async()=>{const b=await chromium.launch();const x=await b.newContext({viewport:{width:402,height:758},deviceScaleFactor:2,hasTouch:true});const p=await x.newPage();const errs=[];p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(String(e)));
+await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(1200);
+const tap=async(lx,ly)=>{const bb=await p.evaluate(()=>{const r=document.getElementById('c').getBoundingClientRect();return[r.left,r.top,r.width,r.height]});await p.mouse.click(bb[0]+lx/360*bb[2],bb[1]+ly/640*bb[3]);await p.waitForTimeout(250)};
+const st=()=>p.evaluate(()=>JSON.stringify({cash:__g.SV().cash,rim:__g.SH.car.rim,col:__g.SH.car.col,wrap:__g.SH.car.wrap,cost:__g.SH.car.cost,val:__g.value(__g.SH.car),pv:__g.SH.pv&&__g.SH.pv.n}));
+await p.evaluate(()=>{const g=__g;const c=g.makeCar(1,'junk');c.dirt=0;g.SV().garage.push(c);g.openShop(c);});await p.waitForTimeout(400);
+console.log('start',await st());
+await tap(220,296);console.log('wheels tab',await st());
+await tap(226,407);console.log('tap gold',await st());await p.screenshot({path:OUT+'/pv1.png'});
+await tap(226+84,407);console.log('tap other (no buy)',await st());
+await tap(311,222);console.log('FIT',await st());await p.screenshot({path:OUT+'/pv2.png'});
+await tap(305,296);await tap(44,350);console.log('paint preview',await st());await p.screenshot({path:OUT+'/pv3.png'});
+await tap(262,222);console.log('X cancel',await st());
+console.log('errors',errs);await b.close()})();
