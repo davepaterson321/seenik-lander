@@ -8,7 +8,7 @@ SHEETS=[{'dir':'assets/city','names':['fiat500c','mini','up','aygo'],'side':'sid
         {'dir':'assets','names':['civic'],'side':'civic_side_src.png','rear':'civic_rear_src.png','single':True,'sw':142,'rw':104},
         {'dir':'assets/sports','names':['abarth','gtr','gr86','p911'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','sw':140,'rw':102,
          # manual wheels in sheet px (cell-relative): (rear x, front x, y, tyre radius); stretch = (x_from, x_to, factor) between the wheels
-         'wheels':{'abarth':(190,583,348,63),'gtr':(170,584,348,63),'gr86':(180,593,329,63),'p911':(194,579,329,63)},'stretch':{'gtr':(1.14)}},
+         'wheels':{'abarth':(189,585,356,64),'gtr':(167,578,358,62),'gr86':(177,593,334,62),'p911':(202,579,338,59)},'stretch':{'gtr':(1.14)}},
         {'dir':'assets/crossover','names':['juke','puma','evoque','sportage'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','sw':150,'rw':110}]
 REF=150
 def isbg(r,g,b):return r>150 and b>150 and g<130
