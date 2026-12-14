@@ -11,6 +11,8 @@ SHEETS=[{'dir':'assets/city','names':['fiat500c','mini','up','aygo'],'side':'sid
          'wheels':{'abarth':(189,585,356,64),'gtr':(167,578,358,62),'gr86':(177,593,334,62),'p911':(202,579,338,59)},'stretch':{'gtr':(1.14)}},
         {'dir':'assets/estate','names':['bmw','audi','volvo','tesla'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','sw':150,'rw':106,
          'wheels':{'bmw':(182,613,361,59),'audi':(175,602,359,60),'volvo':(180,610,338,59),'tesla':(167,605,340,58)}},
+        {'dir':'assets/hothatch','names':['golf','focus','clio','p208'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','sw':142,'rw':104,
+         'wheels':{'golf':(155,597,365,64),'focus':(150,592,365,64),'clio':(155,587,336,62),'p208':(162,588,336,62)}},
         {'dir':'assets/crossover','names':['juke','puma','evoque','sportage'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','sw':150,'rw':110}]
 REF=150
 def isbg(r,g,b):return r>150 and b>150 and g<130
