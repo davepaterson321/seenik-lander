@@ -1367,9 +1367,10 @@ const PROBS={
  gap:{n:'GAP',sw:[90,20,44],tools:['implant','t_white'],join:'>'},
  yellow:{n:'YELLOW',sw:YEL,tools:['whiten']},
  deep:{n:'HIDDEN DECAY',sw:[176,76,236],tools:['xray','drill','fill'],join:'>'},
- abscess:{n:'INNER ROT',sw:[120,40,190],tools:['xray','pliers','implant','t_white'],join:'>'}
+ abscess:{n:'INNER ROT',sw:[120,40,190],tools:['xray','pliers','implant','t_white'],join:'>'},
+ shade:{n:'COLOUR MATCH',sw:[236,214,150],tools:['shade','t_white'],join:'>'}
 };
-const PROB_ORDER=['plaque','tartar','stain','slime','foam','web','cavity','hole','rot','chip','gap','yellow','deep','abscess'];
+const PROB_ORDER=['plaque','tartar','stain','slime','foam','web','cavity','hole','rot','chip','gap','yellow','deep','abscess','shade'];
 function cntA(a,thr){let n=0;for(let i=0;i<a.length;i++)if(a[i]>thr)n++;return n;}
 function diagnose(t){
  const out=[];
@@ -1395,7 +1396,7 @@ function swatch(x,y,id){
  if(id==='slime'){box('#fff',x+4,y+3,2,1);box(css(SLH),x+4,y+3,2,1);}
 }
 const JOIN={'>':'then','OR':'or'};
-const SHORTN={implant:'Implant',t_white:'New tooth',crownG:'Crown',rinse:'Water',whiten:'Whitener'};
+const SHORTN={implant:'Implant',t_white:'New tooth',shade:'Shade guide',crownG:'Crown',rinse:'Water',whiten:'Whitener'};
 const toolName=id=>SHORTN[id]||ITEM[id].name;
 function iconRowW(d){let w=0;d.tools.forEach((id,i)=>{if(i)w+=tw(JOIN[d.join]||'',1,7.5,700)+6;w+=22+tw(toolName(id),1,8,700)+4;});return w;}
 function iconRow(x,y,d,col){
@@ -1534,12 +1535,12 @@ function drawShade(){
 }
 function drawKey(){
  ctx.fillStyle='rgba(10,4,16,0.82)';ctx.fillRect(0,46,W,H-46);
- rrect(13,49,454,210,'#ffd83a');rrect(14,50,452,208,'#2b1a3a');
- ftx('What each problem needs',240,57,'#ffe27a',13,700,'c','#000');
- ftx('Magnifier = quick look. Nurse = step-by-step. Toothache with clean teeth? Use the X-ray!',240,75,'#c8b0e0',8.5,600,'c');
- PROB_ORDER.forEach((id,i)=>{const wide=i>=12,col=wide||i<6?0:1,x=28+col*226,y=wide?206+(i-12)*21:85+(i%6)*20,d=PROBS[id];
-  swatch(x,y+3,id);ftx(d.n,x+22,y+10,'#ffffff',9,700);const cx=wide?x+104:x+74;rrect(cx,y,wide?320:146,20,'#fff4d6');iconRow(cx+4,y,d,'#8a2a8a');});
- ftx('Tap anywhere to close',240,254,'#7dff9a',8,600,'c');
+ rrect(13,49,454,217,'#ffd83a');rrect(14,50,452,215,'#2b1a3a');
+ ftx('What each problem needs',240,56,'#ffe27a',13,700,'c','#000');
+ ftx('Magnifier = quick look. Nurse = step-by-step. Toothache with clean teeth? Use the X-ray!',240,70,'#c8b0e0',8.5,600,'c');
+ PROB_ORDER.forEach((id,i)=>{const wide=i>=12,col=wide||i<6?0:1,x=28+col*226,y=wide?197+(i-12)*20:80+(i%6)*19,d=PROBS[id];
+  swatch(x,y+3,id);ftx(d.n,x+22,y+10,'#ffffff',9,700);const cx=wide?x+104:x+74;rrect(cx,y,wide?320:146,19,'#fff4d6');iconRow(cx+4,y,d,'#8a2a8a');});
+ ftx('Tap anywhere to close',240,261,'#7dff9a',8,600,'c');
 }
 
 /* ---------- main loop ---------- */
