@@ -139,7 +139,6 @@ function spriteCar(c,w){const m=MODELS[c.m],S0=SPRITES[m.spr],img=IMG[m.spr+'sid
  const N=recolourNative(img,c.col,m.spr+'s'),sc0=w/150,ow=Math.round(img.width*sc0),h=Math.round(img.height*sc0),out=mk(ow,h),g=out.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(N.cv,0,0,ow,h);w=ow;
  wrapOnMask(out,N.mask,c.wrap,c,false);
  if(c.rim>0){const s=sc0;S0.sw.forEach(x=>drawRim(g,x*s,S0.sy*s,S0.sr*s+.8*s,c.rim));}
- if(c.kerb){const s=sc0;g.strokeStyle='#d8dde6';g.lineCap='round';S0.sw.forEach((x,i)=>{g.lineWidth=2.2*s;g.beginPath();g.arc(x*s,S0.sy*s,S0.sr*s*.72,i?.35:.9,i?1.15:1.7);g.stroke();g.strokeStyle='#e0402a';g.lineWidth=.9*s;g.beginPath();g.arc(x*s,S0.sy*s,S0.sr*s*.72,i?.5:1.05,i?.95:1.5);g.stroke();g.strokeStyle='#d8dde6';});}
  return out;}
 function spriteRear(spr,col,wrap,seed){const img=IMG[spr+'rear'];if(!img)return null;const N=recolourNative(img,col,spr+'r'),out=mk(img.width,img.height),g=out.getContext('2d');g.drawImage(N.cv,0,0);wrapOnMask(out,N.mask,wrap,{seed},true);return out;}
 /* =====================================================================
@@ -397,7 +396,7 @@ function drawHub(dt){
   if(!c){T('EMPTY BAY',x+83,y+66,15,C.dim,'center',700);T('Win a car at auction',x+83,y+88,11,'#5d6783','center',500);rect(x+16,y+110,134,1,'#2a3350');for(let k=0;k<6;k++)rect(x+20+k*22,y+112,10,3,'#2a3350');continue;}
   const m=MODELS[c.m];
   rect(x+4,y+4,158,86,'#12161f');rect(x+4,y+90,158,2,'#2a3350');
-  const sp=dirtySprite(c,150);ctx.drawImage(sp,x+8+Math.round((150-sp.width)/2),y+86-sp.height);
+  const sp=dirtySprite(c,150);ctx.drawImage(sp,x+8+Math.round((150-sp.width)/2),y+86-sp.height);if(c.kerb)warnBadge(x+142,y+10,14);
   T(m.n,x+8,y+104,13,C.txt,'left',700);
   T(m.f.toUpperCase(),x+8,y+120,10,FUELC[m.f],'left',700);
   T(money(value(c)),x+158,y+120,12,C.good,'right',700);
@@ -469,7 +468,7 @@ function drawShop(dt){
   const gr=ctx.createRadialGradient(W/2,150,10,W/2,150,190);gr.addColorStop(0,'rgba(120,160,255,.28)');gr.addColorStop(1,'rgba(120,160,255,0)');ctx.fillStyle=gr;ctx.fillRect(0,44,W,192);
   rect(10,205,340,3,'#2a3350');
   const sp=dirtySprite(c,300),y0=Math.round(204-sp.height);SH.cy=y0;SH.cx=30+Math.round((300-sp.width)/2);const y=y0+(SH.flash>0?-Math.round(Math.sin(SH.flash*30)*2):0);
-  ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(SH.cx+14,y+sp.height-3,sp.width-28,5);
+  ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(SH.cx+14,y+sp.height-3,sp.width-28,5);if(c.kerb)warnBadge(326,174,18,'KERBED');
   if(SH.tab===0&&DIRTC){ctx.drawImage(DIRTC.base,SH.cx,y);ctx.drawImage(DIRTC.cv,SH.cx,y);}else ctx.drawImage(SH.tab===0?DIRTC.base:carSprite(c,300),SH.cx,y);
   if(SH.flash>0){const a=SH.flash;ctx.fillStyle='rgba(255,255,255,'+a*.35+')';ctx.fillRect(0,44,W,192);}
  }
@@ -509,6 +508,7 @@ function shopEngine(c,x,y){const m=MODELS[c.m],names=SLOTS[m.f];
   btn(x,yy,320,54,TIERN[t].toUpperCase(),()=>{if(own||!aff){sfx.bad();return;}SV.cash-=pr;c.cost+=pr;c.t[i]=t;SH.flash=.25;sfx.clunk();setTimeout(sfx.buy,120);spawnP(180,140,26,TIERC[t].l,120,200);popup('Fitted '+names[i],W/2,120,TIERC[t].l);save();},
    {dis:own||!aff,s:15,col:TIERC[t].m,tc:'#14161d',sub:own?'Installed / better fitted':(aff?money(pr)+'   +'+Math.max(1,g)+' power':'Need '+money(pr-SV.cash)+' more'),sc:'#2a1a05'});}
  btn(x+240,y-2,80,22,'BACK',()=>{SH.slot=-1;},{s:10.5,col:'#8c97b3'});}
+function warnBadge(x,y,z,label){const pu=.5+.5*Math.sin(Date.now()/260);ctx.fillStyle='#2a1a05';ctx.beginPath();ctx.moveTo(x+z/2,y-1);ctx.lineTo(x+z+2,y+z);ctx.lineTo(x-2,y+z);ctx.closePath();ctx.fill();ctx.fillStyle=pu>.5?'#ffc21f':'#ff9a1f';ctx.beginPath();ctx.moveTo(x+z/2,y+1.5);ctx.lineTo(x+z-.5,y+z-1.5);ctx.lineTo(x+.5,y+z-1.5);ctx.closePath();ctx.fill();ctx.fillStyle='#2a1a05';ctx.fillRect(x+z/2-1,y+z*.34,2,z*.32);ctx.fillRect(x+z/2-1,y+z*.76,2,2);if(label)T(label,x+z/2,y+z+9,9.5,'#ffc21f','center',700);}
 function drawRimIcon(x,y,r,st){const cc=mk(r*2+4,r*2+4),g=cc.getContext('2d');drawRim(g,r+2,r+2,r,st);ctx.drawImage(cc,x,y);}
 function shopWheels(c,x,y){
  T('RIMS',x,y+8,12,C.acc,'left',700);
@@ -578,7 +578,7 @@ function drawAuction(dt){
  T(A.mode==='buy'?'LIVE AUCTION':'YOUR LISTING',32,21,15,C.txt,'left',700);T('LOT #'+A.lot,W-10,14,11,C.dim,'right',700);T(A.watch+' watching',W-10,28,11,C.good,'right',600);
  const gr=ctx.createRadialGradient(W/2,150,10,W/2,150,180);gr.addColorStop(0,'rgba(255,214,120,.3)');gr.addColorStop(1,'rgba(255,214,120,0)');ctx.fillStyle=gr;ctx.fillRect(0,40,W,200);
  rect(10,200,340,3,'#2a3350');rect(44,196,272,5,'rgba(0,0,0,.45)');
- const m=MODELS[A.car.m];{const sp=dirtySprite(A.car,300);ctx.drawImage(sp,30+Math.round((300-sp.width)/2),198-sp.height);}
+ const m=MODELS[A.car.m];{const sp=dirtySprite(A.car,300);ctx.drawImage(sp,30+Math.round((300-sp.width)/2),198-sp.height);}if(A.car.kerb)warnBadge(328,150,18,'KERBED');
  T(m.n,16,238,19,C.txt,'left',700);
  T(m.f.toUpperCase(),16,258,11,FUELC[m.f],'left',700);T(A.car.odo.toLocaleString('en-US')+' mi   |   '+m.tag,86,258,11,C.dim,'left',500);
  // bid panel
