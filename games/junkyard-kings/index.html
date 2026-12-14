@@ -273,7 +273,7 @@ function vnoise(x,seed){const i=Math.floor(x),f=x-i,a=hsh(i,0,seed),b=hsh(i+1,0,
 /* =====================================================================
    WORLD (pseudo-3D rear-view motorway)
    ===================================================================== */
-const HY=250,Z0=6,RW=230,W0=102,ZP=8.07;
+const HY=250,Z0=6,RW=230,W0=102,ZP=8.07,PK=.7;
 const THEMES=[
  {n:'Alpine pass',sky:['#6fa8e6','#e4f1ff'],sun:'#fffbe6',mt:['#8ea5cf','#e8f1ff'],mt2:['#a9bde0','#f4f9ff'],grass:['#eef6fd','#dde9f5'],road:['#5a5f70','#555a6a'],rum:['#d63a3a','#f2f2f2'],tree:'pine',snow:1},
  {n:'Sunset coast',sky:['#ff6f61','#ffd9a0'],sun:'#fff0c2',mt:['#7a4a78','#c27a8a'],mt2:['#a2597e','#e08f86'],grass:['#4aa06a','#439462'],road:['#4a4a56','#45454f'],rum:['#e0e0e0','#d03030'],tree:'palm'},
@@ -295,7 +295,7 @@ function skySprite(th){if(skyC[th.n])return skyC[th.n];const c=mk(W,HY+1),g=c.ge
  const sx=250,sy=HY-64;g.fillStyle=th.sun;for(let y=-26;y<=26;y++){const w=Math.floor(Math.sqrt(676-y*y));g.fillRect(sx-w,sy+y,w*2,1);}
  for(let i=0;i<4;i++){g.fillStyle=th.sky[1];g.fillRect(sx-30,sy+6+i*5,60,1.5+i*.5);}
  return skyC[th.n]=c;}
-const coinF=[];(function(){[16,13,7,13].forEach((w,i)=>{const c=mk(16,16),g=c.getContext('2d');g.fillStyle='#7a5a10';g.fillRect(8-w/2-1,1,w+2,14);g.fillStyle='#ffcf3a';g.fillRect(8-w/2,2,w,12);g.fillStyle='#fff0a0';g.fillRect(8-w/2+1,3,Math.max(1,w/3),9);coinF.push(c);});})();
+const coinF=[];(function(){[15,12,6,12].forEach((w,i)=>{const c=mk(32,32),g=c.getContext('2d');g.fillStyle='#a86d0a';g.beginPath();g.ellipse(16,16,w+1.5,15.5,0,0,7);g.fill();g.fillStyle='#ffcf3a';g.beginPath();g.ellipse(16,16,w,14,0,0,7);g.fill();g.strokeStyle='#e0a010';g.lineWidth=2;g.beginPath();g.ellipse(16,16,Math.max(1,w*.62),9,0,0,7);g.stroke();g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.ellipse(16-w*.35,10,Math.max(.8,w*.18),4,0,0,7);g.fill();coinF.push(c);});})();
 
 function drawWorld(pos,px,th,objs,bgx,t,shake){
  const sh=shake?Math.round((Math.random()-.5)*shake*8):0;
@@ -333,12 +333,12 @@ function drawWorld(pos,px,th,objs,bgx,t,shake){
  list.sort((a,b)=>b.z-a.z);
  ctx.save();ctx.translate(sh,0);
  for(const o of list){const dz=o.z-pos,zc=ZP+dz;if(zc<Z0+.3||zc>420)continue;const tt=Z0/zc,y=Math.round(HY+tt*(H-HY));if(y>H)continue;
-  const cx=CX[y],hw=HW[y],x=cx+o.lat*hw;
+  const cx=CX[y],hw=HW[y],x=cx+(o.lat!==undefined?o.lat:o.lane)*hw;
   if(o.kind==='tree'){const s=tt*2.4,w=Math.max(2,Math.round(40*s)),h=Math.round(64*s);if(x<-w||x>W+w)continue;ctx.drawImage(treeSprite(th.tree),Math.round(x-w/2),y-h,w,h);}
-  else if(o.kind==='car'){const sp=rearSprite(o.col,o.body,o.wrap,o.seed,o.ev,o.spr),w=Math.round(W0*tt*sp.width/(o.spr?104*SPF:72)),h=Math.round(w*sp.height/sp.width);if(w<3)continue;
+  else if(o.kind==='car'){const bst=1+2*Math.pow(1-Math.min(1,tt/.73),1.5),sp=rearSprite(o.col,o.body,o.wrap,o.seed,o.ev,o.spr),w=Math.round(W0*tt*bst*sp.width/(o.spr?104*SPF:72)),h=Math.round(w*sp.height/sp.width);if(w<3)continue;
    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(Math.round(x-w*.5),y-Math.round(h*.08),w,Math.max(1,Math.round(h*.14)));
    if(o.hit){ctx.save();ctx.translate(x,y);ctx.rotate(o.hit*.9);ctx.drawImage(sp,-w/2,-h,w,h);ctx.restore();}else ctx.drawImage(sp,Math.round(x-w/2),y-h,w,h);}
-  else if(o.kind==='coin'){const w=Math.max(3,Math.round(28*tt)),f=coinF[Math.floor(t*9+o.z*.07)&3];ctx.drawImage(f,Math.round(x-w/2),y-Math.round(w*1.6),w,w);}
+  else if(o.kind==='coin'){const bst=1+2*Math.pow(1-Math.min(1,tt/.73),1.5),w=Math.max(5,Math.round(34*tt*bst)),f=coinF[Math.floor(t*9+o.z*.07)&3];ctx.drawImage(f,Math.round(x-w/2),y-Math.round(w*1.6),w,w);}
  }
  ctx.restore();
 }
@@ -815,7 +815,7 @@ function spawnTraffic(z){const lane=pick([-.667,0,.667]);if(D.traffic.some(t=>Ma
 function exitDrive(){engStop();SV.best=Math.max(SV.best,Math.round(D.earn));D.c.odo+=Math.round(D.dist/1609*10);save();scr='shop';SH.tab=1;DIRTC=DIRTC||buildDirt(D.c);}
 function updDrive(dt){
  D.t+=dt;const st=D.st;
- if(D.wreck>0){D.sp=Math.max(0,D.sp-120*dt);D.pos+=D.sp*dt;D.shake=Math.max(0,D.shake-dt);engSet(D.sp,st.top,false);return;}
+ if(D.wreck>0){D.sp=Math.max(0,D.sp-120*dt);D.pos+=D.sp*dt*PK;D.shake=Math.max(0,D.shake-dt);engSet(D.sp,st.top,false);return;}
  const gas=CTL.gas!==null||CTL.kg,brk=CTL.brake!==null||CTL.kb;
  let steer=CTL.stick!==null?clamp(CTL.sx/38,-1,1):CTL.kx;
  const off=false,top=st.top;
@@ -826,10 +826,10 @@ function updDrive(dt){
  D.tilt+=((steer*(D.sp>10?1:0))-D.tilt)*Math.min(1,dt*8);
  if(Math.abs(D.px)>1.1){D.px=Math.sign(D.px)*1.1;D.sp*=1-dt*.6;D.dmg+=dt*6;D.shake=Math.max(D.shake,.12);if(Math.random()<.5)spawnP(W/2+Math.sign(D.px)*30,520,2,'#ffd27a',140,200);if(D.dmg>=100)wreckCar();}
  if(off&&D.sp>30){D.shake=Math.max(D.shake,.12);}
- D.pos+=D.sp*dt;D.dist+=D.sp*dt*.9;D.bgx+=cu*D.sp*dt*.05;
+ D.pos+=D.sp*dt*PK;D.dist+=D.sp*dt*.9;D.bgx+=cu*D.sp*dt*.05;
  D.earn+=Math.max(0,D.sp-50)*dt*.1;SV.cash+=Math.max(0,D.sp-50)*dt*.1;
  // traffic
- for(let i=D.traffic.length-1;i>=0;i--){const t=D.traffic[i];t.z+=t.sp*dt;if(t.hit){t.hit+=dt*2;t.lane+=Math.sign(t.lane||1)*dt*1.4;}
+ for(let i=D.traffic.length-1;i>=0;i--){const t=D.traffic[i];t.z+=t.sp*dt*PK;if(t.hit){t.hit+=dt*2;t.lane+=Math.sign(t.lane||1)*dt*1.4;}
   const dz=t.z-D.pos;if(dz<-40||dz>520){D.traffic.splice(i,1);continue;}
   if(!t.hit&&Math.abs(dz)<1.7&&Math.abs(t.lane-D.px)<.27){const rel=Math.max(0,D.sp-t.sp);{t.hit=.1;D.dmg+=rel*.42+4;D.sp=Math.max(t.sp*.7,D.sp*.5);D.shake=.55;sfx.crash();spawnP(W/2,520,24,'#ffb020',160,200);spawnP(W/2,520,10,'#fff',100,100);D.combo=0;popup('CRASH!',W/2,430,C.bad);if(D.dmg>=100){wreckCar();}}}
   if(!t.pass&&!t.hit&&dz<-2){t.pass=true;if(Math.abs(t.lane-D.px)<.62&&D.sp>60){D.combo++;const b=10*D.combo;D.earn+=b;SV.cash+=b;popup('NEAR MISS +'+money(b),W/2,420-D.combo*2,C.acc);sfx.coin();}}}
