@@ -455,7 +455,7 @@ const MENU_ITEMS=['resume','key','music','sound','next'];
 const menuRect=i=>({x:140,y:84+i*25,w:200,h:21});
 const ptr={x:240,y:135,down:false,id:-1,type:'mouse',seen:false};
 try{const s=JSON.parse(localStorage.getItem('goldbite_v2')||localStorage.getItem('goldbite_v1')||'{}');best=s.best|0;if(s.mus===false)SET.mus=false;if(s.sfx===false)SET.sfx=false;}catch(e){}
-function saveBest(){try{localStorage.setItem('goldbite_v2',JSON.stringify({best,mus:SET.mus,sfx:SET.sfx}));}catch(e){}}
+function saveBest(){try{localStorage.setItem('goldbite_v2',JSON.stringify({best,mus:SET.mus,sfx:SET.sfx,nu:nurseUsed}));}catch(e){}}
 function soil(t){t.rinse=0;t.shine=0;}
 function react(s,c){bubTalk={s,c:c||'#8a2a8a',l:3.4};}
 function loseHeart(why){
@@ -761,7 +761,7 @@ function fillTap(x,y){
 
 /* ---------- dental nurse ---------- */
 const TOOTHNAME=['back molar','premolar','canine','front tooth','front tooth','canine','premolar','back molar'];
-const DX={plaque:'It has sticky plaque on it.',tartar:'Hard tartar has set on it.',stain:'It has stubborn stains.',slime:'It is covered in slime!',foam:'There is leftover foam.',web:'A cobweb is stuck on it.',cavity:'There is a cavity (decay) that needs drilling out.',hole:'There is a drilled hole waiting for a filling.',rot:'This tooth is rotten and cannot be saved.',chip:'This tooth is chipped.',gap:'There is a gap where a tooth should be.',yellow:'It looks a bit yellow.'};
+const DX={plaque:'Sticky plaque',tartar:'Hard tartar',stain:'Stubborn stains',slime:'Slime',foam:'Leftover foam',web:'Cobweb',cavity:'Cavity (decay)',hole:'Drilled hole to fill',rot:'Rotten - cannot be saved',chip:'Chipped',gap:'Missing tooth',yellow:'Discoloured (yellow)'};
 const NOTNAT=t=>t.present&&(t.kind!=='natural'||!!t.crown);
 /* [problem, step key, icon, full text, short text, done test] */
 const STEPORD=[
@@ -789,11 +789,11 @@ function buildNurse(t){
  if(!t.present)tip='Choose a new tooth from the Bling drawer.';
  else if(nat&&!t.rot)tip='Please do not pull this one - it can be saved!';
  else if(!nat)tip='This is a fancy tooth - no repairs needed.';
- if(!dx.length)dx.push(t.present?'This tooth looks healthy!':'');
+ if(!dx.length)dx.push(t.present?'Looks healthy!':'Missing tooth');
  return {t,name:nm,dx,steps,tip,l:0,open:true,cheered:false};
 }
 const stepDone=(n,s)=>{try{return !!s.fn(n.t);}catch(e){return false;}};
-let nurseMode=false;
+let nurseMode=false,nurseUsed=false;try{nurseUsed=JSON.parse(localStorage.getItem('goldbite_v2')||'{}').nu===true;}catch(e){}
 function openNurse(t){nurse=buildNurse(t);nurseMode=false;sfx('soft');}
 
 /* ---------- input ---------- */
@@ -832,7 +832,7 @@ function onDown(x,y){
  if(menuOpen){menuClick(x,y);return;}
  if(keyOpen){keyOpen=false;sfx('soft');return;}
  if(nurse&&nurse.open){nurse.open=false;sfx('soft');return;}
- if(drawers.L.open<0.3&&hit(x,y,BTN_NURSE)){nurseMode=!nurseMode;closeDrawers();sfx('soft');return;}
+ if(drawers.L.open<0.3&&hit(x,y,BTN_NURSE)){nurseMode=!nurseMode;if(!nurseUsed){nurseUsed=true;saveBest();}closeDrawers();sfx('soft');return;}
  if(nurse&&!nurse.open){const d=dockRect(),xr={x:d.x+d.w-16,y:d.y,w:16,h:16};
   if(hit(x,y,xr)){nurse=null;sfx('soft');return;}
   if(hit(x,y,d)){nurse.open=true;sfx('soft');return;}}
@@ -1169,7 +1169,7 @@ function drawNurseUI(dt){
  const bh=hov(BTN_NURSE);
  softBtn('nurse',BTN_NURSE,'',nurseMode?'#e0a020':'#2a9aa8');
  drawNursePortrait(BTN_NURSE.x+7,BTN_NURSE.y+3,1.1);ftx('Nurse',BTN_NURSE.x+BTN_NURSE.w/2,BTN_NURSE.y+BTN_NURSE.h-10,'#fff',7,700,'c','rgba(0,0,0,0.4)');
- if(patientNo===1&&!nurse&&!nurseMode&&Math.floor(time*2)%2===0){rrect(BTN_NURSE.x+BTN_NURSE.w+3,BTN_NURSE.y+10,54,14,'#6a4a00');rrect(BTN_NURSE.x+BTN_NURSE.w+4,BTN_NURSE.y+11,52,12,'#ffd83a');ftx('Need help?',BTN_NURSE.x+BTN_NURSE.w+30,BTN_NURSE.y+14,'#3a2000',8,700,'c');}
+ if(!nurseUsed&&!nurse&&!nurseMode){rrect(BTN_NURSE.x+BTN_NURSE.w+3,BTN_NURSE.y+10,54,14,'#6a4a00');rrect(BTN_NURSE.x+BTN_NURSE.w+4,BTN_NURSE.y+11,52,12,'#ffd83a');ftx('Need help?',BTN_NURSE.x+BTN_NURSE.w+30,BTN_NURSE.y+14,'#3a2000',8,700,'c');}
  if(nurseMode){
   ctx.fillStyle='rgba(10,4,16,0.35)';ctx.fillRect(0,50,W,H-50);
   for(let i=0;i<T.length;i++){const t=T[i],x=t.x+(t.ox||0),y=t.y+(t.oy||0);
@@ -1198,7 +1198,7 @@ function drawNurseUI(dt){
  // full panel
  n.l=Math.min(1,n.l+dt*5);
  const w=420,x=30,tx=x+82,tw0=w-96;
- const dxl=[];for(const q of n.dx)if(q)for(const l of wrapText(q,tw0,9,600))dxl.push(l);
+ const dxl=n.dx.filter(Boolean).map(q=>'\u2022 '+q);
  const tipl=n.tip?wrapText(n.tip,tw0,8.5,600):[];
  const h=28+dxl.length*11+(n.steps.length?12+n.steps.length*20:0)+tipl.length*10+16;
  const y=t.upper?H-h-6:54;
@@ -1206,7 +1206,7 @@ function drawNurseUI(dt){
  rrect(x-1,y-1,w+2,h+2,'#3a2146');rrect(x,y,w,h,'#fff4d6');
  drawNursePortrait(x+8,y+8,2.8);ftx('Nurse Nina',x+8+34,y+8+72,'#6a2a8a',8,700,'c');
  let cy=y+9;ftx(n.name,tx,cy,'#6a2a8a',10.5,700);cy+=15;
- for(const l of dxl){ftx(l,tx,cy,'#3a2146',9,600);cy+=11;}
+ for(const l of dxl){ftx(l,tx,cy,'#3a2146',9,700);cy+=11;}
  if(n.steps.length){cy+=3;ftx(alld?'All done - lovely work!':'Do this, in order (ticks stay as you go):',tx,cy,alld?'#14803a':'#8a5a00',8.5,700);cy+=10;
   n.steps.forEach((s,i)=>{const dn=stepDone(n,s);rrect(tx,cy-1,tw0,19,dn?'#d4f0cc':'#f0dcb0');checkBox(tx+4,cy+2,dn,12);ctx.drawImage(ICON[s.ic],tx+21,cy-1,20,20);ftx((i+1)+'. '+s.s,tx+46,cy+5,dn?'#14803a':'#3a2146',8.5,600);cy+=20;});}
  if(tipl.length){cy+=2;for(const l of tipl){ftx(l,tx,cy,'#14803a',8.5,700);cy+=10;}}
@@ -1221,8 +1221,12 @@ function drawPip(){
  if(!drawPip.buf)drawPip.buf=mkc(rw*bs,rh*bs);
  const sx=clamp(ptr.x-rw/2,0,W-rw),sy=clamp(ptr.y-rh*0.6,0,H-rh);
  const b0=drawPip.buf.getContext('2d');b0.clearRect(0,0,rw*bs,rh*bs);b0.drawImage(cv,sx*bs,sy*bs,rw*bs,rh*bs,0,0,rw*bs,rh*bs);
- let x=ptr.x<240?W-TABW-bw-6:TABW+6,y=64;
- if(nurse&&!nurse.open){const d=dockRect();if(Math.abs(d.x-x)<bw)y=d.y+d.h+6;}
+ const fits=(x,y)=>x>=TABW+4&&x+bw<=W-TABW-4&&y>=56&&y+bh<=H-4;
+ const near=(x,y)=>ptr.x>x-24&&ptr.x<x+bw+24&&ptr.y>y-24&&ptr.y<y+bh+24;
+ let x=ptr.x-bw-26,y=ptr.y-bh-22;                       /* up-left of the finger (right-handed friendly) */
+ if(!fits(x,y)){x=TABW+6;y=64;                          /* else the left of the screen */
+  if(near(x,y)){x=ptr.x+26;y=ptr.y-bh-22;if(!fits(x,y)){x=W-TABW-bw-6;y=64;}}}
+ if(nurse&&!nurse.open){const d=dockRect();if(x<d.x+d.w&&x+bw>d.x&&y<d.y+d.h&&y+bh>d.y&&!near(x,d.y+d.h+6)&&d.y+d.h+6+bh<=H-4)y=d.y+d.h+6;}
  rrect(x-2,y-2,bw+4,bh+4,'#ffe27a');rrect(x-1,y-1,bw+2,bh+2,'#2b1a3a');
  ctx.drawImage(drawPip.buf,0,0,rw*bs,rh*bs,x,y,bw,bh);
  ftx('Close-up',x+bw/2,y+bh-6,'#fff',7,700,'c','#000');
