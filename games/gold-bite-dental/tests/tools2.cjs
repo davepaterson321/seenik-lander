@@ -40,10 +40,14 @@ const { chromium } = require('playwright');
    for(let i=0;i<14;i++){await move(q.x,q.y+i*2.5);await p.waitForTimeout(20)}await p.mouse.up();}
   ok('upper tooth pulled out by pulling down',await p.evaluate(()=>!__g.T[4].present));
   // replacement refused on present tooth
-  await pick('L',0,1);{const q=await p.evaluate(()=>({x:__g.T[2].xc,y:__g.T[2].y+__g.T[2].H/2}));await click(q.x,q.y)}
+  await pick('L',0,2);{const q=await p.evaluate(()=>({x:__g.T[2].xc,y:__g.T[2].y+__g.T[2].H/2}));await click(q.x,q.y)}
   ok('gold tooth refused on present tooth',await p.evaluate(()=>__g.T[2].kind==='natural'));
-  // fill the gap with a dracula fang
-  await pick('L',0,3);{const q=await p.evaluate(()=>({x:__g.T[4].xc,y:__g.T[4].y+__g.T[4].H/2}));await click(q.x,q.y)}
+  // a tooth without an implant post is refused; fit the post first, then the fang
+  await pick('L',0,4);{const q=await p.evaluate(()=>({x:__g.T[4].xc,y:__g.T[4].y+__g.T[4].H/2}));await click(q.x,q.y)}
+  ok('tooth refused without implant post',await p.evaluate(()=>!__g.T[4].present));
+  await pick('L',0,0);{const q=await p.evaluate(()=>({x:__g.T[4].xc,y:__g.T[4].y+__g.T[4].H/2}));await click(q.x,q.y)}
+  ok('implant post fitted into empty socket',await p.evaluate(()=>__g.T[4].post&&!__g.T[4].present));
+  await pick('L',0,4);{const q=await p.evaluate(()=>({x:__g.T[4].xc,y:__g.T[4].y+__g.T[4].H/2}));await click(q.x,q.y)}
   ok('fang fitted into gap',await p.evaluate(()=>__g.T[4].present&&__g.T[4].kind==='fang'&&__g.T[4].len>__g.T[4].h));
   // drill a healthy tooth -> ouch + hole
   await pick('R',0,5);{const q=await p.evaluate(()=>({x:__g.T[9].xc,y:__g.T[9].y+__g.T[9].H/2}));await move(q.x,q.y);await p.mouse.down();await p.waitForTimeout(1200);await p.mouse.up();}

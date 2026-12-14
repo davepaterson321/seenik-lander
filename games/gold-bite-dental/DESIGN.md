@@ -108,3 +108,11 @@ saliva suction, crooked teeth + wires, tongue/uvula reactions, per-customer favo
 - **Crisp canvas**: `fit()` picks integer S (2..5) so one canvas pixel = one device pixel (pixelated) when within 15% of the
   fitted size, otherwise it renders at a higher S and smooths. Lens/close-up buffers rebuild when S changes.
 - Typeface: Nunito (Google Fonts) with system fallbacks; tiny labels use ExtraBold for legibility.
+
+## Update v5 (roots + implants)
+- Natural teeth have roots (`paintRoots`, 24px; two prongs for the back teeth, one for the rest, tinted green-brown when rotten).
+  They are drawn between the face and the gums, clipped to the mouth opening, so the gum hides them until a tooth is pulled.
+  The pull distance is 30px so the roots start to appear; the flying tooth carries its roots.
+- **Implants**: an extracted natural tooth leaves a bare socket. New IMPLANT item (first on the Teeth page): tap an empty socket to
+  fit a post (`t.post`, drawn as a small silver screw). Replacement teeth only go onto a socket with a post and have no roots.
+  Pulling a fancy tooth leaves its post. Posts are billed (GBP 12), the nurse checklist and key list "Implant then New tooth".

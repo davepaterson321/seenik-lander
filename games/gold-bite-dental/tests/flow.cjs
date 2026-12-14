@@ -57,7 +57,8 @@ const OUT=process.argv[2]||'/tmp/claude-0/s/264835120023/scratchpad';
    console.log('rot present after pull',await p.evaluate(id=>__g.T[id].present,rot.id));
    await p.screenshot({path:OUT+'/pulled.png'});
    // fit a gold tooth: BLING drawer page 0 item 1
-   await pickBling(0,1);await click(rot.x,rot.y);await p.waitForTimeout(300);
+   await pickBling(0,0);await click(rot.x,rot.y);await p.waitForTimeout(200);
+   await pickBling(0,2);await click(rot.x,rot.y);await p.waitForTimeout(300);
    console.log('after gold',await p.evaluate(id=>({present:__g.T[id].present,kind:__g.T[id].kind}),rot.id));
    // gem
    await pickBling(1,2);const t2=await p.evaluate(()=>{const t=__g.T.find(t=>t.present&&t.kind==='natural');return{id:t.id,x:t.xc,y:t.y+t.H/2}});await click(t2.x,t2.y);

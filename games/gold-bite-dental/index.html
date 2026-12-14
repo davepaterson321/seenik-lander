@@ -358,6 +358,7 @@ function makeIcons(){
  ICON.gemD=gi('D');ICON.gemR=gi('R');ICON.gemS=gi('S');ICON.gemE=gi('E');
  ICON.starS=ico(c=>{c.drawImage(SPR.star,3,4);});ICON.heartS=ico(c=>{c.drawImage(SPR.heart,3,4);});
  ICON.braces=ico(c=>{c.drawImage(SPR.brace,0,5);c.drawImage(SPR.brace,7,5);rc(c,'#9ca3af',6,7,2,1);});
+ ICON.implant=ico(c=>{rc(c,'#cbd5e1',4,0,8,3);rc(c,'#f1f5f9',4,0,8,1);rc(c,'#64748b',4,2,8,1);for(let y=3;y<14;y++){const w=y<10?6:y<12?4:2,x=8-w/2;rc(c,(y%2)?'#94a3b8':'#e2e8f0',x,y,w,1);rc(c,'#475569',x+w-1,y,1,1);}});
  ICON.whiten=ico(c=>{rc(c,'#e5e7eb',5,1,6,3);rc(c,'#6b7280',6,0,4,1);rc(c,'#38bdf8',5,4,6,9);rc(c,'#bae6fd',5,4,1,9);rc(c,'#fff',8,6,2,2);rc(c,'#0369a1',5,13,6,1);rc(c,'#fff',2,10,1,1);rc(c,'#fff',13,8,1,1);});
  ICON.clean=ico(c=>{const st={w:12,H:16,h:16,upper:true,kind:'white',pt:0,yel:0,gloss:1};paintTooth(st,c.canvas,0);rc(c,'#fff',13,2,1,3);rc(c,'#fff',12,3,3,1);});
 }
@@ -375,6 +376,7 @@ const TOOLS=[
  {id:'pliers',name:'PLIERS',hint:'PLIERS - WIGGLE SIDEWAYS, THEN PULL OUT'},
  {id:'tweez',name:'TWEEZERS',hint:'TWEEZERS - TAP BLING TO PEEL IT OFF'}];
 const TEETHITEMS=[
+ {id:'implant',cat:'implant',kind:'',name:'IMPLANT',hint:'IMPLANT POST - TAP AN EMPTY SOCKET FIRST, THEN FIT A TOOTH ON TOP'},
  {id:'t_white',cat:'tooth',kind:'white',name:'WHITE',hint:'WHITE TOOTH - TAP AN EMPTY GAP'},
  {id:'t_gold',cat:'tooth',kind:'gold',name:'GOLD',hint:'GOLD TOOTH - TAP AN EMPTY GAP'},
  {id:'t_silver',cat:'tooth',kind:'silver',name:'SILVER',hint:'SILVER TOOTH - TAP AN EMPTY GAP'},
@@ -490,7 +492,7 @@ function reactDev(){
 
 /* ---------- teeth state ---------- */
 function mkTooth(s,baseYel){
- const t=Object.assign({},s,{present:true,kind:'natural',rot:false,chip:null,crown:null,L:null,cav:[],yel:clamp(baseYel+R(-0.1,0.1),0,1),gloss:R(0,0.2),gem:null,gx:0,gy:0,sticker:null,sx:0,sy:0,braces:null,web:null,loose:0,ox:0,oy:0,shake:0,rinse:0,shine:0,dirty:true,fang:false,anim:false,dirt:0,lastPaint:0,len:s.h});
+ const t=Object.assign({},s,{present:true,kind:'natural',rot:false,chip:null,crown:null,L:null,cav:[],yel:clamp(baseYel+R(-0.1,0.1),0,1),gloss:R(0,0.2),gem:null,gx:0,gy:0,sticker:null,sx:0,sy:0,braces:null,web:null,loose:0,ox:0,oy:0,shake:0,rinse:0,shine:0,post:false,rc:null,dirty:true,fang:false,anim:false,dirt:0,lastPaint:0,len:s.h});
  t.cv=mkc(t.w,t.H);shapeMask(t);return t;
 }
 function gyOf(t,rr){return t.upper?rr:t.H-1-rr;}
@@ -505,7 +507,7 @@ function mkDirt(t,heavy,e){
  t.L=L;
 }
 function resetSlot(t){t.rot=false;t.chip=null;t.crown=null;t.cav=[];t.L=null;t.gem=null;t.sticker=null;t.braces=null;t.web=null;t.loose=0;t.ox=t.oy=0;t.dirt=0;}
-function placeTooth(t,kind){resetSlot(t);t.rinse=0;t.shine=0;t.present=true;t.kind=kind;t.yel=0;t.gloss=1;t.anim=!!GLINT[kind];shapeMask(t);t.dirty=true;}
+function placeTooth(t,kind){resetSlot(t);t.post=true;t.rc=null;t.rinse=0;t.shine=0;t.present=true;t.kind=kind;t.yel=0;t.gloss=1;t.anim=!!GLINT[kind];shapeMask(t);t.dirty=true;}
 
 function newPatient(){
  patientNo++;ouch=0;act=null;patience=4;pulledBad=0;pulledOk=0;devPaid=0;extras=0;prevExtras=0;bubbles=[];rings=[];nurse=null;nurseMode=false;walkT=0;bubTalk=null;menuOpen=false;heartFlash=0;evaluate.quiet=true;
@@ -537,6 +539,26 @@ function demoTeeth(){
  T.forEach((t,i)=>{const k=kinds[i];if(k!=='white')placeTooth(t,k);else{t.kind='natural';t.yel=0.02;t.gloss=1;}if(i===5||i===12){t.gem='D';t.gx=t.w/2;t.gy=t.len*0.5;}if(i===2){t.braces='#3b82f6';}paintTooth(t,t.cv,0);});
  buildStage();
 }
+
+/* ---------- roots (natural teeth only; hidden under the gum until pulled) ---------- */
+const RL=24;
+const ROOTC=[[240,226,194],[224,206,168],[198,178,140],[138,110,84]];
+function paintRoots(t){
+ const w=t.w,h=RL+(t.i===2||t.i===5?4:0),c=mkc(w,h),x2=c.getContext('2d'),img=x2.createImageData(w,h),D=img.data;
+ const molar=t.i===0||t.i===7||t.i===1||t.i===6&&false,two=(t.i===0||t.i===7||t.i===1||t.i===6);
+ const col=t.rot?ROOTC.map(q=>mix(q,[70,76,40],0.6)):ROOTC;
+ for(let y=0;y<h;y++){
+  const d=t.upper?h-1-y:y,f=d/h;        /* d = distance from the crown, 0..1 */
+  let spans;
+  if(two){const merge=d<5,hw=w*0.2*(1-f*0.78)+1;spans=merge?[[w/2-w*0.36*(1-f*0.5),w/2+w*0.36*(1-f*0.5)]]:[[w*0.27-hw,w*0.27+hw],[w*0.73-hw,w*0.73+hw]];}
+  else{const hw=w*0.36*(1-f*0.88)+0.8;spans=[[w/2-hw,w/2+hw]];}
+  for(const [a,b] of spans)for(let x=Math.ceil(a);x<Math.floor(b);x++){
+   if(x<0||x>=w)continue;const edge=(x<a+1||x>=b-1||d>=h-1);
+   const nx=(x-a)/(b-a);const k=edge?3:nx<0.3?0:nx>0.72?2:1,q=col[k],i=(y*w+x)*4;D[i]=q[0];D[i+1]=q[1];D[i+2]=q[2];D[i+3]=255;}
+ }
+ x2.putImageData(img,0,0);t.rc=c;t.rcRot=!!t.rot;t.rh=h;
+}
+const hasRoots=t=>t.present&&t.kind==='natural';
 
 /* ---------- stage (face + mouth) prebuilt ---------- */
 const MO={cx:240,cy:152,rx:204,ryT:74,ryB:64};
@@ -705,11 +727,15 @@ function contTool(dt){
 }
 function looseNeed(t){return t.rot?24:t.chip?45:t.kind!=='natural'?60:70;}
 function extractTooth(t){
- const fl=mkc(t.w,t.H);paintTooth(t,t.cv,time);fl.getContext('2d').drawImage(t.cv,0,0);
- flyers.push({cv:fl,x:t.x+t.ox,y:t.y+t.oy,vx:R(-40,40),vy:t.upper?-60:-150,l:1.1,L:1.1});
+ paintTooth(t,t.cv,time);
+ const hr=hasRoots(t);if(hr&&(!t.rc||t.rcRot!==!!t.rot))paintRoots(t);
+ const rh=hr?t.rh:0,fl=mkc(t.w,t.H+rh),fx=fl.getContext('2d');
+ if(hr){fx.drawImage(t.rc,0,t.upper?0:t.H);fx.drawImage(t.cv,0,t.upper?rh:0);}else fx.drawImage(t.cv,0,0);
+ const hadPost=t.kind!=='natural';
+ flyers.push({cv:fl,x:t.x+t.ox,y:t.y+t.oy-(t.upper?rh:0),vx:R(-40,40),vy:t.upper?-60:-150,l:1.1,L:1.1});
  const savable=t.kind==='natural'&&!t.crown&&!t.rot&&!t.chip;
  const gy=t.upper?t.y+6:t.y+t.H-6;
- resetSlot(t);t.present=false;t.dirty=true;soil(t);
+ resetSlot(t);t.present=false;t.post=hadPost;t.rc=null;t.dirty=true;soil(t);
  sparkle(t.xc,gy,8,'#ffb3c6');sfx('pop');
  if(savable){pulledBad++;setMood('ouch',1);floatT(t.xc,gy-6,'Ouch! It could be saved!','#ff7070');loseHeart(pick(['Hey! That tooth was fine!','You could have fixed that!','Why did you pull that one?!']));}
  else{pulledOk++;floatT(t.xc,gy-6,'Pop!','#fff');}
@@ -721,7 +747,12 @@ function applyItem(x,y){
  switch(it.cat){
   case'tooth':
    if(t.present){shake(t);say('Pull the old tooth out first!','#ffb050');return;}
+   if(!t.post){shake(t);say('Fit an implant post first!','#ffb050');return;}
    placeTooth(t,it.kind);sparkle(t.xc,t.y+t.H/2,8,'#fff6a0');sfx('ting');floatT(t.xc,t.y+4,'Fitted!','#fff6a0');break;
+  case'implant':
+   if(t.present){shake(t);say('Pull the tooth out first','#ffb050');return;}
+   if(t.post){shake(t);say('Already has a post','#ffb050');return;}
+   t.post=true;sparkle(t.xc,t.upper?t.y+10:t.y+t.H-10,8,'#e2e8f0');sfx('fill');floatT(t.xc,t.y+4,'Post fitted!','#e2e8f0');break;
   case'crown':
    if(!t.present){shake(t);say('Needs a tooth first','#ffb050');return;}
    if(t.kind!=='natural'){shake(t);say('Already a fancy tooth','#ffb050');return;}
@@ -777,9 +808,11 @@ const STEPORD=[
  ['cavity','fill','fill','Fill the hole with a Filling','Fill the hole',t=>t.cav.every(q=>q.state==='filled')],
  ['hole','fill','fill','Fill the hole with a Filling','Fill the hole',t=>t.cav.every(q=>q.state==='filled')],
  ['rot','pull','pliers','Wiggle and pull it out with the Pliers','Pull tooth out',t=>!t.present||NOTNAT(t)],
- ['rot','new','t_white','Fit a new tooth in the gap','Fit new tooth',NOTNAT],
+ ['rot','post','implant','Fit an implant post in the socket','Fit implant post',t=>!!t.post||(t.present&&!!t.crown)],
+ ['rot','new','t_white','Fit a new tooth on the post','Fit new tooth',NOTNAT],
  ['chip','chip','crownG','Cover it with a Crown (or pull it and fit a new tooth)','Crown it',t=>t.present&&(!!t.crown||t.kind!=='natural'||!t.chip)],
- ['gap','new','t_white','Fit a new tooth in the gap','Fit new tooth',NOTNAT]];
+ ['gap','post','implant','Fit an implant post in the socket','Fit implant post',t=>!!t.post],
+ ['gap','new','t_white','Fit a new tooth on the post','Fit new tooth',NOTNAT]];
 function buildNurse(t){
  const ids=diagnose(t),i=T.indexOf(t),nm='Tooth '+(i+1)+': '+(t.upper?'upper ':'lower ')+TOOTHNAME[i%8];
  const dx=ids.map(id=>DX[id]).filter(Boolean);
@@ -873,7 +906,7 @@ function onMove(x,y){
    t.loose+=Math.abs(dx)*(t.rot?2:1);
    t.ox=clamp((x-g.sx)*0.5,-5,5);
    if(Math.abs(dx)>0.5)sfx('soft',140);
-   if(t.loose>=looseNeed(t)){t.oy=Math.min(pull,24)*dir*0.9;if(pull>=24){extractTooth(t);act.grab=null;}}
+   if(t.loose>=looseNeed(t)){t.oy=Math.min(pull,30)*dir*0.9;if(pull>=30){extractTooth(t);act.grab=null;}}
    else{t.oy=clamp(pull,0,5)*dir;if(pull>8&&time-(act.hintT||0)>1.5){act.hintT=time;floatT(t.xc,t.y-6,'Wiggle it first!','#ffb050');}}
   }
  }
@@ -914,6 +947,7 @@ function buildBill(){
  const clean=present.filter(t=>t.dirt<0.02&&!t.web&&!t.rot).length;if(clean)add('Clean teeth x'+clean,clean*2);
  const fills=T.reduce((n,t)=>n+(t.kind==='natural'&&!t.crown?t.cav.filter(q=>q.state==='filled').length:0),0);if(fills)add('Fillings x'+fills,fills*8);
  if(pulledOk)add('Teeth pulled x'+pulledOk,pulledOk*6);
+ const posts=T.filter(t=>t.post).length;if(posts)add('Implant posts x'+posts,posts*12);
  const nt=present.filter(t=>t.kind!=='natural');if(nt.length)add('New teeth x'+nt.length,nt.reduce((s,t)=>s+(PRICE[t.kind]||10),0));
  const cr=present.filter(t=>t.crown);if(cr.length)add('Crowns x'+cr.length,cr.reduce((s,t)=>s+(t.crown==='gold'?25:15),0));
  const gs=present.filter(t=>t.gem).length+present.filter(t=>t.sticker).length;if(gs)add('Gems and stickers x'+gs,gs*4);
@@ -1015,6 +1049,10 @@ function drawPortrait(x,y,sc,md){
 /* ---------- drawing ---------- */
 function drawStage(){
  ctx.drawImage(bg,0,0);drawBubbles(true);
+ for(const up of[true,false]){ctx.save();ctx.beginPath();ctx.ellipse(MO.cx,MO.cy,MO.rx,up?MO.ryT:MO.ryB,0,0,6.2832);ctx.clip();
+  for(const t of T){if(t.upper!==up||!hasRoots(t))continue;if(!t.rc||t.rcRot!==!!t.rot)paintRoots(t);
+   const sx=t.shake>0?Math.round(Math.sin(time*80)*2):0,rx=Math.round(t.x+t.ox+sx),ry=Math.round(t.upper?t.y+t.oy-t.rh+3:t.y+t.oy+t.H-3);ctx.drawImage(t.rc,rx,ry);}
+  ctx.restore();}
  // teeth: lower row, upper row, fangs last
  const order=T.slice().sort((a,b)=>(a.fang-b.fang)||(b.row-a.row));
  for(const t of order){
@@ -1029,6 +1067,7 @@ function drawStage(){
   const gy=t.upper?t.y+8:t.y+t.H-8,rx=Math.round(t.w*0.4),cx=Math.round(t.xc);
   for(let dy=-4;dy<=4;dy++){const k=Math.sqrt(1-(dy/4.6)*(dy/4.6)),hw=Math.round(rx*k);ctx.fillStyle='rgb(110,24,52)';ctx.fillRect(cx-hw,gy+dy,hw*2,1);
    if(Math.abs(dy)<3){const h2=Math.round((rx-3)*Math.sqrt(1-(dy/3.4)*(dy/3.4)));ctx.fillStyle='rgb(52,10,28)';ctx.fillRect(cx-h2,gy+dy,h2*2,1);}}
+  if(t.post){const dir=t.upper?1:-1,y0=gy-dir*3;for(let k=0;k<9;k++){const yy=y0+dir*k,w=k===8?2:k>=6?4:6,x0=cx-Math.floor(w/2);ctx.fillStyle=k%2?'#94a3b8':'#e2e8f0';ctx.fillRect(x0,Math.min(yy,yy),w,1);ctx.fillStyle='#475569';ctx.fillRect(x0+w-1,yy,1,1);}ctx.fillStyle='#f8fafc';ctx.fillRect(cx-2,y0-0,1,1);}
  }
  // braces wires
  for(let row=0;row<2;row++)for(let i=0;i<7;i++){const a=T[row*8+i],b=T[row*8+i+1];if(!a.present||!b.present||!a.braces||!b.braces)continue;
@@ -1038,7 +1077,7 @@ function drawStage(){
   const it=ITEM[held.id];
   for(const t of T){
    let ok=false;
-   if(it.cat==='tooth')ok=!t.present;else if(it.cat==='crown')ok=t.present&&t.kind==='natural'&&!t.crown&&(t.rot||t.chip||t.cav.length>0);
+   if(it.cat==='tooth')ok=!t.present&&t.post;else if(it.cat==='implant')ok=!t.present&&!t.post;else if(it.cat==='crown')ok=t.present&&t.kind==='natural'&&!t.crown&&(t.rot||t.chip||t.cav.length>0);
    if(ok&&Math.floor(time*3)%2===0){ctx.strokeStyle='#fff6a0';ctx.lineWidth=1;ctx.strokeRect(t.x+0.5,t.y+0.5,t.w-1,t.H-1);}
   }
  }
@@ -1280,7 +1319,7 @@ const PROBS={
  hole:{n:'HOLE',sw:HOLE,tools:['fill']},
  rot:{n:'ROTTEN',sw:[60,70,34],tools:['pliers','crownG'],join:'OR'},
  chip:{n:'CHIPPED',sw:[255,255,255],tools:['pliers','crownG'],join:'OR',notch:1},
- gap:{n:'GAP',sw:[90,20,44],tools:['t_white']},
+ gap:{n:'GAP',sw:[90,20,44],tools:['implant','t_white'],join:'>'},
  yellow:{n:'YELLOW',sw:YEL,tools:['whiten']}
 };
 const PROB_ORDER=['plaque','tartar','stain','slime','foam','web','cavity','hole','rot','chip','gap','yellow'];
@@ -1308,7 +1347,7 @@ function swatch(x,y,id){
  if(id==='slime'){box('#fff',x+4,y+3,2,1);box(css(SLH),x+4,y+3,2,1);}
 }
 const JOIN={'>':'then','OR':'or'};
-const SHORTN={t_white:'New tooth',crownG:'Crown',rinse:'Water',whiten:'Whitener'};
+const SHORTN={implant:'Implant',t_white:'New tooth',crownG:'Crown',rinse:'Water',whiten:'Whitener'};
 const toolName=id=>SHORTN[id]||ITEM[id].name;
 function iconRowW(d){let w=0;d.tools.forEach((id,i)=>{if(i)w+=tw(JOIN[d.join]||'',1,7.5,700)+6;w+=22+tw(toolName(id),1,8,700)+4;});return w;}
 function iconRow(x,y,d,col){
