@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');const OUT=process.argv[2]||'.';
-(async()=>{const b=await chromium.launch();const x=await b.newContext({viewport:{width:402,height:758},deviceScaleFactor:3,hasTouch:true});const p=await x.newPage();const errs=[];p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(String(e)));
+(async()=>{const b=await chromium.launch();const x=await b.newContext({viewport:{width:402,height:640},deviceScaleFactor:3,hasTouch:true});const p=await x.newPage();const errs=[];p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(String(e)));
 await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(1500);
 console.log('S',await p.evaluate(()=>[devicePixelRatio,document.querySelector('canvas').width]));
 await p.screenshot({path:OUT+'/x_title.png'});

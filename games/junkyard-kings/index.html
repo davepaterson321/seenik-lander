@@ -37,12 +37,17 @@ const SPRITES={fiat500c:{side:'data:image/webp;base64,UklGRtZgAABXRUJQVlA4WAoAAA
 const W=360,H=640;let S=3;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const FF='Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',FB=FF;
-function fit(){const dpr=window.devicePixelRatio||1,k=Math.min(innerWidth/W,innerHeight/H);const oS=S;
- /* pixel-exact: integer backing scale S, CSS size = W*S/dpr so one canvas pixel = one device pixel (no resampling blur) */
- let ns=Math.floor(k*dpr+.02),cw,ch;if(ns>=2){S=Math.min(4,ns);cw=W*S/dpr;ch=H*S/dpr;}else{S=2;cw=Math.floor(W*k);ch=Math.floor(H*k);}
+function fit(){const dpr=window.devicePixelRatio||1,vw=Math.max(1,innerWidth),vh=Math.max(1,innerHeight),k=Math.min(vw/W,vh/H);const oS=S;
+ /* fill the viewport; backing store is the next integer multiple at or above device resolution (crisp, never upscaled) */
+ S=Math.max(2,Math.min(4,Math.ceil(k*dpr-.02)));
  if(S!==oS){try{for(const c in SC)delete SC[c];for(const c in DS)delete DS[c];}catch(e){}}
- cv.width=W*S;cv.height=H*S;cv.style.width=cw+'px';cv.style.height=ch+'px';cv.style.left=(Math.round((innerWidth-cw)*dpr/2)/dpr)+'px';cv.style.top=(Math.round((innerHeight-ch)*dpr/2)/dpr)+'px';window.__dpr=dpr;}
-addEventListener('resize',fit);fit();
+ const cw=Math.floor(W*k),ch=Math.floor(H*k);
+ if(cv.width!==W*S){cv.width=W*S;cv.height=H*S;}
+ cv.style.width=cw+'px';cv.style.height=ch+'px';cv.style.left=Math.round((vw-cw)/2)+'px';cv.style.top=Math.round((vh-ch)/2)+'px';window.__dpr=dpr;}
+let _fv='';function fitCheck(){const v=innerWidth+'x'+innerHeight+'@'+(window.devicePixelRatio||1);if(v!==_fv){_fv=v;fit();}}
+['resize','orientationchange','load','pageshow','focus'].forEach(e=>addEventListener(e,fitCheck));if(window.visualViewport)visualViewport.addEventListener('resize',fitCheck);
+[50,200,600,1500,3000].forEach(t=>setTimeout(fitCheck,t));
+fitCheck();
 
 /* ---------- utils ---------- */
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -423,7 +428,7 @@ function drawHub(dt){
  T('Best drive',24,581,12,C.txt,'left',600);T(money(SV.best),336,581,13,C.acc,'right',700);
  btn(12,606,160,28,SV.mute?'SOUND: OFF':'SOUND: ON',()=>{SV.mute=!SV.mute;save();},{s:11,col:'#8c97b3'});
  T('render '+cv.width+'x'+cv.height+'  dpr '+(window.__dpr||1)+'  view '+innerWidth+'x'+innerHeight,180,599,8,C.dim,'center',600);
- T('v25  render '+cv.width+'x'+cv.height,8,14,9,C.acc,'left',700);T('dpr '+(window.__dpr||1)+'  view '+innerWidth+'x'+innerHeight+'  css '+cv.style.width,8,26,9,C.acc,'left',700);
+ T('v27  render '+cv.width+'x'+cv.height,8,14,9,C.acc,'left',700);T('dpr '+(window.__dpr||1)+'  view '+innerWidth+'x'+innerHeight+'  css '+cv.style.width,8,26,9,C.acc,'left',700);
  btn(188,606,160,28,'RESET SAVE',()=>{showModal('RESET?',['This wipes your cars and cash.'],[{l:'WIPE IT',col:C.bad,f:()=>{SV={cash:2000,garage:[],day:1,profit:0,sold:0,best:0,uid:1,mute:SV.mute};giveStarter();save();}},{l:'CANCEL',col:'#8c97b3'}],C.bad);},{s:11,col:'#8c97b3'});
 }
 function giveStarter(){const c=makeCar(0,true);c.dirt=.9;c.t=[0,0,0,0,0,0];c.rim=0;c.kerb=false;c.col=C.bad===0?c.col:'#c8423a';c.col0=c.col;SV.garage.push(c);}
@@ -927,7 +932,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
    LOOP
    ===================================================================== */
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;fitCheck();
  ctx.setTransform(S,0,0,S,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,W,H);btns=[];
  try{
   if(scr==='title')drawTitle(dt);else if(scr==='hub')drawHub(dt);else if(scr==='shop')drawShop(dt);else if(scr==='auction')drawAuction(dt);else if(scr==='market')drawMarket(dt);else if(scr==='listing')drawListing(dt);else if(scr==='drive')drawDrive(dt);
