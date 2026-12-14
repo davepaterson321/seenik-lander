@@ -148,6 +148,6 @@ saliva suction, crooked teeth + wires, tongue/uvula reactions, per-customer favo
 - Tests: `tests/mouthwash.cjs`.
 
 ## v10 – simplification pass
-- **One inspection tool**: the Shade guide and X-ray tools are gone; the Magnifier has a Look / X-ray switch pinned at the top (`insp`, `drawInspToggle`). Look card shows problems plus the shade (gaps show "Aim for shade N"). The X-ray tablet and discovery code are unchanged. Tools drawer: 10 tools.
+- **Inspection**: the Shade guide tool is folded into the Magnifier card (problems plus shade; gaps show "Aim for shade N"). **X-ray stays its own tool** in the drawer (an in-between attempt that made it a Magnifier mode was reverted — the owner's kids like it as a separate tool). Tools drawer: 11 tools.
 - **Water is just a cleaning tool**: the Rinse bar, rinse score weight (10%), "Fresh rinse bonus", the per-tooth "Final rinse" nurse step and its hint are removed. The Pain bar takes the Rinse slot. Mouthwash is the only finish step. Score = 35% wishes + 50% health + 15% patience (−4 if no mouthwash).
 - **Nurse bar**: header shows the tooth, one-line diagnosis and a shade chip ("Shade 3" / "Aim: shade 3" for gaps); then ordered step chips. A clean-looking tooth on an ache patient gets an "X-ray it" step (ticks when the X-ray has passed over it). Teeth with nothing to do show a one-line note. Tip text is no longer dead data.
