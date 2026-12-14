@@ -416,6 +416,7 @@ function drawHub(dt){
  T('Best drive',24,581,12,C.txt,'left',600);T(money(SV.best),336,581,13,C.acc,'right',700);
  btn(12,606,160,28,SV.mute?'SOUND: OFF':'SOUND: ON',()=>{SV.mute=!SV.mute;save();},{s:11,col:'#8c97b3'});
  T('render '+cv.width+'x'+cv.height+'  dpr '+(window.__dpr||1)+'  view '+innerWidth+'x'+innerHeight,180,599,8,C.dim,'center',600);
+ T('v24  render '+cv.width+'x'+cv.height,8,14,9,C.acc,'left',700);T('dpr '+(window.__dpr||1)+'  view '+innerWidth+'x'+innerHeight+'  css '+cv.style.width,8,26,9,C.acc,'left',700);
  btn(188,606,160,28,'RESET SAVE',()=>{showModal('RESET?',['This wipes your cars and cash.'],[{l:'WIPE IT',col:C.bad,f:()=>{SV={cash:2000,garage:[],day:1,profit:0,sold:0,best:0,uid:1,mute:SV.mute};giveStarter();save();}},{l:'CANCEL',col:'#8c97b3'}],C.bad);},{s:11,col:'#8c97b3'});
 }
 function giveStarter(){const c=makeCar(0,true);c.dirt=.9;c.t=[0,0,0,0,0,0];c.rim=0;c.kerb=false;c.col=C.bad===0?c.col:'#c8423a';c.col0=c.col;SV.garage.push(c);}
