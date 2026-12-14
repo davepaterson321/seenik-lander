@@ -1,7 +1,7 @@
 # Cuts engine-part sheets (5 cols x 2 rows: worn row, stock row; magenta bg) into small sprites and rewrites const PARTS in index.html
 import base64,io,json,re
 from PIL import Image
-SHEETS={'petrol':'assets/parts_petrol_src.png'}   # add 'diesel','electric' when those sheets exist
+SHEETS={'petrol':'assets/parts_petrol_src.png','diesel':'assets/parts_diesel_src.png'}   # add 'electric' when that sheet exists
 def isbg(r,g,b):return r>150 and b>150 and g<130
 def uri(im):
   b=io.BytesIO();im.save(b,'PNG',optimize=True);return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
