@@ -133,7 +133,9 @@ const TRACKS=[
  {name:'Gentle Hum',bpm:66,root:59,sc:'min',prog:[0,2,5,4],seed:707},
  {name:'Tooth Fairy Lullaby',bpm:60,root:65,sc:'lyd',prog:[0,4,3,0],seed:808},
  {name:'Sugar Plum Smiles',bpm:88,root:60,sc:'maj',prog:[3,4,0,5],seed:909},
- {name:'Sparkle Hour',bpm:72,root:67,sc:'mix',prog:[0,3,5,3],seed:1010}];
+ {name:'Sparkle Hour',bpm:72,root:67,sc:'mix',prog:[0,3,5,3],seed:1010},
+ {name:'Velvet Waiting Room',bpm:92,root:57,sc:'dor',prog:[0,3,0,6],seed:1111,style:'funk'},
+ {name:'Bamboo Garden',bpm:64,root:60,sc:'maj',prog:[0,3,1,4],seed:1212,style:'east'}];
 const MU={timer:null,order:[],oi:0,tr:null,step:0,next:0,loops:0,mel:[],arp:[]};
 const nowPlaying={s:'',l:0};
 const mf=m=>440*Math.pow(2,(m-69)/12);
@@ -152,7 +154,37 @@ function mt(f,t,dur,type,v,att,cut){
   o.connect(fl);fl.connect(g);g.connect(musBus);o.start(t);o.stop(t+dur+0.05);}catch(e){}
 }
 function fold(m,hi,lo){while(m>hi)m-=12;while(m<lo)m+=12;return m;}
+function mnz(t,dur,cf,v){try{if(!noiseBuf)return;const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;b.type='bandpass';b.frequency.value=cf;b.Q.value=0.8;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(b);b.connect(g);g.connect(musBus);s.start(t,Math.random()*0.4);s.stop(t+dur+0.02);}catch(e){}}
+/* mellow funk: soft electric-piano stabs, bouncy bass, brushed shaker */
+function playFunk(n,t,sd){
+ const tr=MU.tr,bar=Math.floor(n/8),s=n%8,deg=tr.prog[bar%tr.prog.length],chord=[deg,deg+2,deg+4,deg+6];
+ const base=fold(scNote(tr,deg)-12,52,40),fifth=fold(scNote(tr,deg+4)-12,52,40);
+ const stab=(len,v)=>chord.forEach(d=>{const f=mf(fold(scNote(tr,d),68,52));mt(f,t,len,'sine',v,0.006,1700);mt(f*2,t,len*0.6,'triangle',v*0.28,0.004,2200);});
+ if(s===0)stab(sd*2.6,0.02);else if(s===3||s===6)stab(sd*1.1,0.016);
+ if(s===0)mt(mf(base),t,sd*1.7,'triangle',0.085,0.008,420);
+ if(s===3)mt(mf(base),t,sd*0.9,'triangle',0.06,0.008,420);
+ if(s===5)mt(mf(fifth),t,sd*1.2,'triangle',0.06,0.008,420);
+ if(s===7&&bar%2===1)mt(mf(base+12),t,sd*0.7,'triangle',0.045,0.008,520);
+ if(s===0||s===5){mt(70,t,0.2,'sine',0.09,0.004,160);}
+ if(s===2||s===6)mnz(t,0.09,1900,0.014);
+ mnz(t,0.04,6000,s%2?0.008:0.004);
+ if(bar>=2){const ph=Math.floor(bar/2)%2?MU.mel[1]:MU.mel[0],p=ph[(bar%2)*8+s];
+  if(p!=null){const d2=[0,1,2,4,5][p%5]+7*Math.floor(p/5),f=mf(fold(scNote(tr,d2),76,60));mt(f,t,sd*1.8,'sine',0.04,0.02,2000);mt(f*2.01,t,sd*1.2,'triangle',0.008,0.02,2600);}}
+}
+/* calm eastern pentatonic: plucked strings, a held fifth, a soft gong, a breathy flute line */
+const PENT=[0,2,4,7,9];
+const pn=(root,d)=>root+PENT[((d%5)+5)%5]+12*Math.floor(d/5);
+function playEast(n,t,sd){
+ const tr=MU.tr,bar=Math.floor(n/8),s=n%8,deg=[0,3,1,4][bar%4]+0,rt=tr.root;
+ if(s===0){const b=mf(pn(rt,deg)-12);mt(b,t,sd*7.8,'sine',0.045,0.5,500);mt(b*1.5,t,sd*7.8,'sine',0.022,0.8,500);}
+ if(s===0&&bar%4===0){const g=mf(rt-12);mt(g,t,sd*10,'sine',0.04,0.01,700);mt(g*2.76,t,sd*6,'sine',0.01,0.01,1200);mt(g*5.4,t,sd*3,'sine',0.004,0.01,1500);}
+ const a=MU.arp[s];
+ if(a!==null){const d=deg+[0,1,2,4][a],f=mf(fold(pn(rt,d),79,60));mt(f,t,sd*2.6,'triangle',0.04,0.004,2600);mt(f*2,t,sd*0.9,'sine',0.008,0.003,3000);}
+ if(bar>=2){const ph=Math.floor(bar/2)%2?MU.mel[1]:MU.mel[0],p=ph[(bar%2)*8+s];
+  if(p!=null){const f=mf(fold(pn(rt,p-2),86,69));mt(f,t,sd*3.2,'sine',0.036,0.07,2200);mnz(t,sd*3,f*2,0.004);}}
+}
 function playStep(n,t,sd){
+ if(MU.tr.style==='funk')return playFunk(n,t,sd);if(MU.tr.style==='east')return playEast(n,t,sd);
  const tr=MU.tr,bar=Math.floor(n/8),s=n%8,deg=tr.prog[bar%tr.prog.length],chord=[deg,deg+2,deg+4],ti=TRACKS.indexOf(tr);
  const base=fold(scNote(tr,deg)-12,50,38);
  /* warm synthwave pad: two slightly detuned saws + a sine, soft low-pass */
@@ -175,7 +207,7 @@ function sched(){
 }
 function startMusic(){
  if(!AC||!SET.mus)return;
- if(!MU.timer){MU.order=shuffle([0,1,2,3,4,5,6,7,8,9]);MU.oi=0;loadTrack();MU.next=AC.currentTime+0.15;MU.timer=setInterval(sched,100);}
+ if(!MU.timer){MU.order=shuffle(TRACKS.map((_,i)=>i));MU.oi=0;loadTrack();MU.next=AC.currentTime+0.15;MU.timer=setInterval(sched,100);}
  musBus.gain.setTargetAtTime(0.55,AC.currentTime,0.6);
 }
 function stopMusic(){if(MU.timer){clearInterval(MU.timer);MU.timer=null;}if(AC&&musBus)musBus.gain.setTargetAtTime(0,AC.currentTime,0.2);}
@@ -219,6 +251,7 @@ const FACET={ruby:1,emerald:1,diamond:1};
 const GLINT={gold:1,silver:1,ruby:1,emerald:1,diamond:1,rainbow:1};
 const YEL=[228,190,96],STAINC=[188,134,44];
 const SHADE_YEL=[0,0.16,0.32,0.48,0.64];
+const fillCol=(q,inner)=>{const b=inner?FILL1:FILL2;return q.shade?mix(b,YEL,q.shade*0.9):b;};
 const shadeIdx=y=>{let b=0,bd=9;SHADE_YEL.forEach((v,i)=>{const d=Math.abs(v-(y||0));if(d<bd){bd=d;b=i;}});return b;};
 const shadeCol=i=>mix(RAMPS.natural[1],YEL,SHADE_YEL[i]*0.9);
 const PL1=[214,196,112],PL2=[150,158,72],PL3=[238,226,172];
@@ -304,7 +337,7 @@ function paintTooth(st,cvs,tm){
      if(cav)for(const q of cav){if(q.hid&&q.state==='decay')continue;const d=Math.hypot(x+0.5-q.x,y+0.5-q.y),rr=q.r*(0.85+0.3*hash(x,y,17));if(d<rr){
        if(q.state==='decay')col=mix(d<rr*0.5?CAV2:CAV1,HOLE,1-q.hp);
        else if(q.state==='hole')col=d<rr-1?HOLE:HOLER;
-       else col=d<rr-1?FILL1:FILL2;}}
+       else col=fillCol(q,d<rr-1);}}
      const p=L.pl[i];if(p>30){const n=hash(x,y,7),pc=n<0.3?PL2:n>0.86?PL3:PL1;col=p>90?pc:mix(col,pc,p/90);sp+=p/255;}
      const v=L.sl[i];if(v>30){const n=hash(x,y,23);col=n<0.16?SLH:n>0.78?SLD:SLM;sv+=v/255;}
      const a=L.ta[i];if(a>30){const n=hash(x,y,11);col=n<0.4?TA2:n>0.82?TA3:TA1;sa+=a/255;}
@@ -313,7 +346,7 @@ function paintTooth(st,cvs,tm){
     if(webMap&&webMap[i])col=mix(col,[250,250,255],0.92);else if(cav)for(const q of cav){if(q.hid&&q.state==='decay')continue;const d=Math.hypot(x+0.5-q.x,y+0.5-q.y),rr=q.r*(0.85+0.3*hash(x,y,17));if(d<rr){
        if(q.state==='decay')col=mix(d<rr*0.5?CAV2:CAV1,HOLE,1-q.hp);
        else if(q.state==='hole')col=d<rr-1?HOLE:HOLER;
-       else col=d<rr-1?FILL1:FILL2;}}
+       else col=fillCol(q,d<rr-1);}}
    }
    const o=i*4;D[o]=col[0];D[o+1]=col[1];D[o+2]=col[2];D[o+3]=255;
   }
@@ -629,7 +662,7 @@ function evaluate(){
   rn++;rs+=t.rinse||0;
   if(t.kind==='white'&&!t.crown){const dd=Math.abs(shadeIdx(t.shade||0)-tgt);if(dd>=2){pen+=0.6;mism++;}else if(dd===0)match++;}
   const nat=t.kind==='natural'&&!t.crown;
-  if(nat){if(t.rot){pen+=1.2;bad++;}if(t.chip){pen+=1;bad++;}if(t.abs){pen+=1.2;bad++;}for(const q of t.cav)if(q.state!=='filled'){pen+=0.7;cav++;}}
+  if(nat){if(t.rot){pen+=1.2;bad++;}if(t.chip){pen+=1;bad++;}if(t.abs){pen+=1.2;bad++;}for(const q of t.cav){if(q.state!=='filled'){pen+=0.7;cav++;}else{const dd=Math.abs(shadeIdx(q.shade||0)-shadeIdx(t.yel));if(dd>=2){pen+=0.4;mism++;}else if(dd===0)match++;}}}
   if(t.dirt>0.02){pen+=Math.min(1,t.dirt*3)*0.8;dirty++;}
   if(t.web&&nat){pen+=0.6;dirty++;}
  }
@@ -746,8 +779,13 @@ function contTool(dt){
  }
  else if(held.id==='whiten'){
   const t=toothAt(x,y,5);if(!t||!t.present||t.kind!=='natural'||t.crown)return;
-  if(t.yel>0){t.yel=Math.max(0,t.yel-dt*0.5);t.dirty=true;soil(t);sfx('polish',160);if(Math.random()<0.4)P(x+R(-8,8),y+R(-8,8),0,R(-20,-8),0.5,'#bfe8ff',2,0);if(t.yel===0){sparkle(t.xc,t.y+t.H/2,8,'#bfe8ff');sfx('ting');floatT(t.xc,t.y,'White!','#bfe8ff');}}
+  if(t.yel>0){const oy=t.yel,oT=targetShade();t.yel=Math.max(0,t.yel-dt*0.5);followWhiten(t,oy,oT,targetShade());t.dirty=true;soil(t);sfx('polish',160);if(Math.random()<0.4)P(x+R(-8,8),y+R(-8,8),0,R(-20,-8),0.5,'#bfe8ff',2,0);if(t.yel===0){sparkle(t.xc,t.y+t.H/2,8,'#bfe8ff');sfx('ting');floatT(t.xc,t.y,'White!','#bfe8ff');}}
  }
+}
+function followWhiten(t,oy,oT,nT){
+ const oi=shadeIdx(oy),ni=shadeIdx(t.yel);
+ if(ni!==oi)for(const q of t.cav)if(q.state==='filled'&&q.shade!=null&&Math.abs(shadeIdx(q.shade)-oi)<=1)q.shade=SHADE_YEL[ni];
+ if(nT!==oT)for(const u of T)if(u.present&&u.kind==='white'&&!u.crown&&Math.abs(shadeIdx(u.shade||0)-oT)<=1){u.shade=SHADE_YEL[nT];u.dirty=true;}
 }
 function looseNeed(t){return t.rot||t.abs?24:t.chip?45:t.kind!=='natural'?60:70;}
 function extractTooth(t){
@@ -815,7 +853,7 @@ function fillTap(x,y){
  if(!best){floatT(x,y-8,'No hole here','#c8b8d8');return;}
  if(best.state==='decay'){floatT(x,y-8,'Drill it first!','#ffb050');sfx('bonk');return;}
  if(best.state==='filled'){floatT(x,y-8,'Already filled','#c8b8d8');return;}
- best.state='filled';t.dirty=true;soil(t);sparkle(x,y,6,'#ffffff');sfx('fill');floatT(x,y-8,'Filled!','#9bffbc');
+ best.state='filled';best.shade=SHADE_YEL[curShade];t.dirty=true;soil(t);sparkle(x,y,6,'#ffffff');sfx('fill');floatT(x,y-8,'Filled!','#9bffbc');
 }
 
 /* ---------- dental nurse ---------- */
@@ -855,11 +893,12 @@ function buildNurse(t){
  const nat=t.present&&t.kind==='natural'&&!t.crown;
  if(t.present&&(t.L||ids.length||t.rinse<1))steps.push({ic:'rinse',s:'Finish with a Water rinse',sh:'Final rinse',fn:t=>t.present&&t.rinse>=1});
  let tip='';
- if(!t.present)tip='Check the colour with the Shade guide, then fit a new tooth.';
+ if(!t.present)tip=wishes.some(w=>w.id==='white'&&!w.done)?'Whiten the other teeth first, then match shade '+(targetShade()+1)+' and fit a tooth.':'Match shade '+(targetShade()+1)+' with the Shade guide, then fit a tooth.';
  else if(nat&&!t.rot)tip='Please do not pull this one - it can be saved!';
+ else if(nat&&t.rot)tip='Pull it, then fit a new tooth in shade '+(targetShade()+1)+'.';
  else if(!nat)tip='This is a fancy tooth - no repairs needed.';
  if(!dx.length&&nat&&wishes.some(w=>w.id==='ache'&&!w.done)){dx.push('Looks fine outside');tip='Toothache? Scan it with the X-ray.';}
- if(ids.indexOf('abscess')>=0)tip='Rot deep inside - the tooth must come out.';
+ if(ids.indexOf('abscess')>=0)tip='Rot deep inside - pull it, then fit a tooth in shade '+(targetShade()+1)+'.';
  if(!dx.length)dx.push(t.present?'Looks healthy!':'Missing tooth');
  return {t,name:nm,dx,steps,tip,l:0,cheered:false};
 }
@@ -1235,7 +1274,7 @@ function drawCursor(){
  ctx.fillStyle='#fff';ctx.fillRect(x-1,y-0.5,3,1);ctx.fillRect(x-0.5,y-1,1,3);
 }
 function drawHint(){
- const s=held?(held.id==='t_white'?'Tooth, shade '+(curShade+1)+' - pick a shade, tap an empty gap':ITEM[held.id].hint):'Pick a tool or treatment from the drawers';
+ const s=held?(held.id==='t_white'?'Tooth, shade '+(curShade+1)+' - pick a shade, tap an empty gap':held.id==='fill'?'Filling, shade '+(curShade+1)+' - pick a shade, tap a drilled hole':ITEM[held.id].hint):'Pick a tool or treatment from the drawers';
  setF(8,600);const w=tw(s)+16;rrect(Math.round(240-w/2),255,w,12,'rgba(18,10,24,0.82)');
  ftx(s,240,258,held?'#ffe27a':'#c8b0e0',8,600,'c');
  if(msg&&msg.l>0){const mw=tw(msg.s,1,9,700)+14,a=clamp(msg.l,0,1);ctx.globalAlpha=a;rrect(Math.round(240-mw/2),63,mw,13,'#120a18');ftx(msg.s,240,66,msg.c,9,700,'c');ctx.globalAlpha=1;}
@@ -1425,11 +1464,14 @@ function drawLens(){
   if(id==='ok'){rows.push({id,w:tw(okTxt,1,9,700)+8});continue;}
   const d=PROBS[id];rows.push({id,w:tw(d.n,1,9,700)+18+iconRowW(d)});
  }
+ const sh0=t.present&&!t.crown&&(t.kind==='natural'||t.kind==='white')?shadeIdx(t.kind==='natural'?t.yel:t.shade):-1;
+ if(sh0>=0)rows.push({id:'__shade',si:sh0,w:tw('Shade '+(sh0+1),1,9,700)+30});
  const cw=Math.max(...rows.map(q=>q.w))+10,ch=rows.length*23+8;
  let bx=cx+r+16;if(bx+cw>W-4)bx=cx-r-16-cw;bx=clamp(bx,4,W-cw-4);
  const by=clamp(cy-ch/2,60,H-ch-16);
  rrect(bx-1,by-1,cw+2,ch+2,'#3a2146');rrect(bx,by,cw,ch,'#fff4d6');
  rows.forEach((q,i)=>{const y=by+4+i*23;
+  if(q.id==='__shade'){rrect(bx+6,y+4,16,13,'#3a2146');rrect(bx+7,y+5,14,11,css(shadeCol(q.si)));ftx('Shade '+(q.si+1),bx+27,y+10.5,'#4a3020',9,700);return;}
   if(q.id==='ok'){ftx(okTxt,bx+6,y+6,'#14803a',9,700);return;}
   const d=PROBS[q.id];ftx(d.n,bx+6,y+7,'#4a3020',9,700);iconRow(bx+6+tw(d.n,1,9,700)+8,y,d,'#8a2a8a');});
 }
@@ -1504,7 +1546,7 @@ function xrayFind(t,p){
  for(const q of t.cav)if(q.hid&&!q.found&&q.state==='decay'){const qx=t.x+q.x+(t.ox||0),qy=t.y+q.y+(t.oy||0);if(Math.abs(p.x-qx)<16&&Math.abs(p.y-qy)<11)hit_(q,qx,qy,'Hidden decay!');}
 }
 /* ---------- shade guide + tooth shade picker ---------- */
-const shadeOn=()=>mode==='play'&&held&&held.id==='t_white'&&!keyOpen&&!menuOpen&&!nurseMode;
+const shadeOn=()=>mode==='play'&&held&&(held.id==='t_white'||held.id==='fill')&&!keyOpen&&!menuOpen&&!nurseMode;
 const shadeRect=i=>({x:29,y:117+i*17,w:24,h:15});
 function drawShadePicker(){
  if(!shadeOn()||drawers.L.open>0.3)return;
@@ -1513,9 +1555,11 @@ function drawShadePicker(){
   if(sel)rrect(r.x-2,r.y-1.5,r.w+4,r.h+3,'#ffd83a');
   rrect(r.x,r.y,r.w,r.h,'#fff');rrect(r.x+1,r.y+1,r.w-2,r.h-2,css(shadeCol(i)));ftx(String(i+1),r.x+r.w/2,r.y+7,'#5a4a2a',8,700,'c');}
 }
+let shadeLast=null;
+function shadePos(){const touch=ptr.type==='touch';if(ptr.seen&&(!touch||ptr.down)){shadeLast={x:ptr.x,y:ptr.y,t:time};return shadeLast;}if(touch&&shadeLast&&time-shadeLast.t<1.6)return shadeLast;return null;}
 function drawShade(){
- const p=lensPos();if(!p)return;
- const t=toothAt(p.x,p.y,0),tg=targetShade();let sel=-1,txt='Hold it against a tooth';
+ const p=shadePos();if(!p)return;
+ const t=toothAt(p.x,p.y,3),tg=targetShade();let sel=-1,txt='Hold it against a tooth';
  if(t){
   if(!t.present){sel=tg;txt='Gap - aim for shade '+(tg+1);}
   else if(t.kind==='natural'&&!t.crown){sel=shadeIdx(t.yel);txt='This tooth: shade '+(sel+1);}
@@ -1524,9 +1568,10 @@ function drawShade(){
   ctx.strokeStyle='#ffe27a';ctx.lineWidth=1.2;ctx.strokeRect(Math.round(t.x+(t.ox||0))+0.5,Math.round(t.y+(t.oy||0))+0.5,t.w-1,t.H-1);
  }
  /* the plastic guide held against the tooth */
- rrect(p.x-21,p.y-6,42,12,'#8a94a2');rrect(p.x-20,p.y-5,40,10,'#e5e7eb');
- for(let i=0;i<5;i++){rrect(p.x-18+i*7.4,p.y-3.5,6.4,7,css(shadeCol(i)));if(i===sel){ctx.strokeStyle='#3a2146';ctx.lineWidth=1;ctx.strokeRect(p.x-18+i*7.4,p.y-3.5,6.4,7);}}
- const cw=122,ch=38;let bx=p.x+28;if(bx+cw>W-4)bx=p.x-28-cw;bx=clamp(bx,4,W-cw-4);const by=clamp(p.y-ch/2,52,H-ch-16);
+ const gy=p.y-13;rrect(p.x-21,gy-6,42,12,'#8a94a2');rrect(p.x-20,gy-5,40,10,'#e5e7eb');
+ for(let i=0;i<5;i++){rrect(p.x-18+i*7.4,gy-3.5,6.4,7,css(shadeCol(i)));if(i===sel){ctx.strokeStyle='#3a2146';ctx.lineWidth=1;ctx.strokeRect(p.x-18+i*7.4,gy-3.5,6.4,7);}}
+ ctx.fillStyle='rgba(255,255,255,0.9)';ctx.fillRect(p.x-1,p.y-1,3,1);ctx.fillRect(p.x,p.y-2,1,3);
+ const cw=122,ch=38;let bx=p.x+30;if(bx+cw>W-4)bx=p.x-30-cw;bx=clamp(bx,4,W-cw-4);const by=clamp(p.y-ch-22,52,H-ch-16);
  rrect(bx-1,by-1,cw+2,ch+2,'#3a2146');rrect(bx,by,cw,ch,'#fff4d6');
  for(let i=0;i<5;i++){const x=bx+6+i*22;
   if(i===sel)rrect(x-2,by+2,24,18,'#3a2146');
@@ -1594,7 +1639,7 @@ requestAnimationFrame(frameLoop);
 
 /* debug hooks for tests */
 window.__g={
- get keyOpen(){return keyOpen;},targetShade,get curShade(){return curShade;},setCurShade:v=>{curShade=v;},diagnose,PROBS,hiddenLeft,hidBad,symptom,xrayFind,paintXray,buildNurse,get visit(){return visit;},get hidTotal(){return hidTotal;},
+ get keyOpen(){return keyOpen;},targetShade,followWhiten,testTrack:i=>{MU.order=[i];MU.oi=0;loadTrack();for(let n=0;n<130;n++)playStep(n,AC.currentTime+n*0.01,0.3);},get curShade(){return curShade;},setCurShade:v=>{curShade=v;},diagnose,PROBS,hiddenLeft,hidBad,symptom,xrayFind,paintXray,buildNurse,get visit(){return visit;},get hidTotal(){return hidTotal;},
  get T(){return T;},get mode(){return mode;},get held(){return held;},get wishes(){return wishes;},get health(){return health;},get stats(){return statCache;},
  get result(){return result;},get cash(){return cash;},get ouch(){return ouch;},get patientNo(){return patientNo;},get persona(){return persona;},
  get patience(){return patience;},get rinse(){return rinseAvg;},get extras(){return extras;},get nurse(){return nurse;},get menuOpen(){return menuOpen;},get pulledBad(){return pulledBad;},get bubbles(){return bubbles.length;},

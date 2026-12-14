@@ -134,3 +134,10 @@ saliva suction, crooked teeth + wires, tongue/uvula reactions, per-customer favo
 - **Picker**: holding the Tooth item shows a vertical 1–5 strip at the left edge; shade 1 (bright white) is the default and resets for every patient (`curShade`).
 - **Scoring**: ≥2 steps off = 0.6 penalty each + hint; exact match pays £5 on the bill. Fancy teeth are exempt. Nurse gains a "Match shade" step for gap/rot/inner-rot.
 - Tests: `tests/shade.cjs`.
+
+## v8 – shade follow-ups and two new tracks
+- Shade guide now reads the tooth directly under the finger/pointer (no 46px lens offset) and lingers 1.6s after a touch ends, so a plain tap works.
+- Magnifier card gets a "Shade N" row; Nurse tips name the target shade and say "whiten first" when the patient wants a whiter smile.
+- **Fillings** take the picked shade (`q.shade`); the picker also shows while holding the Filling tool. A filling 2+ steps off its tooth costs 0.4; exact matches count towards "Shade matched".
+- **Forgiving whitening** (`followWhiten`): while whitening, fillings and fitted teeth that were within one step of the old shade shift to the new one.
+- **Music**: two styles in the existing engine — `funk` (Velvet Waiting Room: dorian, e-piano stabs, bouncy bass, soft kick/shaker) and `east` (Bamboo Garden: pentatonic plucks, held fifth, soft gong, breathy lead). 12 tracks now.

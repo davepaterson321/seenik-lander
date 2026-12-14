@@ -11,7 +11,7 @@ const OUT=process.argv[2]||'/tmp/claude-0/s/264835120023/scratchpad';
  const move=async(x,y)=>{const q=await C(x,y);await p.mouse.move(q.x,q.y)};
  await p.mouse.click(480,270);await p.waitForTimeout(300);await click(240,150);await p.waitForTimeout(200);
  // 10 original tracks
- ok('10 tracks',await p.evaluate(()=>__g.TRACKS.length===10&&new Set(__g.TRACKS.map(t=>t.name)).size===10));
+ ok('12 tracks',await p.evaluate(()=>__g.TRACKS.length===12&&new Set(__g.TRACKS.map(t=>t.name)).size===12));
  // pulling a savable tooth costs a heart and counts as pulled-good
  await p.evaluate(()=>{__g.newPatient();const t=__g.T.find(t=>t.present&&t.kind==='natural'&&!t.rot&&!t.chip);t.cav=[];window.__t=__g.T.indexOf(t);__g.extractTooth(t);});
  const r1=await p.evaluate(()=>({pat:__g.patience,pb:__g.pulledBad}));
