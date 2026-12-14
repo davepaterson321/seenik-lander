@@ -124,3 +124,5 @@ saliva suction, crooked teeth + wires, tongue/uvula reactions, per-customer favo
 - **X-RAY tool** (last tool in the drawer): like the magnifier it has no cursor/tap action; `drawXray()` renders a 2x circular lens of per-tooth X-ray sprites (`paintXray`, cached by state key). Scanning within 13px of a hidden spot sets `found`, which adds Nurse/magnifier/key diagnoses (`deep`, `abscess`) and a pulsing red marker.
 - **Treatment rules**: deep decay needs the drill (only once found) then a filling; abscess needs pulling (no heart penalty), implant post, new tooth. Drill/crown on those teeth are refused with a hint. Bill adds "Hidden problems fixed".
 - Tests: `tests/hidden.cjs`.
+
+- Follow-up: in the X-ray every unfilled problem is purple (decay at the top of the crown = drill+fill). Internal rot (`t.abs.k` = `root` halo at the tip, or `pulp` mass inside the tooth) is purple too and needs the tooth removed.

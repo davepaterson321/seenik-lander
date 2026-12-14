@@ -517,7 +517,7 @@ let hidTotal=0,visit='cosmetic';
 const hidBad=t=>t.present&&t.kind==='natural'&&!t.crown&&(!!t.abs||t.cav.some(q=>q.hid&&q.state!=='filled'));
 const hiddenLeft=()=>T.filter(hidBad).length;
 function sideName(t){const i=T.indexOf(t),k=i%8;return (t.upper?'upper ':'lower ')+(t.xc<240?'left':'right')+(k<=1||k>=6?' back':k===3||k===4?' front':'')+' tooth';}
-function symptom(){const L=T.filter(hidBad);if(!L.length)return null;const t=L[0],nm=sideName(t);return (t.abs?'My '+nm+' throbs and my face is puffy':'My '+nm+' twinges with cold drinks')+(L.length>1?' (+'+(L.length-1)+' more)':'');}
+function symptom(){const L=T.filter(hidBad);if(!L.length)return null;const t=L[0],nm=sideName(t);return (t.abs?'My '+nm+(t.abs.k==='pulp'?' throbs all the time':' throbs and my face is puffy'):'My '+nm+' twinges with cold drinks')+(L.length>1?' (+'+(L.length-1)+' more)':'');}
 function newPatient(){
  patientNo++;ouch=0;act=null;patience=4;pulledBad=0;pulledOk=0;devPaid=0;extras=0;prevExtras=0;bubbles=[];rings=[];nurse=null;nurseMode=false;walkT=0;bubTalk=null;menuOpen=false;heartFlash=0;evaluate.quiet=true;
  const prev=persona;persona=pick(PERSONAS.filter(p=>p!==prev));
@@ -536,7 +536,7 @@ function newPatient(){
  // hidden problems (found with the X-ray)
  visit=patientNo<2?'cosmetic':pick(['ache','ache','both','cosmetic','cosmetic']);hidTotal=0;
  if(visit!=='cosmetic'){const pool=shuffle(T.filter(t=>t.present&&!t.rot&&!t.chip&&!t.cav.length));const n=Math.min(pool.length,patientNo>3&&Math.random()<0.4?2:1);
-  for(let i=0;i<n;i++){const t=pool[i];if(Math.random()<0.55)t.cav.push({x:Math.round(t.w/2+R(-3,3)),y:gyOf(t,Math.round(t.len*R(0.35,0.6))),r:5,hp:1,state:'decay',hid:true,found:false});else t.abs={found:false};hidTotal++;}}
+  for(let i=0;i<n;i++){const t=pool[i];if(Math.random()<0.55)t.cav.push({x:Math.round(t.w/2+R(-3,3)),y:gyOf(t,Math.round(t.len*R(0.35,0.6))),r:5,hp:1,state:'decay',hid:true,found:false});else t.abs={found:false,k:Math.random()<0.5?'root':'pulp'};hidTotal++;}}
  // wishes
  const nW=Math.min(3,1+Math.floor((patientNo-1)/3)+(Math.random()<0.4?1:0));
  wishes=(hidTotal?[{id:'ache',done:false}]:[]).concat(shuffle(persona.pool.slice()).slice(0,visit==='ache'?0:visit==='both'?1:nW).map(id=>({id,done:false})));
@@ -723,7 +723,7 @@ function contTool(dt){
   sfx('drill',90);
   if(t.kind!=='natural'||t.crown){act.drillT=0;if(!act.hintT||time-act.hintT>1.5){act.hintT=time;floatT(x,y-8,'Nope!','#ff8080');shake(t);}return;}
   if(t.rot){if(!act.hintT||time-act.hintT>1.8){act.hintT=time;floatT(x,y-8,'Too rotten - pull it!','#ffb050');}return;}
-  if(t.abs){if(!act.hintT||time-act.hintT>1.8){act.hintT=time;floatT(x,y-8,t.abs.found?'Infection in the root - pull it!':'Something is wrong - X-ray it','#ffb050');}return;}
+  if(t.abs){if(!act.hintT||time-act.hintT>1.8){act.hintT=time;floatT(x,y-8,t.abs.found?'Rotten inside - pull it!':'Something is wrong - X-ray it','#ffb050');}return;}
   t.shake=0.1;
   const lx=x-t.x,ly=y-t.y;
   let spot=null;for(const q of t.cav)if(q.state==='decay'&&!(q.hid&&!q.found)&&Math.hypot(lx-q.x,ly-q.y)<q.r+10){spot=q;break;}
@@ -772,7 +772,7 @@ function applyItem(x,y){
    if(!t.present){shake(t);say('Needs a tooth first','#ffb050');return;}
    if(t.kind!=='natural'){shake(t);say('Already a fancy tooth','#ffb050');return;}
    if(t.crown){shake(t);say('Already crowned','#ffb050');return;}
-   if(t.abs){shake(t);say('Infection is in the root - it needs pulling','#ffb050');return;}
+   if(t.abs){shake(t);say('Rotten inside - it needs pulling','#ffb050');return;}
    if(t.cav.some(q=>q.hid&&q.state!=='filled')){shake(t);say('Deal with the hidden decay first','#ffb050');return;}
    t.crown=it.kind;t.L=null;t.web=null;t.dirt=0;t.anim=true;soil(t);shapeMask(t);t.dirty=true;sparkle(t.xc,t.y+t.H/2,8,'#fff6a0');sfx('ting');floatT(t.xc,t.y+4,'Crowned!','#fff6a0');break;
   case'gem':case'sticker':{
@@ -811,7 +811,7 @@ function fillTap(x,y){
 
 /* ---------- dental nurse ---------- */
 const TOOTHNAME=['back molar','premolar','canine','front tooth','front tooth','canine','premolar','back molar'];
-const DX={plaque:'Sticky plaque',tartar:'Hard tartar',stain:'Stubborn stains',slime:'Slime',foam:'Leftover foam',web:'Cobweb',cavity:'Cavity (decay)',hole:'Drilled hole to fill',deep:'Hidden decay (X-ray)',abscess:'Root infection (X-ray)',rot:'Rotten - cannot be saved',chip:'Chipped',gap:'Missing tooth',yellow:'Discoloured (yellow)'};
+const DX={plaque:'Sticky plaque',tartar:'Hard tartar',stain:'Stubborn stains',slime:'Slime',foam:'Leftover foam',web:'Cobweb',cavity:'Cavity (decay)',hole:'Drilled hole to fill',deep:'Hidden decay (X-ray)',abscess:'Rot inside the tooth (X-ray)',rot:'Rotten - cannot be saved',chip:'Chipped',gap:'Missing tooth',yellow:'Discoloured (yellow)'};
 const NOTNAT=t=>t.present&&(t.kind!=='natural'||!!t.crown);
 /* [problem, step key, icon, full text, short text, done test] */
 const STEPORD=[
@@ -847,7 +847,7 @@ function buildNurse(t){
  else if(nat&&!t.rot)tip='Please do not pull this one - it can be saved!';
  else if(!nat)tip='This is a fancy tooth - no repairs needed.';
  if(!dx.length&&nat&&wishes.some(w=>w.id==='ache'&&!w.done)){dx.push('Looks fine outside');tip='Toothache? Scan it with the X-ray.';}
- if(ids.indexOf('abscess')>=0)tip='The infection is in the root - it must come out.';
+ if(ids.indexOf('abscess')>=0)tip='Rot deep inside - the tooth must come out.';
  if(!dx.length)dx.push(t.present?'Looks healthy!':'Missing tooth');
  return {t,name:nm,dx,steps,tip,l:0,cheered:false};
 }
@@ -1351,8 +1351,8 @@ const PROBS={
  chip:{n:'CHIPPED',sw:[255,255,255],tools:['pliers','crownG'],join:'OR',notch:1},
  gap:{n:'GAP',sw:[90,20,44],tools:['implant','t_white'],join:'>'},
  yellow:{n:'YELLOW',sw:YEL,tools:['whiten']},
- deep:{n:'HIDDEN DECAY',sw:[40,70,110],tools:['xray','drill','fill'],join:'>'},
- abscess:{n:'ROOT INFECTION',sw:[170,50,60],tools:['xray','pliers','implant','t_white'],join:'>'}
+ deep:{n:'HIDDEN DECAY',sw:[176,76,236],tools:['xray','drill','fill'],join:'>'},
+ abscess:{n:'INNER ROT',sw:[120,40,190],tools:['xray','pliers','implant','t_white'],join:'>'}
 };
 const PROB_ORDER=['plaque','tartar','stain','slime','foam','web','cavity','hole','rot','chip','gap','yellow','deep','abscess'];
 function cntA(a,thr){let n=0;for(let i=0;i<a.length;i++)if(a[i]>thr)n++;return n;}
@@ -1449,14 +1449,14 @@ function paintXray(t){
   if(nat&&!t.crown)for(const q of t.cav){
    const qy=q.y+cy0,rr=q.r*(q.state==='hole'?0.9:1.2),fill=q.state==='filled';
    for(let y=Math.floor(qy-rr-1);y<=qy+rr+1;y++)for(let x=Math.floor(q.x-rr-1);x<=q.x+rr+1;x++){
-    const d=Math.hypot(x+0.5-q.x,y+0.5-qy),lim=rr*(0.8+0.4*hash(x,y,41));if(d<lim)put(x,y,fill?[252,254,255]:[12,26,40]);}}
+    const d=Math.hypot(x+0.5-q.x,y+0.5-qy),lim=rr*(0.8+0.4*hash(x,y,41));if(d<lim)put(x,y,fill?[252,254,255]:d<lim*0.45?[96,28,150]:[176,76,236]);}}
  }
  if(t.post&&!nat){ // implant post
   for(let yy=0;yy<rh-3;yy++){const sy=t.upper?rh-1-yy:H+yy,th=yy%3===1;for(let x=Math.floor(w/2)-1;x<=Math.floor(w/2);x++)put(x,sy,th?[150,176,198]:[240,248,255]);}
   for(let yy=1;yy<=6;yy++){const sy=t.upper?rh-1+yy:H-yy;put(Math.floor(w/2)-1,sy,[240,248,255]);put(Math.floor(w/2),sy,[240,248,255]);}
  }
- if(t.abs&&nat){const tx=w/2,ty=t.upper?2:H+rh-3;
-  for(let y=Math.floor(ty-10);y<=ty+10;y++)for(let x=Math.floor(tx-10);x<=tx+10;x++){const d=Math.hypot(x+0.5-tx,y+0.5-ty);if(d<9){const a=(1-d/9)*0.95+0.15;put(x,y,[6,12,22],Math.min(1,a));}}}
+ if(t.abs&&nat){const pulp=t.abs.k==='pulp',tx=w/2,ty=pulp?(t.upper?rh+t.len*0.5:t.len*0.5):(t.upper?2:H+rh-3),rx=pulp?w*0.27:9,ry=pulp?t.len*0.34:9;
+  for(let y=Math.floor(ty-ry-2);y<=ty+ry+2;y++)for(let x=Math.floor(tx-rx-2);x<=tx+rx+2;x++){const d=Math.hypot((x+0.5-tx)/rx,(y+0.5-ty)/ry);if(d<1){const a=Math.min(1,(1-d)*1.4+0.25),n=hash(x,y,47);put(x,y,d<0.5||n<0.25?[96,28,150]:[176,76,236],a);}}}
  x2.putImageData(img,0,0);
  return (t.xr={key,cv:c,rh});
 }
@@ -1478,7 +1478,7 @@ function drawXray(){
 function xrayFind(t,p){
  if(!hidBad(t))return;
  const hit_=(id,x,y,msg)=>{id.found=true;sfx('ting');sparkle(x,y,10,'#ff9a9a');floatT(x,y-6,msg,'#ffd0d0');setMood('worried',1.2);};
- if(t.abs&&!t.abs.found){const rh=t.rh||RL,tx=t.x+t.w/2+(t.ox||0),ty=t.upper?t.y-rh+3:t.y+t.H+rh-3;if(Math.hypot(p.x-tx,p.y-ty)<13)hit_(t.abs,tx,ty,'Root infection!');}
+ if(t.abs&&!t.abs.found){const rh=t.rh||RL,tx=t.x+t.w/2+(t.ox||0),ty=t.abs.k==='pulp'?t.y+t.H/2:t.upper?t.y-rh+3:t.y+t.H+rh-3;if(Math.hypot(p.x-tx,p.y-ty)<13)hit_(t.abs,tx,ty,t.abs.k==='pulp'?'Rot inside the tooth!':'Root infection!');}
  for(const q of t.cav)if(q.hid&&!q.found&&q.state==='decay'){const qx=t.x+q.x+(t.ox||0),qy=t.y+q.y+(t.oy||0);if(Math.hypot(p.x-qx,p.y-qy)<13)hit_(q,qx,qy,'Hidden decay!');}
 }
 function drawKey(){
