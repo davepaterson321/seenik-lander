@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   await tap(240,135);await p.waitForTimeout(300);await tap(240,150);await p.waitForTimeout(200);
   console.log('touch start ->',await p.evaluate(()=>__g.mode));
   // touch: open tools drawer, choose brush
-  await tap(470,150);await p.waitForTimeout(500);await tap(296+4+58+28,50+24+20);await p.waitForTimeout(500);
+  await tap(470,150);await p.waitForTimeout(500);await tap(286+3+47+22,60+24+20);await p.waitForTimeout(500);
   console.log('touch held ->',await p.evaluate(()=>__g.held&&__g.held.id),'drawerR open',await p.evaluate(()=>+__g.drawers.R.open.toFixed(2)));
   // Perfect play via hooks: clear every defect and satisfy wishes
   const r=await p.evaluate(()=>{

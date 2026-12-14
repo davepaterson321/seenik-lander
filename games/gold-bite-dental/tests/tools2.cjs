@@ -10,12 +10,12 @@ const { chromium } = require('playwright');
   const ok=(n,v)=>console.log((v?'PASS ':'FAIL ')+n);
   await p.mouse.click(480,270);await p.waitForTimeout(300);await click(240,150);await p.waitForTimeout(200);
   // drag right tab leftwards to open
-  await move(470,150);await p.mouse.down();for(let x=470;x>=270;x-=8){await move(x,152);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(500);
+  await move(470,150);await p.mouse.down();for(let x=470;x>=260;x-=8){await move(x,152);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(500);
   ok('drag opens right drawer',await p.evaluate(()=>__g.drawers.R.open>0.9));
   // drag it shut
-  await move(286,152);await p.mouse.down();for(let x=286;x<=470;x+=8){await move(x,152);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(500);
+  await move(275,152);await p.mouse.down();for(let x=275;x<=470;x+=8){await move(x,152);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(500);
   ok('drag closes right drawer',await p.evaluate(()=>__g.drawers.R.open<0.1));
-  const pick=async(side,page,i)=>{ if(side==='R'){await click(470,150);await p.waitForTimeout(450);await click(296+4+(i%3)*58+28,50+24+Math.floor(i/3)*45+20);} else {await click(10,150);await p.waitForTimeout(450);await click(page?138:46,62);await p.waitForTimeout(100);await click(4+(i%3)*58+28,50+24+Math.floor(i/3)*45+20);} await p.waitForTimeout(450)};
+  const pick=async(side,page,i)=>{ if(side==='R'){await click(470,150);await p.waitForTimeout(450);await click(286+3+(i%4)*47+22,60+24+Math.floor(i/4)*42+20);} else {await click(10,150);await p.waitForTimeout(450);await click(page?145:50,72);await p.waitForTimeout(100);await click(3+(i%4)*47+22,60+24+Math.floor(i/4)*42+20);} await p.waitForTimeout(450)};
   // clean slate for determinism
   await p.evaluate(()=>{for(const t of __g.T){if(!t.present)__g.placeTooth(t,'white');t.rot=false;t.chip=null;t.cav=[];t.crown=null;t.kind='natural';t.yel=0.6;t.L=null;t.dirty=true;t.ox=t.oy=0}});
   const tt=await p.evaluate(()=>{const t=__g.T[11];return{x:t.xc,y:t.y+t.H/2}});

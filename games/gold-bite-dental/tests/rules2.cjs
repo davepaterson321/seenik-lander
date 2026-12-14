@@ -47,19 +47,26 @@ const OUT=process.argv[2]||'/tmp/claude-0/s/264835120023/scratchpad';
  await p.screenshot({path:OUT+'/r2_numbers.png'});
  const tt=await p.evaluate(()=>{const t=__g.T.find(t=>t.present&&t.L&&t.dirt>0.1);return{i:__g.T.indexOf(t),x:t.xc,y:t.y+t.H/2}});
  await click(tt.x,tt.y);
- const nr=await p.evaluate(()=>__g.nurse&&{n:__g.nurse.name,steps:__g.nurse.steps.length,open:__g.nurse.open});
- ok('nurse opens with steps',!!nr&&nr.steps>=1&&nr.open);
- await p.screenshot({path:OUT+'/r2_nurse.png'});
- await click(240,150);
- ok('tap closes panel but keeps checklist',await p.evaluate(()=>__g.nurse&&!__g.nurse.open));
+ const nr=await p.evaluate(()=>__g.nurse&&{n:__g.nurse.name,steps:__g.nurse.steps.length});
+ ok('nurse bar opens with steps',!!nr&&nr.steps>=1);
  await p.evaluate(()=>{__g.setHeld('brush')});
  await p.screenshot({path:OUT+'/r2_dock.png'});
- // ticks stay and tick off live
- const before=await p.evaluate(i=>__g.nurse.steps.map(s=>__g.stepDone(__g.nurse,s)),tt.i);
+ // routing: with the nurse bar showing, opening the tools drawer and tapping Pliers must pick Pliers and leave the bar alone
+ await click(470,150);await p.waitForTimeout(600);
+ await click(286+3+(7%4)*47+22,60+24+Math.floor(7/4)*42+20);await p.waitForTimeout(500);
+ ok('drawer tap goes to drawer, not nurse bar',await p.evaluate(()=>__g.held&&__g.held.id==='pliers'&&!!__g.nurse));
+ await p.screenshot({path:OUT+'/r2_route.png'});
+ // tap on the bar itself does nothing to the mouth
+ const before=await p.evaluate(()=>JSON.stringify(__g.T.map(t=>t.present)));
+ await click(240,235);
+ ok('bar swallows its own taps',await p.evaluate(b=>JSON.stringify(__g.T.map(t=>t.present))===b&&!!__g.nurse,before));
+ const tt2=tt;
+ const before2=await p.evaluate(i=>__g.nurse.steps.map(s=>__g.stepDone(__g.nurse,s)),tt.i);
  await p.evaluate(i=>{const t=__g.T[i];if(t.L){t.L.pl.fill(0);t.L.ta.fill(0);t.L.sn.fill(0);t.L.sl.fill(0);t.L.fo.fill(0);}t.web=null;t.yel=0;t.cav.forEach(q=>q.state='filled');t.rinse=1;},tt.i);
  const after=await p.evaluate(()=>({n:__g.nurse.steps.length,done:__g.nurse.steps.filter(s=>__g.stepDone(__g.nurse,s)).length}));
- ok('checklist keeps every step and ticks them ('+after.done+'/'+after.n+')',after.n>=1&&after.done===after.n&&before.some(v=>!v));
- await p.screenshot({path:OUT+'/r2_dockdone.png'});
+ ok('checklist keeps every step and ticks them ('+after.done+'/'+after.n+')',after.n>=1&&after.done===after.n&&before2.some(v=>!v));
+ await p.waitForTimeout(200);await p.screenshot({path:OUT+'/r2_dockdone.png'});
+ await click(470-3,150);await p.waitForTimeout(500);
  // close-up window while holding a tool
  await p.evaluate(()=>{window.__forcePip=true;__g.setHeld('scaler');});
  await move(tt.x,tt.y);await p.mouse.down();await p.waitForTimeout(150);await move(tt.x+4,tt.y+3);await p.waitForTimeout(150);

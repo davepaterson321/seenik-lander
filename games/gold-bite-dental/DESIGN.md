@@ -99,3 +99,12 @@ saliva suction, crooked teeth + wires, tongue/uvula reactions, per-customer favo
 - Magnifier is back to hover-only; its card shows problem name + tool icon + tool name. Key overlay does the same.
 - Nurse: bottom-left button -> teeth get numbered badges -> tap one -> panel with diagnosis + checklist. Steps are never removed;
   each has a live checkbox (`STEPORD` done tests). Closing the panel leaves a compact docked checklist with the tooth pulsing.
+
+## Update v4 (UI layering + crispness)
+- **Nurse = one bar**: bottom strip (y212-254, right of the Nurse button) with the tooth name, a one-line summary and tick chips.
+  No modal panel, so nothing overlaps the drawers (they now end at y212) or the teeth. Bar swallows its own taps; X dismisses.
+- **Input routing is strictly top-down** (modals -> HUD buttons -> drawers -> nurse button/bar -> nurse-mode pick -> stage).
+- Drawers: 4-column tiles, shorter panels, vertical side labels (TOOLS reads top-down, BLING bottom-up) with grip dots.
+- **Crisp canvas**: `fit()` picks integer S (2..5) so one canvas pixel = one device pixel (pixelated) when within 15% of the
+  fitted size, otherwise it renders at a higher S and smooths. Lens/close-up buffers rebuild when S changes.
+- Typeface: Nunito (Google Fonts) with system fallbacks; tiny labels use ExtraBold for legibility.

@@ -13,11 +13,11 @@ const OUT=process.argv[2]||'/tmp/claude-0/s/264835120023/scratchpad';
   const st=()=>p.evaluate(()=>({mode:__g.mode,held:__g.held&&__g.held.id,health:+__g.health.toFixed(2),stats:__g.stats}));
   const pickTool=async(i)=>{ // open right drawer by tapping tab, tap tile i
     await click(470,150);await p.waitForTimeout(500);
-    const col=i%3,row=Math.floor(i/3);await click(296+4+col*58+28,50+24+row*45+20);await p.waitForTimeout(500);};
+    const col=i%4,row=Math.floor(i/4);await click(286+3+col*47+22,60+24+row*42+20);await p.waitForTimeout(500);};
   const pickBling=async(page,i)=>{
     await click(10,150);await p.waitForTimeout(500);
-    if(page){await click(138,62);await p.waitForTimeout(100);}
-    const col=i%3,row=Math.floor(i/3);await click(4+col*58+28,50+24+row*45+20);await p.waitForTimeout(500);};
+    if(page){await click(145,72);await p.waitForTimeout(100);}
+    const col=i%4,row=Math.floor(i/4);await click(3+col*47+22,60+24+row*42+20);await p.waitForTimeout(500);};
   await p.mouse.click(480,270);await p.waitForTimeout(300);await click(240,150);await p.waitForTimeout(200);
   // force a known patient: seed by building then editing
   await p.evaluate(()=>{});
