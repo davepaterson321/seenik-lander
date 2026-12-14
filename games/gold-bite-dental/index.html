@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Gold Bite Dental</title>
 <meta name="claude:search" content="A pixel-art dentist game. Each customer arrives with a grubby mouth full of plaque, tartar, cavities, rotten and missing teeth, plus a few wishes like gold teeth, Dracula fangs, gems or braces. Pull out the tool drawer and the bling drawer, scrub, scale, drill, fill, pull teeth with pliers, fit replacements, then press done for a thumbs up or down. Touch or mouse. Similar to dentist simulators and VR tooth-fixing games.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#120a1a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
@@ -44,9 +44,9 @@ const FONT={};
  "0:111101101101111 1:010110010010111 2:110001010100111 3:110001010001110 4:101101111001001 5:111100110001110 6:011100111101111 7:111001010010010 8:111101111101111 9:111101111001110 "+
  ".:000000000000010 !:010010010000010 ?:110001010000010 ,:000000000010100 -:000000111000000 +:000010111010000 ::000010000010000 ':010010000000000 /:001001010100100 %:101001010100101 £:011010110010111 >:100010001010100 <:001010100010001 *:101010111010101").split(' ').forEach(s=>{FONT[s[0]]=s.slice(2);});
 function _txt(s,x,y,col,sc){ctx.fillStyle=col;for(let i=0;i<s.length;i++){const g=FONT[s[i]];if(g){for(let k=0;k<15;k++)if(g[k]==='1')ctx.fillRect(x+(k%3)*sc,y+((k/3)|0)*sc,sc,sc);}x+=4*sc;}}
-/* Real text (rounded friendly font) for anything meant to be read; pixel font only for big retro headings (scale > 1). */
-const FS=8,FSTACK='Nunito,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif';
-function setF(size,wt){ctx.font=((wt||600)>=700?800:700)+' '+size+'px '+FSTACK;}
+/* Real text (clean UI sans) for anything meant to be read; pixel font only for big retro headings (scale > 1). */
+const FS=8,FSTACK='Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+function setF(size,wt){ctx.font=((wt||600)>=700?700:600)+' '+(size*0.94).toFixed(2)+'px '+FSTACK;}
 function fitF(s,maxw,size,wt){let z=size;setF(z,wt);while(z>5&&ctx.measureText(fixc(s)).width>maxw){z-=0.5;setF(z,wt);}return z;}
 function ftx(s,x,y,col,size,wt,al,sh){s=fixc(s);setF(size||FS,wt);ctx.textBaseline='middle';ctx.textAlign=al==='c'?'center':al==='r'?'right':'left';const yy=y+2.5;if(sh){ctx.fillStyle=sh;ctx.fillText(s,x+0.6,yy+0.6);}ctx.fillStyle=col;ctx.fillText(s,x,yy);ctx.textAlign='left';}
 const ptw=(s,sc)=>String(s).length*4*(sc||1)-(sc||1);
@@ -297,7 +297,7 @@ function paintTooth(st,cvs,tm){
     if(st.gloss>0.4&&x>=hl&&x<=hl+1&&t>0.16&&t<0.58&&look!=='rainbow')col=st.gloss>0.75?[255,255,255]:ramp[0];
     if(L){
      const s=L.sn[i];if(s>20){col=mix(col,STAINC,Math.min(1,s/255)*0.85);sn+=s/255;}
-     if(cav)for(const q of cav){const d=Math.hypot(x+0.5-q.x,y+0.5-q.y),rr=q.r*(0.85+0.3*hash(x,y,17));if(d<rr){
+     if(cav)for(const q of cav){if(q.hid&&q.state==='decay')continue;const d=Math.hypot(x+0.5-q.x,y+0.5-q.y),rr=q.r*(0.85+0.3*hash(x,y,17));if(d<rr){
        if(q.state==='decay')col=mix(d<rr*0.5?CAV2:CAV1,HOLE,1-q.hp);
        else if(q.state==='hole')col=d<rr-1?HOLE:HOLER;
        else col=d<rr-1?FILL1:FILL2;}}
@@ -306,7 +306,7 @@ function paintTooth(st,cvs,tm){
      const a=L.ta[i];if(a>30){const n=hash(x,y,11);col=n<0.4?TA2:n>0.82?TA3:TA1;sa+=a/255;}
      const f=L.fo[i];if(f>30){const n=hash(x>>1,y>>1,13);col=n<0.28?FO2:FO1;sf+=f/255;}
     }
-    if(webMap&&webMap[i])col=mix(col,[250,250,255],0.92);else if(cav)for(const q of cav){const d=Math.hypot(x+0.5-q.x,y+0.5-q.y),rr=q.r*(0.85+0.3*hash(x,y,17));if(d<rr){
+    if(webMap&&webMap[i])col=mix(col,[250,250,255],0.92);else if(cav)for(const q of cav){if(q.hid&&q.state==='decay')continue;const d=Math.hypot(x+0.5-q.x,y+0.5-q.y),rr=q.r*(0.85+0.3*hash(x,y,17));if(d<rr){
        if(q.state==='decay')col=mix(d<rr*0.5?CAV2:CAV1,HOLE,1-q.hp);
        else if(q.state==='hole')col=d<rr-1?HOLE:HOLER;
        else col=d<rr-1?FILL1:FILL2;}}
@@ -342,6 +342,7 @@ function ln(c,x0,y0,x1,y1,col){c.fillStyle=col;const n=Math.max(Math.abs(x1-x0),
 function rc(c,col,x,y,w,h){c.fillStyle=col;c.fillRect(x,y,w,h);}
 function makeIcons(){
  ICON.mag=ico(c=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const d=Math.hypot(x-6.5,y-6.5);if(d<5.8&&d>3.9)rc(c,'#e5e7eb',x,y,1,1);else if(d<=3.9)rc(c,d<2.6&&x<6&&y<6?'#ffffff':'#bfe8ff',x,y,1,1);}ln(c,10,10,14,14,'#8a5a2a');ln(c,11,10,15,14,'#6a3d14');ln(c,10,11,14,15,'#6a3d14');rc(c,'#5a6270',9,9,1,1);});
+ICON.xray=ico(c=>{rc(c,'#0b1f2e',0,1,16,14);rc(c,'#3b86b0',0,1,16,1);rc(c,'#3b86b0',0,14,16,1);rc(c,'#3b86b0',0,1,1,14);rc(c,'#3b86b0',15,1,1,14);rc(c,'#e4f5ff',4,3,8,5);rc(c,'#e4f5ff',5,8,2,5);rc(c,'#e4f5ff',9,8,2,5);rc(c,'#ffffff',4,3,8,1);rc(c,'#3d7ea6',7,4,2,3);rc(c,'#3d7ea6',7,7,1,5);rc(c,'#14283a',6,10,1,1);});
  ICON.brush=ico(c=>{rc(c,'#3b82f6',6,0,4,10);rc(c,'#93c5fd',6,0,1,10);rc(c,'#1d4ed8',9,0,1,10);rc(c,'#fff',4,10,8,5);for(let i=0;i<4;i++)rc(c,'#9ec5f8',5+i*2,10,1,5);rc(c,'#60a5fa',4,14,8,1);});
  ICON.scaler=ico(c=>{rc(c,'#9ca3af',7,0,3,9);rc(c,'#e5e7eb',7,0,1,9);rc(c,'#cbd5e1',8,9,1,7);rc(c,'#e5e7eb',7,13,1,1);rc(c,'#e5e7eb',6,12,1,1);});
  ICON.polish=ico(c=>{rc(c,'#6b7280',6,0,4,7);rc(c,'#374151',5,7,6,2);rc(c,'#f472b6',4,9,8,6);rc(c,'#fbcfe8',5,9,1,6);rc(c,'#be185d',4,14,8,1);});
@@ -362,7 +363,7 @@ function makeIcons(){
  ICON.whiten=ico(c=>{rc(c,'#e5e7eb',5,1,6,3);rc(c,'#6b7280',6,0,4,1);rc(c,'#38bdf8',5,4,6,9);rc(c,'#bae6fd',5,4,1,9);rc(c,'#fff',8,6,2,2);rc(c,'#0369a1',5,13,6,1);rc(c,'#fff',2,10,1,1);rc(c,'#fff',13,8,1,1);});
  ICON.clean=ico(c=>{const st={w:12,H:16,h:16,upper:true,kind:'white',pt:0,yel:0,gloss:1};paintTooth(st,c.canvas,0);rc(c,'#fff',13,2,1,3);rc(c,'#fff',12,3,3,1);});
 }
-const HOT={mag:[8,15],brush:[8,15],scaler:[8,15],polish:[8,15],rinse:[8,15],drill:[8,15],fill:[8,15],pliers:[8,15],tweez:[8,15]};
+const HOT={mag:[8,15],brush:[8,15],scaler:[8,15],polish:[8,15],rinse:[8,15],drill:[8,15],fill:[8,15],pliers:[8,15],tweez:[8,15],xray:[8,8]};
 
 /* ---------- item definitions ---------- */
 const TOOLS=[
@@ -374,7 +375,8 @@ const TOOLS=[
  {id:'drill',name:'DRILL',hint:'DRILL - HOLD ON A PURPLE CAVITY'},
  {id:'fill',name:'FILLING',hint:'FILLING - TAP A DRILLED HOLE'},
  {id:'pliers',name:'PLIERS',hint:'PLIERS - WIGGLE SIDEWAYS, THEN PULL OUT'},
- {id:'tweez',name:'TWEEZERS',hint:'TWEEZERS - TAP BLING TO PEEL IT OFF'}];
+ {id:'tweez',name:'TWEEZERS',hint:'TWEEZERS - TAP BLING TO PEEL IT OFF'},
+ {id:'xray',name:'X-RAY',hint:'X-RAY - SCAN OVER TEETH TO SEE HIDDEN DECAY'}];
 const TEETHITEMS=[
  {id:'implant',cat:'implant',kind:'',name:'IMPLANT',hint:'IMPLANT POST - TAP AN EMPTY SOCKET FIRST, THEN FIT A TOOTH ON TOP'},
  {id:'t_white',cat:'tooth',kind:'white',name:'WHITE',hint:'WHITE TOOTH - TAP AN EMPTY GAP'},
@@ -419,6 +421,7 @@ const WISH={
  star:{txt:'STAR STICKER',ic:'starS',test:()=>T.some(t=>t.present&&t.sticker==='star')},
  heart:{txt:'HEART STICKER',ic:'heartS',test:()=>T.some(t=>t.present&&t.sticker==='heart')},
  braces:{txt:'BRACES (4+)',ic:'braces',test:()=>cntProp('braces')>=4},
+ ache:{txt:'TOOTHACHE GONE',ic:'xray',test:()=>hiddenLeft()===0},
  white:{txt:'WHITER SMILE',ic:'clean',test:()=>{const n=T.filter(t=>t.present&&t.kind==='natural'&&!t.crown);return n.every(t=>t.yel<=0.12);}}
 };
 
@@ -476,6 +479,7 @@ function faceMood(){
  if(tr==='picky'&&extras>=1)return 'worried';
  if(tr==='easy'&&extras>=4)return 'worried';
  if(tr==='artsy'&&extras>=1)return 'happy';
+ if(visit!=='cosmetic'&&hiddenLeft()>0)return 'worried';
  if(patience<=2)return 'worried';
  return 'neutral';
 }
@@ -506,9 +510,14 @@ function mkDirt(t,heavy,e){
  if(Math.random()<0.24*e){const bx=R(7,t.w-7),by=R(4,t.len*0.45);blob(L.sl,t,bx,gyOf(t,by),R(5,9),255);for(let d=RI(1,3);d>0;d--)drip(L.sl,t,bx+R(-6,6),gyOf(t,by),RI(8,16),255);}
  t.L=L;
 }
-function resetSlot(t){t.rot=false;t.chip=null;t.crown=null;t.cav=[];t.L=null;t.gem=null;t.sticker=null;t.braces=null;t.web=null;t.loose=0;t.ox=t.oy=0;t.dirt=0;}
+function resetSlot(t){t.abs=null;t.rot=false;t.chip=null;t.crown=null;t.cav=[];t.L=null;t.gem=null;t.sticker=null;t.braces=null;t.web=null;t.loose=0;t.ox=t.oy=0;t.dirt=0;}
 function placeTooth(t,kind){resetSlot(t);t.post=true;t.rc=null;t.rinse=0;t.shine=0;t.present=true;t.kind=kind;t.yel=0;t.gloss=1;t.anim=!!GLINT[kind];shapeMask(t);t.dirty=true;}
 
+let hidTotal=0,visit='cosmetic';
+const hidBad=t=>t.present&&t.kind==='natural'&&!t.crown&&(!!t.abs||t.cav.some(q=>q.hid&&q.state!=='filled'));
+const hiddenLeft=()=>T.filter(hidBad).length;
+function sideName(t){const i=T.indexOf(t),k=i%8;return (t.upper?'upper ':'lower ')+(t.xc<240?'left':'right')+(k<=1||k>=6?' back':k===3||k===4?' front':'')+' tooth';}
+function symptom(){const L=T.filter(hidBad);if(!L.length)return null;const t=L[0],nm=sideName(t);return (t.abs?'My '+nm+' throbs and my face is puffy':'My '+nm+' twinges with cold drinks')+(L.length>1?' (+'+(L.length-1)+' more)':'');}
 function newPatient(){
  patientNo++;ouch=0;act=null;patience=4;pulledBad=0;pulledOk=0;devPaid=0;extras=0;prevExtras=0;bubbles=[];rings=[];nurse=null;nurseMode=false;walkT=0;bubTalk=null;menuOpen=false;heartFlash=0;evaluate.quiet=true;
  const prev=persona;persona=pick(PERSONAS.filter(p=>p!==prev));
@@ -524,9 +533,13 @@ function newPatient(){
  const early=0.55+0.45*Math.min(1,(patientNo-1)/3);
  for(const t of T){if(!t.present)continue;if(!t.rot)mkDirt(t,hard*0.03,early);if(Math.random()<0.17*early)t.web={side:Math.random()<0.5?-1:1,spider:Math.random()<0.6};}
  for(const t of cavTeeth){const m=RI(1,2);for(let j=0;j<m;j++)t.cav.push({x:RI(7,t.w-8),y:gyOf(t,RI(Math.round(t.len*0.3),Math.round(t.len*0.7))),r:RI(4,6),hp:1,state:'decay'});}
+ // hidden problems (found with the X-ray)
+ visit=patientNo<2?'cosmetic':pick(['ache','ache','both','cosmetic','cosmetic']);hidTotal=0;
+ if(visit!=='cosmetic'){const pool=shuffle(T.filter(t=>t.present&&!t.rot&&!t.chip&&!t.cav.length));const n=Math.min(pool.length,patientNo>3&&Math.random()<0.4?2:1);
+  for(let i=0;i<n;i++){const t=pool[i];if(Math.random()<0.55)t.cav.push({x:Math.round(t.w/2+R(-3,3)),y:gyOf(t,Math.round(t.len*R(0.35,0.6))),r:5,hp:1,state:'decay',hid:true,found:false});else t.abs={found:false};hidTotal++;}}
  // wishes
  const nW=Math.min(3,1+Math.floor((patientNo-1)/3)+(Math.random()<0.4?1:0));
- wishes=shuffle(persona.pool.slice()).slice(0,nW).map(id=>({id,done:false}));
+ wishes=(hidTotal?[{id:'ache',done:false}]:[]).concat(shuffle(persona.pool.slice()).slice(0,visit==='ache'?0:visit==='both'?1:nW).map(id=>({id,done:false})));
  for(const t of T){t.anim=false;}
  T.forEach(t=>{if(t.present)paintTooth(t,t.cv,time);t.dirty=false;});
  evaluate();initPen=Math.max(4,statCache.pen);
@@ -546,7 +559,7 @@ const ROOTC=[[240,226,194],[224,206,168],[198,178,140],[138,110,84]];
 function paintRoots(t){
  const w=t.w,h=RL+(t.i===2||t.i===5?4:0),c=mkc(w,h),x2=c.getContext('2d'),img=x2.createImageData(w,h),D=img.data;
  const molar=t.i===0||t.i===7||t.i===1||t.i===6&&false,two=(t.i===0||t.i===7||t.i===1||t.i===6);
- const col=t.rot?ROOTC.map(q=>mix(q,[70,76,40],0.6)):ROOTC;
+ const col=t.rot?ROOTC.map(q=>mix(q,[70,76,40],0.6)):t.abs?ROOTC.map(q=>mix(q,[205,110,110],0.22)):ROOTC;
  for(let y=0;y<h;y++){
   const d=t.upper?h-1-y:y,f=d/h;        /* d = distance from the crown, 0..1 */
   let spans;
@@ -607,7 +620,7 @@ function evaluate(){
   if(!t.present){pen+=1.4;gaps++;continue;}
   rn++;rs+=t.rinse||0;
   const nat=t.kind==='natural'&&!t.crown;
-  if(nat){if(t.rot){pen+=1.2;bad++;}if(t.chip){pen+=1;bad++;}for(const q of t.cav)if(q.state!=='filled'){pen+=0.7;cav++;}}
+  if(nat){if(t.rot){pen+=1.2;bad++;}if(t.chip){pen+=1;bad++;}if(t.abs){pen+=1.2;bad++;}for(const q of t.cav)if(q.state!=='filled'){pen+=0.7;cav++;}}
   if(t.dirt>0.02){pen+=Math.min(1,t.dirt*3)*0.8;dirty++;}
   if(t.web&&nat){pen+=0.6;dirty++;}
  }
@@ -710,12 +723,14 @@ function contTool(dt){
   sfx('drill',90);
   if(t.kind!=='natural'||t.crown){act.drillT=0;if(!act.hintT||time-act.hintT>1.5){act.hintT=time;floatT(x,y-8,'Nope!','#ff8080');shake(t);}return;}
   if(t.rot){if(!act.hintT||time-act.hintT>1.8){act.hintT=time;floatT(x,y-8,'Too rotten - pull it!','#ffb050');}return;}
+  if(t.abs){if(!act.hintT||time-act.hintT>1.8){act.hintT=time;floatT(x,y-8,t.abs.found?'Infection in the root - pull it!':'Something is wrong - X-ray it','#ffb050');}return;}
   t.shake=0.1;
   const lx=x-t.x,ly=y-t.y;
-  let spot=null;for(const q of t.cav)if(q.state==='decay'&&Math.hypot(lx-q.x,ly-q.y)<q.r+10){spot=q;break;}
+  let spot=null;for(const q of t.cav)if(q.state==='decay'&&!(q.hid&&!q.found)&&Math.hypot(lx-q.x,ly-q.y)<q.r+10){spot=q;break;}
   if(spot){spot.hp=Math.max(0,spot.hp-dt*0.7);t.dirty=true;act.drillT=0;soil(t);if(Math.random()<0.7)bits(x,y,2,['#ffe9a0','#fff','#a09090'],90,200);
    if(spot.hp<=0){spot.state='hole';sparkle(x,y,5,'#ffffff');sfx('pop');floatT(x,y-8,'Drilled!','#7dd3fc');}}
   else{
+   if(t.cav.some(q=>q.hid&&!q.found&&q.state==='decay')){if(!act.hintT||time-act.hintT>1.8){act.hintT=time;floatT(x,y-8,'Not sure - try the X-ray','#ffb050');}return;}
    let onHole=false;for(const q of t.cav)if(q.state!=='decay'&&Math.hypot(lx-q.x,ly-q.y)<q.r+2)onHole=true;
    if(!onHole){act.drillT=(act.drillT||0)+dt;if(act.drillT>0.7){act.drillT=0;t.cav.push({x:clamp(Math.round(lx),5,t.w-6),y:clamp(Math.round(ly),5,t.H-6),r:3,hp:0,state:'hole'});t.dirty=true;ouch++;soil(t);setMood('ouch',1.2);floatT(x,y-8,'Ouch! Healthy tooth!','#ff6060');sfx('bad');if(ouch%2===0)loseHeart('Ow! That tooth was fine!');}}
   }
@@ -725,7 +740,7 @@ function contTool(dt){
   if(t.yel>0){t.yel=Math.max(0,t.yel-dt*0.5);t.dirty=true;soil(t);sfx('polish',160);if(Math.random()<0.4)P(x+R(-8,8),y+R(-8,8),0,R(-20,-8),0.5,'#bfe8ff',2,0);if(t.yel===0){sparkle(t.xc,t.y+t.H/2,8,'#bfe8ff');sfx('ting');floatT(t.xc,t.y,'White!','#bfe8ff');}}
  }
 }
-function looseNeed(t){return t.rot?24:t.chip?45:t.kind!=='natural'?60:70;}
+function looseNeed(t){return t.rot||t.abs?24:t.chip?45:t.kind!=='natural'?60:70;}
 function extractTooth(t){
  paintTooth(t,t.cv,time);
  const hr=hasRoots(t);if(hr&&(!t.rc||t.rcRot!==!!t.rot))paintRoots(t);
@@ -733,12 +748,12 @@ function extractTooth(t){
  if(hr){fx.drawImage(t.rc,0,t.upper?0:t.H);fx.drawImage(t.cv,0,t.upper?rh:0);}else fx.drawImage(t.cv,0,0);
  const hadPost=t.kind!=='natural';
  flyers.push({cv:fl,x:t.x+t.ox,y:t.y+t.oy-(t.upper?rh:0),vx:R(-40,40),vy:t.upper?-60:-150,l:1.1,L:1.1});
- const savable=t.kind==='natural'&&!t.crown&&!t.rot&&!t.chip;
+ const wasAbs=!!t.abs,savable=t.kind==='natural'&&!t.crown&&!t.rot&&!t.chip&&!wasAbs;
  const gy=t.upper?t.y+6:t.y+t.H-6;
  resetSlot(t);t.present=false;t.post=hadPost;t.rc=null;t.dirty=true;soil(t);
  sparkle(t.xc,gy,8,'#ffb3c6');sfx('pop');
  if(savable){pulledBad++;setMood('ouch',1);floatT(t.xc,gy-6,'Ouch! It could be saved!','#ff7070');loseHeart(pick(['Hey! That tooth was fine!','You could have fixed that!','Why did you pull that one?!']));}
- else{pulledOk++;floatT(t.xc,gy-6,'Pop!','#fff');}
+ else{pulledOk++;floatT(t.xc,gy-6,wasAbs?'Infection gone!':'Pop!',wasAbs?'#9bffbc':'#fff');}
 }
 function applyItem(x,y){
  const it=ITEM[held.id];const t=toothAt(x,y,6);
@@ -757,6 +772,8 @@ function applyItem(x,y){
    if(!t.present){shake(t);say('Needs a tooth first','#ffb050');return;}
    if(t.kind!=='natural'){shake(t);say('Already a fancy tooth','#ffb050');return;}
    if(t.crown){shake(t);say('Already crowned','#ffb050');return;}
+   if(t.abs){shake(t);say('Infection is in the root - it needs pulling','#ffb050');return;}
+   if(t.cav.some(q=>q.hid&&q.state!=='filled')){shake(t);say('Deal with the hidden decay first','#ffb050');return;}
    t.crown=it.kind;t.L=null;t.web=null;t.dirt=0;t.anim=true;soil(t);shapeMask(t);t.dirty=true;sparkle(t.xc,t.y+t.H/2,8,'#fff6a0');sfx('ting');floatT(t.xc,t.y+4,'Crowned!','#fff6a0');break;
   case'gem':case'sticker':{
    if(!t.present){shake(t);say('Needs a tooth first','#ffb050');return;}
@@ -794,7 +811,7 @@ function fillTap(x,y){
 
 /* ---------- dental nurse ---------- */
 const TOOTHNAME=['back molar','premolar','canine','front tooth','front tooth','canine','premolar','back molar'];
-const DX={plaque:'Sticky plaque',tartar:'Hard tartar',stain:'Stubborn stains',slime:'Slime',foam:'Leftover foam',web:'Cobweb',cavity:'Cavity (decay)',hole:'Drilled hole to fill',rot:'Rotten - cannot be saved',chip:'Chipped',gap:'Missing tooth',yellow:'Discoloured (yellow)'};
+const DX={plaque:'Sticky plaque',tartar:'Hard tartar',stain:'Stubborn stains',slime:'Slime',foam:'Leftover foam',web:'Cobweb',cavity:'Cavity (decay)',hole:'Drilled hole to fill',deep:'Hidden decay (X-ray)',abscess:'Root infection (X-ray)',rot:'Rotten - cannot be saved',chip:'Chipped',gap:'Missing tooth',yellow:'Discoloured (yellow)'};
 const NOTNAT=t=>t.present&&(t.kind!=='natural'||!!t.crown);
 /* [problem, step key, icon, full text, short text, done test] */
 const STEPORD=[
@@ -807,6 +824,11 @@ const STEPORD=[
  ['cavity','drill','drill','Drill out the soft spot','Drill the spot',t=>t.cav.every(q=>q.state!=='decay')],
  ['cavity','fill','fill','Fill the hole with a Filling','Fill the hole',t=>t.cav.every(q=>q.state==='filled')],
  ['hole','fill','fill','Fill the hole with a Filling','Fill the hole',t=>t.cav.every(q=>q.state==='filled')],
+ ['deep','drill','drill','Drill out the hidden decay','Drill the decay',t=>t.cav.every(q=>!q.hid||q.state!=='decay')],
+ ['deep','fill','fill','Fill the hole with a Filling','Fill the hole',t=>t.cav.every(q=>q.state==='filled'||!q.hid)],
+ ['abscess','pull','pliers','Pull the infected tooth out','Pull tooth out',t=>!t.present||NOTNAT(t)],
+ ['abscess','post','implant','Fit an implant post in the socket','Fit implant post',t=>!!t.post],
+ ['abscess','new','t_white','Fit a new tooth on the post','Fit new tooth',NOTNAT],
  ['rot','pull','pliers','Wiggle and pull it out with the Pliers','Pull tooth out',t=>!t.present||NOTNAT(t)],
  ['rot','post','implant','Fit an implant post in the socket','Fit implant post',t=>!!t.post||(t.present&&!!t.crown)],
  ['rot','new','t_white','Fit a new tooth on the post','Fit new tooth',NOTNAT],
@@ -824,6 +846,8 @@ function buildNurse(t){
  if(!t.present)tip='Choose a new tooth from the Bling drawer.';
  else if(nat&&!t.rot)tip='Please do not pull this one - it can be saved!';
  else if(!nat)tip='This is a fancy tooth - no repairs needed.';
+ if(!dx.length&&nat&&wishes.some(w=>w.id==='ache'&&!w.done)){dx.push('Looks fine outside');tip='Toothache? Scan it with the X-ray.';}
+ if(ids.indexOf('abscess')>=0)tip='The infection is in the root - it must come out.';
  if(!dx.length)dx.push(t.present?'Looks healthy!':'Missing tooth');
  return {t,name:nm,dx,steps,tip,l:0,cheered:false};
 }
@@ -876,7 +900,7 @@ function onDown(x,y){
  if(nurseMode){const t=toothAt(x,y,8);if(t)openNurse(t);else{nurseMode=false;sfx('soft');}return;}
  if(drawers.R.open>0.3||drawers.L.open>0.3){closeDrawers();return;}
  if(!held){say('Pick a tool from the drawers!','#ffb050');return;}
- if(held.id==='mag')return;
+ if(held.id==='mag'||held.id==='xray')return;
  beginAct(x,y);
 }
 function beginAct(x,y){
@@ -952,6 +976,7 @@ function buildBill(){
  const cr=present.filter(t=>t.crown);if(cr.length)add('Crowns x'+cr.length,cr.reduce((s,t)=>s+(t.crown==='gold'?25:15),0));
  const gs=present.filter(t=>t.gem).length+present.filter(t=>t.sticker).length;if(gs)add('Gems and stickers x'+gs,gs*4);
  const br=present.filter(t=>t.braces).length;if(br)add('Braces x'+br,br*3);
+ const hd=hidTotal-hiddenLeft();if(hd>0)add('Hidden problems fixed x'+hd,hd*15);
  const wd=wishes.filter(w=>w.done).length;if(wd)add('Wishes granted x'+wd,wd*10);
  if(rinseAvg>=0.95)add('Fresh rinse bonus',10);
  const fl=persona.trait==='artsy'?Math.min(6,extras*2):0;if(fl)add('Artistic flair',fl*2);
@@ -974,12 +999,13 @@ function finish(walk){
  const hints=[];
  if(walk)hints.push('The patient lost patience and walked out.');
  if(statCache.gaps)hints.push('A tooth is missing!');
+  if(hiddenLeft())hints.push('The toothache is still there! Use the X-ray.');
  if(pulledBad)hints.push('Good teeth were pulled - try repairing them instead.');
  if(rinseAvg<0.9)hints.push('Rinse every tooth with Water for full marks!');
  if(statCache.bad)hints.push('A bad tooth is still there.');
  if(statCache.cav)hints.push('Cavities need fixing.');
  if(statCache.dirty)hints.push('Still a bit grubby.');
- wishes.forEach(w=>{if(!w.done)hints.push('They wanted: '+WISH[w.id].txt);});
+ wishes.forEach(w=>{if(!w.done&&w.id!=='ache')hints.push('They wanted: '+WISH[w.id].txt);});
  result={t:0,score,stars,up,pay,wd,wt,hints:hints.slice(0,2),line:walk?'I am never coming back!':up?persona.ok:persona.no,bill:bill.L,walk:!!walk};
  walkT=0;mode='result';nurse=null;menuOpen=false;setMood(up?'happy':'sad',99);sfx(up?'win':'lose');
 }
@@ -1073,6 +1099,9 @@ function drawStage(){
  for(let row=0;row<2;row++)for(let i=0;i<7;i++){const a=T[row*8+i],b=T[row*8+i+1];if(!a.present||!b.present||!a.braces||!b.braces)continue;
   const pa=anchor(a),pb=anchor(b);ctx.fillStyle='#8a94a2';ctx.fillRect(Math.round(pa.x+3),Math.round(pa.y),Math.round(pb.x-pa.x-6),1);ctx.fillStyle='#dde3ea';ctx.fillRect(Math.round(pa.x+3),Math.round(pa.y)-1,Math.round(pb.x-pa.x-6),1);}
  // target highlights
+ if(mode==='play'){for(const t of T){if(!t.present||!hidBad(t))continue;if(!(t.abs?t.abs.found:t.cav.some(q=>q.hid&&q.found&&q.state==='decay')))continue;
+   const a=0.55+0.45*Math.sin(time*5);ctx.save();ctx.strokeStyle='rgba(255,80,80,'+a.toFixed(2)+')';ctx.lineWidth=1.2;ctx.setLineDash([3,2]);ctx.strokeRect(t.x+t.ox+0.5,t.y+t.oy+0.5,t.w-1,t.H-1);ctx.restore();
+   const bx=Math.round(t.xc+t.ox),by=Math.round(t.upper?t.y+t.H+t.oy+5:t.y+t.oy-5);ctx.fillStyle='#e02828';ctx.beginPath();ctx.arc(bx,by,4.5,0,6.2832);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(bx-0.5,by-2.5,1.4,3.2);ctx.fillRect(bx-0.5,by+1.3,1.4,1.2);}}
  if(mode==='play'&&held&&held.type==='item'){
   const it=ITEM[held.id];
   for(const t of T){
@@ -1123,8 +1152,9 @@ function drawHUD(){
  ftx(persona.title,52,10,'#6a2a8a',9,700);
  const nw=tw(persona.title,1,9,700);
  rrect(52+nw+6,6,tw(ti.t,1,7,700)+8,9,ti.c);ftx(ti.t,52+nw+10,10.5,'#3a1a40',7,700);
- const line=bubTalk&&bubTalk.l>0?bubTalk:{s:persona.hi,c:'#8a6a5a'};
- ftx(line.s,52+nw+tw(ti.t,1,7,700)+22,10,line.c,8,600);
+ const hasAche=wishes.some(w=>w.id==='ache'),achDone=hasAche&&wishes.find(w=>w.id==='ache').done;
+ const line=bubTalk&&bubTalk.l>0?bubTalk:hasAche?(achDone?{s:'The pain has gone!',c:'#14803a'}:{s:symptom()||'It still hurts!',c:'#a02a2a'}):{s:persona.hi,c:'#8a6a5a'};
+ const lx0=52+nw+tw(ti.t,1,7,700)+22;ftx(line.s,lx0,10,line.c,fitF(line.s,404-lx0,8,600),600);
  for(let i=0;i<wishes.length;i++){
   const w=wishes[i],d=WISH[w.id],x=50+i*121,y=18,cw=117;
   rrect(x,y,cw,21,w.done?'#2a8a3a':'#8a6a3a');rrect(x+1,y+1,cw-2,19,w.done?'#c9f5c2':'#f0dcb0');
@@ -1244,7 +1274,7 @@ function drawNurseUI(dt){
 }
 /* close-up window: shows the tool at work so a finger on the screen never hides it */
 function drawPip(){
- if(mode!=='play'||!held||held.id==='mag'||!ptr.down||!act||menuOpen||keyOpen)return;
+ if(mode!=='play'||!held||held.id==='mag'||held.id==='xray'||!ptr.down||!act||menuOpen||keyOpen)return;
  if(ptr.type!=='touch'&&!window.__forcePip)return;
  const rw=46,rh=36,bw=100,bh=78,bs=S;
  if(!drawPip.buf||drawPip.buf.width!==rw*bs)drawPip.buf=mkc(rw*bs,rh*bs);
@@ -1320,9 +1350,11 @@ const PROBS={
  rot:{n:'ROTTEN',sw:[60,70,34],tools:['pliers','crownG'],join:'OR'},
  chip:{n:'CHIPPED',sw:[255,255,255],tools:['pliers','crownG'],join:'OR',notch:1},
  gap:{n:'GAP',sw:[90,20,44],tools:['implant','t_white'],join:'>'},
- yellow:{n:'YELLOW',sw:YEL,tools:['whiten']}
+ yellow:{n:'YELLOW',sw:YEL,tools:['whiten']},
+ deep:{n:'HIDDEN DECAY',sw:[40,70,110],tools:['xray','drill','fill'],join:'>'},
+ abscess:{n:'ROOT INFECTION',sw:[170,50,60],tools:['xray','pliers','implant','t_white'],join:'>'}
 };
-const PROB_ORDER=['plaque','tartar','stain','slime','foam','web','cavity','hole','rot','chip','gap','yellow'];
+const PROB_ORDER=['plaque','tartar','stain','slime','foam','web','cavity','hole','rot','chip','gap','yellow','deep','abscess'];
 function cntA(a,thr){let n=0;for(let i=0;i<a.length;i++)if(a[i]>thr)n++;return n;}
 function diagnose(t){
  const out=[];
@@ -1330,7 +1362,8 @@ function diagnose(t){
  const nat=t.kind==='natural'&&!t.crown;
  if(nat&&t.rot)out.push('rot');
  if(nat&&t.chip)out.push('chip');
- if(nat&&!t.rot){if(t.cav.some(q=>q.state==='decay'))out.push('cavity');if(t.cav.some(q=>q.state==='hole'))out.push('hole');}
+ if(nat&&!t.rot){if(t.cav.some(q=>q.state==='decay'&&!q.hid))out.push('cavity');if(t.cav.some(q=>q.state==='hole'))out.push('hole');if(t.cav.some(q=>q.hid&&q.found&&q.state==='decay'))out.push('deep');}
+ if(nat&&t.abs&&t.abs.found)out.push('abscess');
  if(nat&&t.web)out.push('web');
  if(t.L&&nat&&!t.rot){const L=t.L;if(cntA(L.pl,30)>=4)out.push('plaque');if(cntA(L.ta,30)>=3)out.push('tartar');if(cntA(L.sl,30)>=3)out.push('slime');if(cntA(L.sn,30)>=10)out.push('stain');if(cntA(L.fo,30)>=6)out.push('foam');}
  if(nat&&!t.rot&&t.yel>0.15)out.push('yellow');
@@ -1369,10 +1402,11 @@ function drawLens(){
  const t=toothAt(cx,cy,0);if(!t){ftx('Hover over a tooth',cx,cy+r+10,'#fff',7.5,600,'c','#000');return;}
  ctx.strokeStyle='#ffe27a';ctx.lineWidth=1.2;ctx.strokeRect(Math.round(t.x+t.ox)+0.5,Math.round(t.y+t.oy)+0.5,t.w-1,t.H-1);
  let ids=diagnose(t);const ok=!ids.length;if(ok)ids=['ok'];
+ const okTxt=(t.present&&t.kind==='natural'&&!t.crown&&wishes.some(w=>w.id==='ache'&&!w.done))?'Looks fine - try the X-ray':'Looks great!';
  ids=ids.slice(0,5);
  const rows=[];
  for(const id of ids){
-  if(id==='ok'){rows.push({id,w:tw('Looks great!',1,9,700)+8});continue;}
+  if(id==='ok'){rows.push({id,w:tw(okTxt,1,9,700)+8});continue;}
   const d=PROBS[id];rows.push({id,w:tw(d.n,1,9,700)+18+iconRowW(d)});
  }
  const cw=Math.max(...rows.map(q=>q.w))+10,ch=rows.length*23+8;
@@ -1380,18 +1414,81 @@ function drawLens(){
  const by=clamp(cy-ch/2,60,H-ch-16);
  rrect(bx-1,by-1,cw+2,ch+2,'#3a2146');rrect(bx,by,cw,ch,'#fff4d6');
  rows.forEach((q,i)=>{const y=by+4+i*23;
-  if(q.id==='ok'){ftx('Looks great!',bx+6,y+6,'#14803a',9,700);return;}
+  if(q.id==='ok'){ftx(okTxt,bx+6,y+6,'#14803a',9,700);return;}
   const d=PROBS[q.id];ftx(d.n,bx+6,y+7,'#4a3020',9,700);iconRow(bx+6+tw(d.n,1,9,700)+8,y,d,'#8a2a8a');});
+}
+/* ---------- X-ray ---------- */
+function lensOn(id){return mode==='play'&&held&&held.id===id&&!keyOpen&&!nurseMode&&!menuOpen&&!(nurse&&hit(ptr.x,ptr.y,barRect()))&&drawers.R.open<0.3&&drawers.L.open<0.3;}
+function lensPos(){const touch=ptr.type==='touch';if(!ptr.seen||(touch&&!ptr.down))return null;return{x:Math.round(ptr.x),y:Math.round(ptr.y-(touch?46:0))};}
+function xrayKey(t){return [t.present?1:0,t.kind,t.rot?1:0,t.chip?t.chip.side+':'+t.chip.size.toFixed(2):'',t.crown||'',t.post?1:0,t.abs?1:0,t.cav.map(q=>q.state+q.x+','+q.y).join(';')].join('|');}
+function paintXray(t){
+ const key=xrayKey(t);if(t.xr&&t.xr.key===key)return t.xr;
+ const w=t.w,H=t.H,nat=t.present&&t.kind==='natural',hr=hasRoots(t);
+ if(hr&&(!t.rc||t.rcRot!==!!t.rot))paintRoots(t);
+ const rh=hr?t.rh:RL,c=mkc(w,H+rh),x2=c.getContext('2d'),img=x2.createImageData(w,H+rh),D=img.data;
+ const put=(x,y,q,a)=>{if(x<0||y<0||x>=w||y>=H+rh)return;const i=(y*w+x)*4;if(a==null||a>=1){D[i]=q[0];D[i+1]=q[1];D[i+2]=q[2];D[i+3]=255;}else{const o=D[i+3]/255,k=a;D[i]=D[i]*(1-k)+q[0]*k;D[i+1]=D[i+1]*(1-k)+q[1]*k;D[i+2]=D[i+2]*(1-k)+q[2]*k;D[i+3]=Math.max(D[i+3],255*k);}};
+ const cy0=t.upper?rh:0,two=(t.i===0||t.i===7||t.i===1||t.i===6);
+ const mk=(x,y)=>x>=0&&y>=0&&x<w&&y<H&&t.mask[y*w+x];
+ if(t.present){
+  const bright=!nat||!!t.crown;
+  for(let y=0;y<H;y++)for(let x=0;x<w;x++){if(!mk(x,y))continue;
+   const r=t.upper?y:H-1-y,edge=!mk(x-1,y)||!mk(x+1,y)||!mk(x,y-1)||!mk(x,y+1),n=hash(x,y,31);
+   let col=bright?[212,232,246]:[158,196,220];
+   if(edge)col=[240,250,255];
+   else if(nat&&!t.crown){const dx=(x+0.5-w/2)/(w*0.15),dy=(r-t.len*0.5)/(t.len*0.24);if(dx*dx+dy*dy<1)col=[58,96,126];}
+   if(t.rot&&nat&&!edge){col=n<0.55?[26,44,62]:[70,100,124];}
+   const j=(n-0.5)*14;put(x,y+cy0,[col[0]+j,col[1]+j,col[2]+j]);}
+  if(hr){const im=t.rc.getContext('2d').getImageData(0,0,w,rh).data,al=(x,y)=>x>=0&&y>=0&&x<w&&y<rh&&im[(y*w+x)*4+3]>0;
+   for(let yy=0;yy<rh;yy++)for(let x=0;x<w;x++){if(!al(x,yy))continue;
+    const d=t.upper?rh-1-yy:yy,edge=!al(x-1,yy)||!al(x+1,yy)||!al(x,yy-1)||!al(x,yy+1),n=hash(x,yy,33);
+    let col=edge?[225,242,252]:[140,178,202];
+    const cx=Math.abs(x+0.5-w/2)<0.9,c2=Math.abs(x+0.5-w*0.27)<0.9||Math.abs(x+0.5-w*0.73)<0.9;
+    if(!edge&&d>1&&d<rh-3&&(two&&d>=5?c2:cx))col=[48,82,108];
+    if(t.rot)col=n<0.5?[26,44,62]:[70,100,124];
+    const j=(n-0.5)*10;put(x,(t.upper?yy:H+yy),[col[0]+j,col[1]+j,col[2]+j]);}}
+  if(nat&&!t.crown)for(const q of t.cav){
+   const qy=q.y+cy0,rr=q.r*(q.state==='hole'?0.9:1.2),fill=q.state==='filled';
+   for(let y=Math.floor(qy-rr-1);y<=qy+rr+1;y++)for(let x=Math.floor(q.x-rr-1);x<=q.x+rr+1;x++){
+    const d=Math.hypot(x+0.5-q.x,y+0.5-qy),lim=rr*(0.8+0.4*hash(x,y,41));if(d<lim)put(x,y,fill?[252,254,255]:[12,26,40]);}}
+ }
+ if(t.post&&!nat){ // implant post
+  for(let yy=0;yy<rh-3;yy++){const sy=t.upper?rh-1-yy:H+yy,th=yy%3===1;for(let x=Math.floor(w/2)-1;x<=Math.floor(w/2);x++)put(x,sy,th?[150,176,198]:[240,248,255]);}
+  for(let yy=1;yy<=6;yy++){const sy=t.upper?rh-1+yy:H-yy;put(Math.floor(w/2)-1,sy,[240,248,255]);put(Math.floor(w/2),sy,[240,248,255]);}
+ }
+ if(t.abs&&nat){const tx=w/2,ty=t.upper?2:H+rh-3;
+  for(let y=Math.floor(ty-10);y<=ty+10;y++)for(let x=Math.floor(tx-10);x<=tx+10;x++){const d=Math.hypot(x+0.5-tx,y+0.5-ty);if(d<9){const a=(1-d/9)*0.95+0.15;put(x,y,[6,12,22],Math.min(1,a));}}}
+ x2.putImageData(img,0,0);
+ return (t.xr={key,cv:c,rh});
+}
+function drawXray(){
+ const p=lensPos();if(!p)return;const r=36,cx=p.x,cy=p.y;
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,6.2832);ctx.clip();
+ ctx.fillStyle='#1a4560';ctx.fillRect(cx-r,cy-r,r*2,r*2);
+ ctx.save();ctx.translate(cx,cy);ctx.scale(2,2);ctx.translate(-cx,-cy);ctx.imageSmoothingEnabled=false;
+ for(const t of T){if(!t.present&&!t.post)continue;const o=paintXray(t),y=t.upper?t.y+(t.oy||0)-o.rh:t.y+(t.oy||0);ctx.drawImage(o.cv,Math.round(t.x+(t.ox||0)),Math.round(y));}
+ ctx.restore();
+ ctx.fillStyle='rgba(0,0,0,0.13)';for(let y=cy-r;y<cy+r;y+=2)ctx.fillRect(cx-r,y,r*2,0.8);
+ const g=ctx.createRadialGradient(cx,cy,r*0.45,cx,cy,r);g.addColorStop(0,'rgba(40,140,200,0.08)');g.addColorStop(1,'rgba(0,10,20,0.55)');ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,r*2,r*2);
+ ctx.strokeStyle='rgba(160,225,255,0.4)';ctx.lineWidth=0.6;ctx.beginPath();ctx.moveTo(cx-6,cy);ctx.lineTo(cx+6,cy);ctx.moveTo(cx,cy-6);ctx.lineTo(cx,cy+6);ctx.stroke();
+ ctx.restore();
+ ctx.lineWidth=4;ctx.strokeStyle='#2b3440';ctx.beginPath();ctx.arc(cx,cy,r+2,0,6.2832);ctx.stroke();
+ ctx.lineWidth=1;ctx.strokeStyle='#8fb7d6';ctx.beginPath();ctx.arc(cx,cy,r+0.2,0,6.2832);ctx.stroke();
+ const lw=tw('X-RAY',1,7.5,700)+10;rrect(Math.round(cx-lw/2),cy+r+3,lw,10,'#2b3440');ftx('X-RAY',cx,cy+r+7.5,'#bfe8ff',7.5,700,'c');
+}
+function xrayFind(t,p){
+ if(!hidBad(t))return;
+ const hit_=(id,x,y,msg)=>{id.found=true;sfx('ting');sparkle(x,y,10,'#ff9a9a');floatT(x,y-6,msg,'#ffd0d0');setMood('worried',1.2);};
+ if(t.abs&&!t.abs.found){const rh=t.rh||RL,tx=t.x+t.w/2+(t.ox||0),ty=t.upper?t.y-rh+3:t.y+t.H+rh-3;if(Math.hypot(p.x-tx,p.y-ty)<13)hit_(t.abs,tx,ty,'Root infection!');}
+ for(const q of t.cav)if(q.hid&&!q.found&&q.state==='decay'){const qx=t.x+q.x+(t.ox||0),qy=t.y+q.y+(t.oy||0);if(Math.hypot(p.x-qx,p.y-qy)<13)hit_(q,qx,qy,'Hidden decay!');}
 }
 function drawKey(){
  ctx.fillStyle='rgba(10,4,16,0.82)';ctx.fillRect(0,46,W,H-46);
  rrect(13,49,454,210,'#ffd83a');rrect(14,50,452,208,'#2b1a3a');
  ftx('What each problem needs',240,57,'#ffe27a',13,700,'c','#000');
- ftx('Hold the magnifier over a tooth for a quick look, or tap the Nurse button for step-by-step help',240,75,'#c8b0e0',8.5,600,'c');
- PROB_ORDER.forEach((id,i)=>{const col=i<6?0:1,row=i%6,x=28+col*226,y=90+row*25,d=PROBS[id];
-  swatch(x,y+3,id);ftx(d.n,x+22,y+10,'#ffffff',9,700);rrect(x+74,y,146,22,'#fff4d6');iconRow(x+78,y+1,d,'#8a2a8a');});
- ftx('Do the steps in order. Finish every patient with a Water rinse for full marks!',240,242,'#9bdcff',8.5,700,'c');
- ftx('Tap anywhere to close',240,252,'#7dff9a',8,600,'c');
+ ftx('Magnifier = quick look. Nurse = step-by-step. Toothache with clean teeth? Use the X-ray!',240,75,'#c8b0e0',8.5,600,'c');
+ PROB_ORDER.forEach((id,i)=>{const wide=i>=12,col=wide||i<6?0:1,x=28+col*226,y=wide?206+(i-12)*21:85+(i%6)*20,d=PROBS[id];
+  swatch(x,y+3,id);ftx(d.n,x+22,y+10,'#ffffff',9,700);const cx=wide?x+104:x+74;rrect(cx,y,wide?320:146,20,'#fff4d6');iconRow(cx+4,y,d,'#8a2a8a');});
+ ftx('Tap anywhere to close',240,254,'#7dff9a',8,600,'c');
 }
 
 /* ---------- main loop ---------- */
@@ -1418,6 +1515,7 @@ function update(dt){
   bubbles=bubbles.filter(b=>b.l>0);
   if(moodT>0){moodT-=dt;if(moodT<=0){mood='neutral';moodT=0;}}
   if(time-lastEval>0.25){lastEval=time;evaluate();}
+  if(lensOn('xray')){const p=lensPos();if(p)for(const t of T)xrayFind(t,p);}
   if(Math.random()<dt*3){const t=pick(T);if(t.present&&t.rot){P(t.xc+R(-6,6),t.upper?t.y+t.len:t.y+t.H-t.len,R(-4,4),R(-14,-6),1,'#7a9a3a',1,0);}
    else if(t.present&&t.gloss>=1&&t.dirt<0.02&&!t.crown&&t.kind==='natural'&&Math.random()<0.5)sparkle(t.x+t.w*0.3,t.y+t.H*0.4,1,'#ffffff');}
  }
@@ -1429,22 +1527,22 @@ function render(dt){
  ctx.clearRect(0,0,W,H);
  drawStage();
  drawParts(dt);
- if(mode==='play'&&held&&held.id==='mag'&&!keyOpen&&!nurseMode&&!menuOpen&&!(nurse&&hit(ptr.x,ptr.y,barRect()))&&drawers.R.open<0.3&&drawers.L.open<0.3)drawLens();
+ if(lensOn('mag'))drawLens();else if(lensOn('xray'))drawXray();
  if(mode==='title'){drawTitle();return;}
  drawHUD();
- if(mode==='play'){drawHint();drawNurseUI(dt);drawDrawer('L');drawDrawer('R');if(!(held&&held.id==='mag'))drawCursor();drawPip();if(keyOpen)drawKey();if(menuOpen)drawMenu();}
+ if(mode==='play'){drawHint();drawNurseUI(dt);drawDrawer('L');drawDrawer('R');if(!(held&&(held.id==='mag'||held.id==='xray')))drawCursor();drawPip();if(keyOpen)drawKey();if(menuOpen)drawMenu();}
  else{drawResult();drawParts(0);}
 }
 
 /* ---------- boot ---------- */
-try{if(document.fonts){document.fonts.load('700 9px Nunito');document.fonts.load('800 9px Nunito');}}catch(e){}
+try{if(document.fonts){document.fonts.load('600 9px Inter');document.fonts.load('700 9px Inter');}}catch(e){}
 makeIcons();
 demoTeeth();
 requestAnimationFrame(frameLoop);
 
 /* debug hooks for tests */
 window.__g={
- get keyOpen(){return keyOpen;},diagnose,PROBS,
+ get keyOpen(){return keyOpen;},diagnose,PROBS,hiddenLeft,hidBad,symptom,xrayFind,paintXray,buildNurse,get visit(){return visit;},get hidTotal(){return hidTotal;},
  get T(){return T;},get mode(){return mode;},get held(){return held;},get wishes(){return wishes;},get health(){return health;},get stats(){return statCache;},
  get result(){return result;},get cash(){return cash;},get ouch(){return ouch;},get patientNo(){return patientNo;},get persona(){return persona;},
  get patience(){return patience;},get rinse(){return rinseAvg;},get extras(){return extras;},get nurse(){return nurse;},get menuOpen(){return menuOpen;},get pulledBad(){return pulledBad;},get bubbles(){return bubbles.length;},

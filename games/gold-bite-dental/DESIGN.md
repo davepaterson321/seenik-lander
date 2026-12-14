@@ -116,3 +116,11 @@ saliva suction, crooked teeth + wires, tongue/uvula reactions, per-customer favo
 - **Implants**: an extracted natural tooth leaves a bare socket. New IMPLANT item (first on the Teeth page): tap an empty socket to
   fit a post (`t.post`, drawn as a small silver screw). Replacement teeth only go onto a socket with a post and have no roots.
   Pulling a fancy tooth leaves its post. Posts are billed (GBP 12), the nurse checklist and key list "Implant then New tooth".
+
+## v6 – font fix, X-ray and hidden problems
+- **Font**: the rounded Nunito read as "comic" at heavy weight; switched to Inter (600/700) via `setF`, with a 0.94 size factor because Inter is wider (`fitF` still guards chips/labels).
+- **Hidden problems**: from patient 2 a visit can be `ache`, `both` or `cosmetic`. Ache visits get 1–2 teeth (2 only after patient 3) with either deep hidden decay (`cav` entry with `hid:true`, not painted until drilled) or a root abscess (`t.abs`).
+- The patient states symptoms (and a side/position) in the speech bubble instead of the greeting; a `Toothache gone` wish (`WISH.ache`, test `hiddenLeft()===0`) sits in the normal wish chips.
+- **X-RAY tool** (last tool in the drawer): like the magnifier it has no cursor/tap action; `drawXray()` renders a 2x circular lens of per-tooth X-ray sprites (`paintXray`, cached by state key). Scanning within 13px of a hidden spot sets `found`, which adds Nurse/magnifier/key diagnoses (`deep`, `abscess`) and a pulsing red marker.
+- **Treatment rules**: deep decay needs the drill (only once found) then a filling; abscess needs pulling (no heart penalty), implant post, new tooth. Drill/crown on those teeth are refused with a hint. Bill adds "Hidden problems fixed".
+- Tests: `tests/hidden.cjs`.

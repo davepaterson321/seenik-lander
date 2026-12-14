@@ -13,3 +13,5 @@ Screenshots go to the optional `outdir` argument (default: the Claude scratchpad
 | magnifier.cjs | KEY overlay, magnifier lens + diagnosis (slime, web, plaque, tartar, cavity, rot, chip), screenshots |
 | showcase.cjs | Fills the mouth with every tooth kind for a visual check |
 | rules2.cjs | Patience hearts, pulled-good-tooth penalty, picky/artsy traits, final rinse, nurse panel, menu + music toggle, walk-out |
+
+- `hidden.cjs` – toothache visits: hidden decay/abscess generation, X-ray discovery, drill/fill and pull rules, ache wish.
