@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#07080d;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
-canvas{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none;display:block}
+canvas{position:fixed;left:0;top:0;touch-action:none;display:block;image-rendering:auto}
 </style>
 </head>
 <body>
@@ -34,7 +34,7 @@ const SPRITES={fiat500c:{side:'data:image/webp;base64,UklGRtZgAABXRUJQVlA4WAoAAA
 const W=360,H=640;let S=3;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const FF='Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',FB=FF;
-function fit(){const dpr=window.devicePixelRatio||1,k=Math.min(innerWidth/W,innerHeight/H);const oS=S;S=Math.max(3,Math.min(4,Math.ceil(k*dpr-.05)));if(S!==oS){try{for(const c in SC)delete SC[c];for(const c in DS)delete DS[c];}catch(e){}}cv.width=W*S;cv.height=H*S;cv.style.width=(W*k)+'px';cv.style.height=(H*k)+'px';}
+function fit(){const dpr=window.devicePixelRatio||1,k=Math.min(innerWidth/W,innerHeight/H);const oS=S;S=4;if(S!==oS){try{for(const c in SC)delete SC[c];for(const c in DS)delete DS[c];}catch(e){}}cv.width=W*S;cv.height=H*S;const cw=Math.floor(W*k),ch=Math.floor(H*k);cv.style.width=cw+'px';cv.style.height=ch+'px';cv.style.left=Math.floor((innerWidth-cw)/2)+'px';cv.style.top=Math.floor((innerHeight-ch)/2)+'px';window.__dpr=dpr;}
 addEventListener('resize',fit);fit();
 
 /* ---------- utils ---------- */
@@ -415,6 +415,7 @@ function drawHub(dt){
  T('Total profit',24,562,12,C.txt,'left',600);T((SV.profit<0?'-':'')+money(Math.abs(SV.profit)),336,562,13,SV.profit<0?C.bad:C.good,'right',700);
  T('Best drive',24,581,12,C.txt,'left',600);T(money(SV.best),336,581,13,C.acc,'right',700);
  btn(12,606,160,28,SV.mute?'SOUND: OFF':'SOUND: ON',()=>{SV.mute=!SV.mute;save();},{s:11,col:'#8c97b3'});
+ T('render '+cv.width+'x'+cv.height+'  dpr '+(window.__dpr||1)+'  view '+innerWidth+'x'+innerHeight,180,599,8,C.dim,'center',600);
  btn(188,606,160,28,'RESET SAVE',()=>{showModal('RESET?',['This wipes your cars and cash.'],[{l:'WIPE IT',col:C.bad,f:()=>{SV={cash:2000,garage:[],day:1,profit:0,sold:0,best:0,uid:1,mute:SV.mute};giveStarter();save();}},{l:'CANCEL',col:'#8c97b3'}],C.bad);},{s:11,col:'#8c97b3'});
 }
 function giveStarter(){const c=makeCar(0,true);c.dirt=.9;c.t=[0,0,0,0,0,0];c.rim=0;c.kerb=false;c.col=C.bad===0?c.col:'#c8423a';c.col0=c.col;SV.garage.push(c);}
