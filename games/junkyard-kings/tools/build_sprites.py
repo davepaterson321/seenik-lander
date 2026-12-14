@@ -6,20 +6,32 @@ from PIL import Image
 # sw/rw = native pixel width of side/rear sprites; relative car size is encoded here (Civic rear 104 = reference)
 SHEETS=[{'dir':'assets/city','names':['fiat500c','mini','up','aygo'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','sw':128,'rw':94},
         {'dir':'assets','names':['civic'],'side':'civic_side_src.png','rear':'civic_rear_src.png','single':True,'sw':142,'rw':104},
+        {'dir':'assets/sports','names':['abarth','gtr','gr86','p911'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','sw':140,'rw':102,
+         # manual wheels in sheet px (cell-relative): (rear x, front x, y, tyre radius); stretch = (x_from, x_to, factor) between the wheels
+         'wheels':{'abarth':(190,583,348,63),'gtr':(170,584,348,63),'gr86':(180,593,329,63),'p911':(194,579,329,63)},'stretch':{'gtr':(1.14)}},
         {'dir':'assets/crossover','names':['juke','puma','evoque','sportage'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','sw':150,'rw':110}]
 REF=150
 def isbg(r,g,b):return r>150 and b>150 and g<130
-def cutout(im,nw):
+def cutout(im,nw,stretch=None,info=None):
   im=im.convert('RGBA');px=im.load();w,h=im.size;xs=[];ys=[]
   for y in range(h):
     for x in range(w):
       r,g,b,a=px[x,y]
       if isbg(r,g,b):px[x,y]=(0,0,0,0)
       else:xs.append(x);ys.append(y)
-  im=im.crop((min(xs),min(ys),max(xs)+1,max(ys)+1));nh=round(im.height*nw/im.width)
-  sm=im.resize((nw,nh),Image.NEAREST);q=sm.load()
+  sc=nw/(max(xs)+1-min(xs))   # scale fixed from the UNSTRETCHED car so a longer car stays proportionally longer
+  if stretch:
+    a,b,f=stretch;mid=im.crop((a,0,b,h)).resize((round((b-a)*f),h),Image.NEAREST);ni=Image.new('RGBA',(w+mid.width-(b-a),h),(0,0,0,0))
+    ni.paste(im.crop((0,0,a,h)),(0,0));ni.paste(mid,(a,0));ni.paste(im.crop((b,0,w,h)),(a+mid.width,0));im=ni;px=im.load();w,h=im.size
+    xs=[];ys=[]
+    for y in range(h):
+      for x in range(w):
+        if px[x,y][3]:xs.append(x);ys.append(y)
+  box=(min(xs),min(ys),max(xs)+1,max(ys)+1);im=im.crop(box);nw2=round(im.width*sc);nh=round(im.height*sc)
+  if info is not None:info.update(box=box,sc=sc)
+  sm=im.resize((nw2,nh),Image.NEAREST);q=sm.load()
   for y in range(nh):
-    for x in range(nw):
+    for x in range(nw2):
       r,g,b,a=q[x,y]
       if a<128 or isbg(r,g,b) or (r>100 and b>100 and g<r*.6 and b>r*.6 and g<120):q[x,y]=(0,0,0,0)
       else:q[x,y]=(r,g,b,255)
@@ -43,10 +55,20 @@ for sh in SHEETS:
     src=Image.open(f"{sh['dir']}/{sh[kind]}");w,h=src.size
     for i,n in enumerate(sh['names']):
       cell=src if sh.get('single') else src.crop(((i%2)*w//2,(i//2)*h//2,(i%2)*w//2+w//2,(i//2)*h//2+h//2))
-      sm=cutout(cell,sh['sw'] if kind=='side' else sh['rw']);sm.save(f"{sh['dir']}/{n}_{kind}.png")
+      stc=None;info={}
+      if kind=='side' and sh.get('wheels') and n in sh['wheels']:
+        xr,xf,wy,wr=sh['wheels'][n];f=sh.get('stretch',{}).get(n)
+        if f:stc=(xr+wr,xf-wr,f)
+      sm=cutout(cell,sh['sw'] if kind=='side' else sh['rw'],stc,info);sm.save(f"{sh['dir']}/{n}_{kind}.png")
       d=out.setdefault(n,{});d[kind]=uri(sm)
       if kind=='side':
-        xs,y,r=wheels(cutout(cell,REF));f=sh['sw']/REF;d['sw']=[round(v*f,1) for v in xs];d['sy']=round(y*f,1);d['sr']=round(r*f,1)  # detect at REF width, then scale
+        if sh.get('wheels') and n in sh['wheels']:
+          xr,xf,wy,wr=sh['wheels'][n];f=sh.get('stretch',{}).get(n)
+          if f:xf=xf+(f-1)*((xf-wr)-(xr+wr))
+          bx,by=info['box'][0],info['box'][1];k=info['sc']
+          d['sw']=[round((xr-bx)*k,1),round((xf-bx)*k,1)];d['sy']=round((wy-by)*k,1);d['sr']=round(wr*k,1)
+        else:
+          xs,y,r=wheels(cutout(cell,REF));f2=sh['sw']/REF;d['sw']=[round(v*f2,1) for v in xs];d['sy']=round(y*f2,1);d['sr']=round(r*f2,1)
 js='const SPRITES={'+','.join("%s:{side:'%s',rear:'%s',sw:%s,sy:%s,sr:%s}"%(n,d['side'],d['rear'],json.dumps(d['sw']),d['sy'],d['sr']) for n,d in out.items() if 'rear' in d)+'};'
 s=open('index.html').read()
 s=re.sub(r"const SPRITES=\{.*?\};\n</script>",lambda m:js+"\n</script>",s,count=1,flags=re.S)
