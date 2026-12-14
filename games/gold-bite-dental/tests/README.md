@@ -16,3 +16,4 @@ Screenshots go to the optional `outdir` argument (default: the Claude scratchpad
 
 - `hidden.cjs` – toothache visits: hidden decay/abscess generation, X-ray discovery, drill/fill and pull rules, ache wish.
 - `shade.cjs` – shade guide, shade picker, matching/penalty rules.
+- `mouthwash.cjs` – pain meter and the mouthwash rinse.

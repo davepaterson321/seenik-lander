@@ -141,3 +141,8 @@ saliva suction, crooked teeth + wires, tongue/uvula reactions, per-customer favo
 - **Fillings** take the picked shade (`q.shade`); the picker also shows while holding the Filling tool. A filling 2+ steps off its tooth costs 0.4; exact matches count towards "Shade matched".
 - **Forgiving whitening** (`followWhiten`): while whitening, fillings and fitted teeth that were within one step of the old shade shift to the new one.
 - **Music**: two styles in the existing engine — `funk` (Velvet Waiting Room: dorian, e-piano stabs, bouncy bass, soft kick/shaker) and `east` (Bamboo Garden: pentatonic plucks, held fifth, soft gong, breathy lead). 12 tracks now.
+
+## v9 – pain meter and mouthwash
+- **Pain meter** in the status strip between Patience and the money: fills from unresolved hidden problems (`statCache.pain`: 0.4 deep decay, 0.6 inner rot, capped at 1), eases down as they are fixed. It shows pain whether or not the X-ray has found the problem, so a patient who still hurts can't be missed. No confirm dialog on Done.
+- **Mouthwash** (last tool): hold it over the mouth, pink liquid rises (`mw.lvl`), at full it swishes for 1.5s and then drains and sets `mouthDone`. Any later treatment (`soil`) clears it again, so it stays "the last thing you do". Effects are small: +£5 bill line, −4 score and a hint when skipped. Per-tooth Water stays as it was.
+- Tests: `tests/mouthwash.cjs`.
