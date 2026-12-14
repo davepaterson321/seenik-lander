@@ -3,9 +3,11 @@
 # usage: python3 tools/build_sprites.py   (edit SHEETS to add more)
 import base64,io,json,re
 from PIL import Image
-SHEETS=[{'dir':'assets/city','names':['fiat500c','mini','up','aygo'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png'},
-        {'dir':'assets','names':['civic'],'side':'civic_side_src.png','rear':'civic_rear_src.png','single':True}]
-SIDE_W,REAR_W=150,104
+# sw/rw = native pixel width of side/rear sprites; relative car size is encoded here (Civic rear 104 = reference)
+SHEETS=[{'dir':'assets/city','names':['fiat500c','mini','up','aygo'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','sw':128,'rw':94},
+        {'dir':'assets','names':['civic'],'side':'civic_side_src.png','rear':'civic_rear_src.png','single':True,'sw':142,'rw':104},
+        {'dir':'assets/crossover','names':['juke','puma','evoque','sportage'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','sw':150,'rw':110}]
+REF=150
 def isbg(r,g,b):return r>150 and b>150 and g<130
 def cutout(im,nw):
   im=im.convert('RGBA');px=im.load();w,h=im.size;xs=[];ys=[]
@@ -37,14 +39,15 @@ def uri(im):
 out={}
 for sh in SHEETS:
   for kind in('side','rear'):
+    if not __import__('os').path.exists(f"{sh['dir']}/{sh[kind]}"):continue
     src=Image.open(f"{sh['dir']}/{sh[kind]}");w,h=src.size
     for i,n in enumerate(sh['names']):
       cell=src if sh.get('single') else src.crop(((i%2)*w//2,(i//2)*h//2,(i%2)*w//2+w//2,(i//2)*h//2+h//2))
-      sm=cutout(cell,SIDE_W if kind=='side' else REAR_W);sm.save(f"{sh['dir']}/{n}_{kind}.png")
+      sm=cutout(cell,sh['sw'] if kind=='side' else sh['rw']);sm.save(f"{sh['dir']}/{n}_{kind}.png")
       d=out.setdefault(n,{});d[kind]=uri(sm)
       if kind=='side':
-        xs,y,r=wheels(sm);d['sw']=xs;d['sy']=y;d['sr']=r
-js='const SPRITES={'+','.join("%s:{side:'%s',rear:'%s',sw:%s,sy:%s,sr:%s}"%(n,d['side'],d['rear'],json.dumps(d['sw']),d['sy'],d['sr']) for n,d in out.items())+'};'
+        xs,y,r=wheels(cutout(cell,REF));f=sh['sw']/REF;d['sw']=[round(v*f,1) for v in xs];d['sy']=round(y*f,1);d['sr']=round(r*f,1)  # detect at REF width, then scale
+js='const SPRITES={'+','.join("%s:{side:'%s',rear:'%s',sw:%s,sy:%s,sr:%s}"%(n,d['side'],d['rear'],json.dumps(d['sw']),d['sy'],d['sr']) for n,d in out.items() if 'rear' in d)+'};'
 s=open('index.html').read()
 s=re.sub(r"const SPRITES=\{.*?\};\n</script>",lambda m:js+"\n</script>",s,count=1,flags=re.S)
 open('index.html','w').write(s)
