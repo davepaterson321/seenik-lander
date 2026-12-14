@@ -18,7 +18,8 @@ SHEETS=[{'dir':'assets/city','names':['fiat500c','mini','up','aygo'],'side':'sid
         {'dir':'assets/crossover','names':['juke','puma','evoque','sportage'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','sw':150,'rw':110}]
 REF=150
 def isbg(r,g,b):return r>150 and b>150 and g<130
-def cutout(im,nw,stretch=None,info=None):
+def cutout(im,nw,stretch=None,info=None,smooth=False):
+  if smooth:return cutout_smooth(im,nw,stretch,info)
   im=im.convert('RGBA');px=im.load();w,h=im.size;xs=[];ys=[]
   for y in range(h):
     for x in range(w):
@@ -42,6 +43,24 @@ def cutout(im,nw,stretch=None,info=None):
       if a<128 or isbg(r,g,b) or (r>100 and b>100 and g<r*.6 and b>r*.6 and g<120):q[x,y]=(0,0,0,0)
       else:q[x,y]=(r,g,b,255)
   return sm
+
+import numpy as np
+from PIL import ImageFilter
+F=4   # hi-res factor: sprites are stored at F x the reference width (JS const SPF must match)
+def cutout_smooth(im,nw,stretch,info):
+  a=np.array(im.convert('RGBA')).astype(int);r,g,b=a[...,0],a[...,1],a[...,2]
+  bg=((r>150)&(b>150)&(g<130))|((r>100)&(b>100)&(g<r*.6)&(b>r*.6)&(g<120))
+  a[...,3]=np.where(bg,0,255);im=Image.fromarray(a.astype('uint8'),'RGBA')
+  al=im.getchannel('A').filter(ImageFilter.MinFilter(3));im.putalpha(al)
+  px=im.load();w,h=im.size;ys,xs=np.nonzero(np.array(al))
+  sc=nw/(xs.max()+1-xs.min())
+  if stretch:
+    a0,b0,f=stretch;mid=im.crop((a0,0,b0,h)).resize((round((b0-a0)*f),h),Image.NEAREST);ni=Image.new('RGBA',(w+mid.width-(b0-a0),h),(0,0,0,0))
+    ni.paste(im.crop((0,0,a0,h)),(0,0));ni.paste(mid,(a0,0));ni.paste(im.crop((b0,0,w,h)),(a0+mid.width,0));im=ni;ys,xs=np.nonzero(np.array(im.getchannel('A')))
+  box=(int(xs.min()),int(ys.min()),int(xs.max())+1,int(ys.max())+1);im=im.crop(box)
+  if info is not None:info.update(box=box,sc=sc)
+  sm=im.resize((round(im.width*sc),round(im.height*sc)),Image.LANCZOS)
+  A=np.array(sm);A[...,3]=np.where(A[...,3]<24,0,A[...,3]);return Image.fromarray(A,'RGBA')
 def wheels(sm):
   q=sm.load();w,h=sm.size;bot=max(y for y in range(h) for x in range(w) if q[x,y][3])
   cols=[x for x in range(w) if any(q[x,y][3] and max(q[x,y][:3])<90 for y in range(bot-6,bot+1))]
@@ -53,7 +72,7 @@ def wheels(sm):
   xs=[(g[0]+g[-1])/2 for g in groups];r=max(len(g) for g in groups)/2
   return xs,round(bot-r+0.5,1),round(r,1)
 def uri(im):
-  b=io.BytesIO();im.save(b,'PNG',optimize=True);return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
+  b=io.BytesIO();im.save(b,'WEBP',quality=90,method=6,exact=True);return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
 out={}
 for sh in SHEETS:
   for kind in('side','rear'):
@@ -65,7 +84,7 @@ for sh in SHEETS:
       if kind=='side' and sh.get('wheels') and n in sh['wheels']:
         xr,xf,wy,wr=sh['wheels'][n];f=sh.get('stretch',{}).get(n)
         if f:stc=(xr+wr,xf-wr,f)
-      sm=cutout(cell,sh['sw'] if kind=='side' else sh['rw'],stc,info);sm.save(f"{sh['dir']}/{n}_{kind}.png")
+      sm=cutout(cell,(sh['sw'] if kind=='side' else sh['rw'])*F,stc,info,True);sm.save(f"{sh['dir']}/{n}_{kind}.png")
       d=out.setdefault(n,{});d[kind]=uri(sm)
       if kind=='side':
         if sh.get('wheels') and n in sh['wheels']:
@@ -74,7 +93,7 @@ for sh in SHEETS:
           bx,by=info['box'][0],info['box'][1];k=info['sc']
           d['sw']=[round((xr-bx)*k,1),round((xf-bx)*k,1)];d['sy']=round((wy-by)*k,1);d['sr']=round(wr*k,1)
         else:
-          xs,y,r=wheels(cutout(cell,REF));f2=sh['sw']/REF;d['sw']=[round(v*f2,1) for v in xs];d['sy']=round(y*f2,1);d['sr']=round(r*f2,1)
+          xs,y,r=wheels(cutout(cell,REF));f2=sh['sw']*F/REF;d['sw']=[round(v*f2,1) for v in xs];d['sy']=round(y*f2,1);d['sr']=round(r*f2,1)
 js='const SPRITES={'+','.join("%s:{side:'%s',rear:'%s',sw:%s,sy:%s,sr:%s}"%(n,d['side'],d['rear'],json.dumps(d['sw']),d['sy'],d['sr']) for n,d in out.items() if 'rear' in d)+'};'
 s=open('index.html').read()
 s=re.sub(r"const SPRITES=\{.*?\};\n</script>",lambda m:js+"\n</script>",s,count=1,flags=re.S)

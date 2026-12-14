@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const OUT=process.argv[2]||'.';
+(async()=>{const b=await chromium.launch();const x=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true});const p=await x.newPage();const errs=[];p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(String(e)));
+await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(1500);
+console.log('S',await p.evaluate(()=>[devicePixelRatio,document.querySelector('canvas').width]));
+await p.screenshot({path:OUT+'/x_title.png'});
+await p.evaluate(()=>{const g=__g;const c=g.makeCar(1,'junk');c.col='#d94a3a';g.SV().garage.push(c);g.openShop(c);});await p.waitForTimeout(800);
+__g_=0;await p.evaluate(()=>{__g.SH.tab=0});await p.waitForTimeout(400);await p.screenshot({path:OUT+'/x_wash.png'});
+await p.evaluate(()=>{__g.SH.tab=2});await p.waitForTimeout(400);await p.screenshot({path:OUT+'/x_clean.png'});
+await p.evaluate(()=>{__g.scr='hub'});await p.waitForTimeout(500);await p.screenshot({path:OUT+'/x_hub.png'});
+await p.evaluate(()=>{__g.openMarket()});await p.waitForTimeout(800);await p.screenshot({path:OUT+'/x_market.png'});
+await p.evaluate(()=>{__g.startAuction('buy')});await p.waitForTimeout(1500);await p.screenshot({path:OUT+'/x_auction.png'});
+await p.evaluate(()=>{__g.startDrive(__g.SV().garage[0])});await p.waitForTimeout(2500);await p.screenshot({path:OUT+'/x_drive.png'});
+console.log('errors',errs);await b.close()})();
