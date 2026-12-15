@@ -559,7 +559,10 @@ const pol=()=>SV.pol||(SV.pol={t:0,left:0});
 function buyPolish(){const pl=pol();showModal('POLISH SHOP',['Each bottle does 4-5 cars.','Elite leaves the car glimmering.',pl.left?{t:'Replaces your '+POL[pl.t].n+' ('+pl.left+' left)',c:C.bad}:'Pick a bottle'],POL.slice(1).map((q,i)=>({l:q.n.toUpperCase()+'  '+money(q.p)+'  -  '+q.uses+' cars',col:[C.blue,C.good,C.acc][i],dis:SV.cash<q.p,f:()=>{SV.cash-=q.p;SV.pol={t:i+1,left:q.uses};SH.wt=2;sfx.buy();save();}})).concat([{l:'CANCEL',col:'#2d5fc4'}]),C.acc);}
 function initWash(c){const D=DIRTC;for(const v of D.views){v.soap=v.clean=c.dirt<.04;v.shined=!!c.shine;v.touched=false;}SH.wt=D.views.every(v=>v.clean)?(c.shine?0:2):0;}
 function setView(i){DIRTC=DIRTC.views[i];SH.vflip=tm;sfx.tap();}
-function switchTab(i){SH.wz=null;SH.tab=i;SH.scroll=0;SH.vt=0;SH.sp=null;SH.slot=-1;SH.pv=null;SH.drag=null;SH.hold=null;SH.page=0;SH.spray=null;SH.can=null;sfx.tap();}
+function pendingAsk(go){const p=SH.pv,c=SH.car;if(!p||p.tab!==SH.tab)return false;
+ showModal('NOT FITTED YET',[p.n+' - '+(p.p?money(p.p):'free'),'It only becomes yours when you fit it.'],[{l:p.p?'FIT IT  '+money(p.p):'FIT IT',col:C.good,dis:SV.cash<p.p,f:()=>{applyPv(c);SH.spray=null;SH.can=null;go();}},{l:'BIN IT',col:C.bad,f:()=>{SH.pv=null;SH.spray=null;SH.can=null;go();}},{l:'KEEP EDITING',col:'#2d5fc4'}],C.acc);return true;}
+function switchTab(i){if(i!==SH.tab&&pendingAsk(()=>doSwitch(i)))return;doSwitch(i);}
+function doSwitch(i){SH.wz=null;SH.tab=i;SH.scroll=0;SH.vt=0;SH.sp=null;SH.slot=-1;SH.pv=null;SH.drag=null;SH.hold=null;SH.page=0;SH.spray=null;SH.can=null;sfx.tap();}
 /* ---- washing ---- */
 /* coverage grid: every tool must actually pass over the whole car before a step can finish */
 const CG=10;
@@ -735,9 +738,9 @@ function stageCar(c,dt){
 }
 function pvBar(c){const p=SH.pv;if(!p||p.tab!==SH.tab)return;const aff=SV.cash>=p.p,d=value(pvCar(c))-value(c);
  panel(10,126,340,40,C.pan2,C.blue);
- T(p.n,20,139,14,'#fff','left',400,FD);T((p.p?money(p.p):'Free')+'  |  '+(d>=0?'worth +':'worth -')+money(Math.abs(d)),20,156,11.5,d>=0?C.good:C.bad,'left',800);
- btn(212,130,34,32,'X',()=>{sfx.tap();SH.pv=null;SH.spray=null;if(SH.tab===3&&SH.can)SH.spray=mkSpray(c);},{s:14,col:'#2d5fc4',tc:'#fff'});
- btn(250,130,96,32,aff?(p.p?'FIT IT':'FIT'):'NEED '+money(p.p-SV.cash),()=>{applyPv(c);SH.spray=null;SH.can=null;},{s:14,col:aff?C.good:'#2d5fc4',dis:!aff});}
+ T(p.n,20,139,14,'#fff','left',400,FD);T('Not fitted yet  |  '+(d>=0?'+':'-')+money(Math.abs(d))+' value',20,156,11,d>=0?C.good:C.bad,'left',800);
+ btn(166,130,68,32,'UNDO',()=>{sfx.tap();SH.pv=null;SH.spray=null;if(SH.tab===3&&SH.can)SH.spray=mkSpray(c);},{s:13,col:'#2d5fc4',tc:'#fff'});
+ btn(238,130,108,32,aff?(p.p?'FIT IT  '+money(p.p):'FIT IT'):'NEED '+money(p.p-SV.cash),()=>{applyPv(c);SH.spray=null;SH.can=null;},{s:14,col:aff?C.good:'#2d5fc4',dis:!aff});}
 function drawShop(dt){
  const c=SH.car,m=MODELS[c.m];SH.zones=[];
  ctx.drawImage(garageBG(),0,0);
@@ -761,7 +764,8 @@ function drawShop(dt){
   if(d.k==='part'){const ps=partSprite(m.f,d.slot,d.t,c.seed);if(ps){const k=Math.min(80/ps.width,66/ps.height);ctx.drawImage(ps,P.x-ps.width*k/2,P.y-ps.height*k/2-12,ps.width*k,ps.height*k);}}
   else if(d.k==='rim')drawRimIcon(P.x-26,P.y-38,24,d.v);ctx.restore();}
 }
-function leaveShop(){SH.wz=null;SH.hold=null;SH.drag=null;SH.spray=null;SH.pv=null;P.wash=null;P.spray=null;save();scr='hub';}
+function leaveShop(){if(pendingAsk(leaveNow))return;leaveNow();}
+function leaveNow(){SH.wz=null;SH.hold=null;SH.drag=null;SH.spray=null;SH.pv=null;P.wash=null;P.spray=null;save();scr='hub';}
 /* ---- trays ---- */
 function toolCard(x,i,name,done,draw,lock){const on=SH.wt===i;btn(x,438,108,100,'',()=>{if(lock){sfx.bad();popup(lock,W/2,150,C.bad);return;}SH.wt=i;sfx.tap();},{col:on&&!lock?C.acc:'#2d5fc4'});draw(x+54,484);T(name,x+54,527,15,on&&!lock?C.ink:'#fff','center',400,FD);
  if(lock){ctx.fillStyle='rgba(3,10,34,.62)';rr(x,438,108,97,10);ctx.fill();const cx=x+54,cy=486;ctx.strokeStyle='#cfe2ff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(cx,cy-12,10,Math.PI,0);ctx.stroke();ctx.fillStyle='#cfe2ff';rr(cx-15,cy-12,30,24,5);ctx.fill();ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(cx,cy-1,3.5,0,7);ctx.fill();}
