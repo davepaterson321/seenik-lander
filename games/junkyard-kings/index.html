@@ -127,7 +127,7 @@ function stats(c){const m=MODELS[c.m];const s=c.t.slice(0,5).reduce((a,b)=>a+b,0
  let top=78+power*9.5,acc=13+power*3.1;if(m.f==='diesel'){top*=.95;acc*=1.05;}if(m.f==='electric'){top*=.93;acc*=1.3;}
  return{power,top:Math.round(Math.min(top,195)),acc,grip:.8+c.t[5]*.12};}
 function value(c){const m=MODELS[c.m];const cond=c.t.reduce((a,b)=>a+b,0)/(c.t.length*3);
- let v=m.base*(.36+.24*(1-c.dirt)+1.15*cond);const mg=(p,vv)=>Math.min(p*.6,m.base*vv*1.6),wr=c.wrap?WRAPS.find(w=>w.k===c.wrap):null;v+=mg(RIMS[c.rim].p,RIMS[c.rim].v)+(wr?mg(wr.p,wr.v):0)+m.base*((c.col!==c.col0?.015:0)-(c.kerb?.04:0)+(POL[c.shine|0]?POL[c.shine|0].v:0));return Math.round(v/10)*10;}
+ let v=m.base*(.36+.24*(1-c.dirt)+1.15*cond);const mg=(p,vv)=>Math.min(p*.6,m.base*vv*1.6),wr=c.wrap?WRAPS.find(w=>w.k===c.wrap):null;v+=mg(RIMS[c.rim].p,RIMS[c.rim].v)+(wr?mg(wr.p,wr.v):0)+m.base*((c.col!==c.col0?.015:0)-(c.kerb?.04:0)+(c.wc?.02:0)+(POL[c.shine|0]?POL[c.shine|0].v:0));return Math.round(v/10)*10;}
 function makeCar(mi,junk){const m=MODELS[mi];const c={id:SV.uid++,m:mi,col:junk?pick(PAINT):m.col,wrap:'',rim:0,t:[0,0,0,0,0,0],dirt:junk?rnd(.7,1):rnd(.8,1),seed:ri(1,99999),cost:0,odo:ri(60,190)*1000};
  c.col0=c.col;for(let i=0;i<6;i++)if(Math.random()<(junk?.28:.1))c.t[i]=1;if(junk){if(Math.random()<.35)c.rim=ri(1,12);if(Math.random()<.4)c.kerb=true;}return c;}
 
@@ -471,7 +471,7 @@ function buildDirt(c){const sH=carSprite(c,stageW(c)),vs=[dirtView(sH,c.seed,c.d
 function measureDirt(){const D=DIRTC;if(!D)return;const sp=D.base,a=D.cv.getContext('2d').getImageData(0,0,D.cv.width,D.cv.height).data;
  if(!D.den){const b=sp.getContext('2d').getImageData(0,0,sp.width,sp.height).data;let n=0;for(let i=3;i<b.length;i+=16)if(b[i])n++;D.den=Math.max(1,n);}
  let n=0;for(let i=3;i<a.length;i+=16)if(a[i]>60)n++;return Math.min(1,n/D.den/.95);}
-function openShop(c){SH.pv=null;SH.car=c;SH.slot=-1;SH.flash=0;SH.page=0;SH.scroll=0;SH.vt=0;SH.sp=null;SH.drag=null;SH.hold=null;SH.spray=null;SH.can=null;SH.fly=[];SH.zones=[];SH.sv=starsOf(c);SH.spd=null;P.wash=null;P.spray=null;DIRTC=buildDirt(c);initWash(c);SH.tab=(c.dirt>.04||!c.shine)?0:1;scr='shop';}
+function openShop(c){SH.wz=null;SH.pv=null;SH.car=c;SH.slot=-1;SH.flash=0;SH.page=0;SH.scroll=0;SH.vt=0;SH.sp=null;SH.drag=null;SH.hold=null;SH.spray=null;SH.can=null;SH.fly=[];SH.zones=[];SH.sv=starsOf(c);SH.spd=null;P.wash=null;P.spray=null;DIRTC=buildDirt(c);initWash(c);SH.tab=(c.dirt>.04||!c.shine)?0:1;scr='shop';}
 function drawBayModule(type,x,y,w,h,tier,t,seed){
  const P=TIERC[tier];const r=(a,b,c2,d,col)=>rect(x+a,y+b,c2,d,col);
  const rust=()=>{if(tier===0)for(let i=0;i<14;i++)rect(x+Math.floor(hsh(i,1,seed)*w),y+Math.floor(hsh(i,2,seed)*h),2,2,i%2?'#b5651d':'#5a3a20');};
@@ -559,7 +559,7 @@ const pol=()=>SV.pol||(SV.pol={t:0,left:0});
 function buyPolish(){const pl=pol();showModal('POLISH SHOP',['Each bottle does 4-5 cars.','Elite leaves the car glimmering.',pl.left?{t:'Replaces your '+POL[pl.t].n+' ('+pl.left+' left)',c:C.bad}:'Pick a bottle'],POL.slice(1).map((q,i)=>({l:q.n.toUpperCase()+'  '+money(q.p)+'  -  '+q.uses+' cars',col:[C.blue,C.good,C.acc][i],dis:SV.cash<q.p,f:()=>{SV.cash-=q.p;SV.pol={t:i+1,left:q.uses};SH.wt=2;sfx.buy();save();}})).concat([{l:'CANCEL',col:'#2d5fc4'}]),C.acc);}
 function initWash(c){const D=DIRTC;for(const v of D.views){v.soap=v.clean=c.dirt<.04;v.shined=!!c.shine;v.touched=false;}SH.wt=D.views.every(v=>v.clean)?(c.shine?0:2):0;}
 function setView(i){DIRTC=DIRTC.views[i];SH.vflip=tm;sfx.tap();}
-function switchTab(i){SH.tab=i;SH.scroll=0;SH.vt=0;SH.sp=null;SH.slot=-1;SH.pv=null;SH.drag=null;SH.hold=null;SH.page=0;SH.spray=null;SH.can=null;sfx.tap();}
+function switchTab(i){SH.wz=null;SH.tab=i;SH.scroll=0;SH.vt=0;SH.sp=null;SH.slot=-1;SH.pv=null;SH.drag=null;SH.hold=null;SH.page=0;SH.spray=null;SH.can=null;sfx.tap();}
 /* ---- washing ---- */
 /* coverage grid: every tool must actually pass over the whole car before a step can finish */
 const CG=10;
@@ -570,7 +570,55 @@ function markCov(D,t,lx,ly,r){ensureGrid(D);const c=D.cov[t],x0=Math.max(0,Math.
  for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++){const i=gy*D.gw+gx;if(!D.gok[i]||c[i])continue;const dx=gx*CG+CG/2-lx,dy=gy*CG+CG/2-ly;if(dx*dx+dy*dy<=(r+CG*.4)*(r+CG*.4)){c[i]=1;D.cn[t]++;}}}
 const covOf=(D,t)=>{ensureGrid(D);return Math.min(1,D.cn[t]/D.need);};
 const COVNEED=.92;
-function washAt(x,y){const D=DIRTC;if(!D)return;const c=SH.car,lx=x-SH.cx,ly=y-SH.cy,t=SH.wt;D.touched=true;
+/* ---- wheel close-up (optional extra): zoom in on each wheel, sponge it, then hose it ---- */
+const WR=90,WS=2*WR+16;
+function buildWheel(c,i,dirt){
+ const mkc=()=>mk(WS,WS),cx=WS/2,base=mkc(),dv=mkc(),fm=mkc(),mask=mkc(),g=dv.getContext('2d'),sd=c.seed+i*13;
+ drawRim(base.getContext('2d'),cx,cx,WR,c.rim);
+ const mg=mask.getContext('2d');mg.fillStyle='#000';mg.beginPath();mg.arc(cx,cx,WR,0,7);mg.fill();
+ const n=Math.round(150+260*dirt);
+ for(let k=0;k<n;k++){const a=hsh(k,1,sd)*6.283,d=Math.sqrt(hsh(k,2,sd))*WR,r=3+hsh(k,3,sd)*(k%5?9:16);g.fillStyle=hsh(k,4,sd)<.55?'rgba(70,52,38,.74)':'rgba(112,84,52,.68)';g.beginPath();g.arc(cx+Math.cos(a)*d,cx+Math.sin(a)*d,r,0,7);g.fill();}
+ g.globalCompositeOperation='destination-in';g.drawImage(mask,0,0);g.globalCompositeOperation='source-over';
+ const gw=Math.ceil(WS/CG),ok=new Uint8Array(gw*gw);let need=0;
+ for(let gy=0;gy<gw;gy++)for(let gx=0;gx<gw;gx++){const dx=gx*CG+CG/2-cx,dy=gy*CG+CG/2-cx;if(dx*dx+dy*dy<(WR-8)*(WR-8)){ok[gy*gw+gx]=1;need++;}}
+ return{base,dv,g,fm,fg:fm.getContext('2d'),mask,gw,gh:gw,gok:ok,need:Math.max(1,need),cov:[new Uint8Array(gw*gw),new Uint8Array(gw*gw)],cn:[0,0],soap:false,clean:false};}
+function openWheels(c){const d=Math.max(.55,c.dirt),Z={w:[buildWheel(c,0,d),buildWheel(c,1,d)],wi:0,t0:tm};
+ if(c.wc)Z.w.forEach(w=>{w.soap=w.clean=true;w.g.clearRect(0,0,WS,WS);});
+ SH.wz=Z;SH.wt=0;P.wash=null;sfx.tap();}
+function stageWheel(c,dt){
+ hudRow(c,106);const Z=SH.wz,w=Z.w[Z.wi],cx=W/2,cy=320,k0=Math.min(1,(tm-Z.t0)/.28),k=1-Math.pow(1-k0,3);Z.ox=cx-WS/2;Z.oy=cy-WS/2;
+ ctx.save();ctx.translate(cx,cy);ctx.scale(.35+.65*k,.35+.65*k);ctx.translate(-cx,-cy);ctx.globalAlpha=.25+.75*k;
+ const pg=ctx.createLinearGradient(0,140,0,420);pg.addColorStop(0,shade(c.col,.28));pg.addColorStop(1,shade(c.col,-.32));ctx.fillStyle=pg;rr(16,140,328,280,16);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.stroke();
+ ctx.fillStyle='#070a16';ctx.beginPath();ctx.arc(cx,cy,WR+14,0,7);ctx.fill();
+ ctx.drawImage(w.base,Z.ox,Z.oy);ctx.drawImage(w.dv,Z.ox,Z.oy);ctx.drawImage(w.fm,Z.ox,Z.oy);
+ ctx.restore();
+ if(w.clean&&Math.random()<.18)PT.push({x:cx+rnd(-70,70),y:cy+rnd(-70,70),vx:0,vy:-6,l:rnd(.4,.8),c:'#fff',g:0,s:2,st:rnd(4,9)});}
+function wheelAt(x,y){const Z=SH.wz,w=Z.w[Z.wi];if(!Z.ox||w.clean)return;const lx=x-Z.ox,ly=y-Z.oy,cx=WS/2;if(Math.hypot(lx-cx,ly-cx)>WR+14)return;const t=SH.wt;
+ if(t===0){const g=w.fg;for(let i=0;i<6;i++){const a=rnd(0,6.283),d=rnd(0,15),r=rnd(6,13);g.fillStyle=Math.random()<.5?'rgba(255,255,255,.96)':'rgba(214,240,255,.95)';g.beginPath();g.arc(lx+Math.cos(a)*d,ly+Math.sin(a)*d,r,0,7);g.fill();}
+  g.globalCompositeOperation='destination-in';g.drawImage(w.mask,0,0);g.globalCompositeOperation='source-over';
+  w.g.globalCompositeOperation='destination-out';w.g.fillStyle='rgba(0,0,0,.1)';w.g.beginPath();w.g.arc(lx,ly,24,0,7);w.g.fill();w.g.globalCompositeOperation='source-over';
+  for(let i=0;i<2;i++)PT.push({x:x+rnd(-14,14),y:y+rnd(-12,6),vx:rnd(-14,14),vy:rnd(-40,-8),l:rnd(.5,.9),c:'rgba(255,255,255,.9)',g:-10,s:2,r:rnd(2,5)});
+  if(Math.random()<.35)sfx.squeak();markCov(w,0,lx,ly,22);}
+ else if(t===1){if(!w.soap){const n=performance.now();if(n-(SH.nag||0)>1400){SH.nag=n;popup('Soap the wheel first!',W/2,150,C.bad);}return;}
+  w.fg.globalCompositeOperation='destination-out';w.fg.beginPath();w.fg.arc(lx,ly,28,0,7);w.fg.fill();w.fg.globalCompositeOperation='source-over';
+  w.g.globalCompositeOperation='destination-out';w.g.beginPath();w.g.arc(lx,ly,26,0,7);w.g.fill();w.g.globalCompositeOperation='source-over';
+  for(let i=0;i<4;i++)PT.push({x:x+rnd(-10,10),y:y+rnd(-6,6),vx:rnd(-70,70),vy:rnd(-90,-20),l:rnd(.3,.6),c:Math.random()<.5?'#9fdcff':'#ffffff',g:260,s:2,r:rnd(1.4,2.6)});
+  if(Math.random()<.4)noise(.06,.05,3800);markCov(w,1,lx,ly,26);}}
+function wheelTick(c){const Z=SH.wz,w=Z.w[Z.wi],now=performance.now();if(now-(Z.lt||0)<220)return;Z.lt=now;
+ if(!w.soap&&covOf(w,0)>=COVNEED){w.soap=true;sfx.buy();popup('SOAPED - GRAB THE HOSE!',W/2,120,C.acc);spawnP(W/2,320,18,'#fff',110,120);}
+ if(w.soap&&!w.clean&&covOf(w,1)>=COVNEED){w.clean=true;w.fg.clearRect(0,0,WS,WS);w.g.clearRect(0,0,WS,WS);sfx.buy();spawnP(W/2,320,26,'#9fdcff',130,160);
+  if(Z.w.every(q=>q.clean)){if(!c.wc){c.wc=1;SH.flash=.3;popup('WHEELS SPARKLING!  +'+money(Math.round(MODELS[c.m].base*.02/10)*10),W/2,120,C.good);save();}}
+  else popup('WHEEL CLEAN - 1 TO GO',W/2,120,C.good);}}
+function trayWheel(c){const Z=SH.wz,w=Z.w[Z.wi];if(SH.wt>1)SH.wt=0;
+ toolCard(14,0,'SPONGE',w.soap,(x,y)=>iSponge(x,y-6,1.5,-.2));
+ toolCard(126,1,'HOSE',w.clean,(x,y)=>iHose(x,y-4,1.45),w.soap?0:'Soap the wheel first!');
+ btn(238,438,108,100,'BACK TO CAR',()=>{SH.wz=null;P.wash=null;sfx.tap();},{s:15,col:C.acc,tc:C.ink});
+ const step=!w.soap?0:1,done=w.clean,pc=done?1:covOf(w,step);
+ TO(done?(Z.w.every(q=>q.clean)?'Sparkling! Back to the car.':'Now the other wheel'):(step===0?'Suds all over the wheel':'Rinse it all off'),W/2,196,16,'#fff','center');
+ {const bw2=150,bx=W/2-bw2/2;ctx.fillStyle='rgba(3,10,34,.7)';ctx.fillRect(bx-2,204,bw2+4,9);ctx.fillStyle=done?C.good:C.acc;ctx.fillRect(bx,206,Math.round(bw2*pc),5);T(Math.round(pc*100)+'%',bx+bw2+8,209,11,'#fff','left',800);}
+ ['REAR WHEEL','FRONT WHEEL'].forEach((n,i)=>btn(14+i*168,148,160,28,(Z.w[i].clean?'✓ ':'')+n,()=>{if(Z.wi!==i){Z.wi=i;Z.t0=tm;SH.wt=0;sfx.tap();}},{s:13,col:Z.wi===i?C.acc:(Z.w[i].clean?'#1d8f6a':'#2d5fc4'),tc:Z.wi===i?C.ink:'#fff'}));
+ T(c.wc?'Wheels sparkling - value bonus earned':'Optional extra: clean both wheels for +2% value',W/2,561,12,c.wc?C.good:C.dim,'center',700);}
+function washAt(x,y){if(SH.wz)return wheelAt(x,y);const D=DIRTC;if(!D)return;const c=SH.car,lx=x-SH.cx,ly=y-SH.cy,t=SH.wt;D.touched=true;
  if(t===0){const g=D.fg;for(let i=0;i<6;i++){const a=rnd(0,6.283),d=rnd(0,15),r=rnd(5,11);g.fillStyle=Math.random()<.5?'rgba(255,255,255,.96)':'rgba(214,240,255,.95)';g.beginPath();g.arc(lx+Math.cos(a)*d,ly+Math.sin(a)*d,r,0,7);g.fill();}
   g.globalCompositeOperation='destination-in';g.drawImage(D.base,0,0);g.globalCompositeOperation='source-over';
   D.g.globalCompositeOperation='destination-out';D.g.fillStyle='rgba(0,0,0,.1)';D.g.beginPath();D.g.arc(lx,ly,17,0,7);D.g.fill();D.g.globalCompositeOperation='source-over';
@@ -587,7 +635,7 @@ function washAt(x,y){const D=DIRTC;if(!D)return;const c=SH.car,lx=x-SH.cx,ly=y-S
  markCov(D,t,lx,ly,t===0?15:t===1?20:18);
 }
 function polishDone(c){const pl=pol(),q=POL[pl.t];c.shine=pl.t;pl.left--;if(pl.left<=0){pl.t=0;pl.left=0;}save();sfx.buy();setTimeout(()=>sfx.buy(),140);popup(q&&q.glim?'DETAILED! IT GLIMMERS':'MIRROR SHINE!',W/2,120,C.acc);}
-function washTick(c){const D=DIRTC;if(!D)return;const now=performance.now();if(now-(D.lt||0)<220)return;D.lt=now;
+function washTick(c){if(SH.wz)return wheelTick(c);const D=DIRTC;if(!D)return;const now=performance.now();if(now-(D.lt||0)<220)return;D.lt=now;
  const dirt=measureDirt(),foam=sceneCover(D.fm,D.den||1);if(dirt!==undefined){D.dv=dirt<.05?0:dirt;const a=D.views.reduce((q,v)=>q+v.dv,0)/D.views.length;c.dirt=a<.04?0:a;}
  const nm=VN[D.kind].toUpperCase(),left=k=>D.views.filter(v=>!v[k]).length;
  if(!D.soap&&foam>.72&&covOf(D,0)>=COVNEED){D.soap=true;sfx.buy();const n=left('soap');popup(n?nm+' SOAPED - '+n+' TO GO':'ALL SOAPED - GRAB THE HOSE!',W/2,120,C.acc);spawnP(W/2,250,22,'#fff',110,120);}
@@ -665,6 +713,7 @@ function stageEngine(c,dt){
  const lt=SH.hold?SH.hold.t:0;if(SH.hold&&Math.floor(lt*14)!==SH.hold.k){SH.hold.k=Math.floor(lt*14);tone(300+lt*700,.04,'square',.025);}
 }
 function stageCar(c,dt){
+ if(SH.wz&&SH.tab===0){stageWheel(c,dt);return;}
  const gr=ctx.createRadialGradient(W/2,300,10,W/2,300,210);gr.addColorStop(0,'rgba(255,255,255,.2)');gr.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gr;ctx.fillRect(0,84,W,330);
  const D=DIRTC,wash=SH.tab===0&&D;let sp,pc=pvCar(c);
  if(wash)sp=D.hi;else sp=dirtySprite(pc,stageW(pc));
@@ -712,12 +761,12 @@ function drawShop(dt){
   if(d.k==='part'){const ps=partSprite(m.f,d.slot,d.t,c.seed);if(ps){const k=Math.min(80/ps.width,66/ps.height);ctx.drawImage(ps,P.x-ps.width*k/2,P.y-ps.height*k/2-12,ps.width*k,ps.height*k);}}
   else if(d.k==='rim')drawRimIcon(P.x-26,P.y-38,24,d.v);ctx.restore();}
 }
-function leaveShop(){SH.hold=null;SH.drag=null;SH.spray=null;SH.pv=null;P.wash=null;P.spray=null;save();scr='hub';}
+function leaveShop(){SH.wz=null;SH.hold=null;SH.drag=null;SH.spray=null;SH.pv=null;P.wash=null;P.spray=null;save();scr='hub';}
 /* ---- trays ---- */
 function toolCard(x,i,name,done,draw,lock){const on=SH.wt===i;btn(x,438,108,100,'',()=>{if(lock){sfx.bad();popup(lock,W/2,150,C.bad);return;}SH.wt=i;sfx.tap();},{col:on&&!lock?C.acc:'#2d5fc4'});draw(x+54,484);T(name,x+54,527,15,on&&!lock?C.ink:'#fff','center',400,FD);
  if(lock){ctx.fillStyle='rgba(3,10,34,.62)';rr(x,438,108,97,10);ctx.fill();const cx=x+54,cy=486;ctx.strokeStyle='#cfe2ff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(cx,cy-12,10,Math.PI,0);ctx.stroke();ctx.fillStyle='#cfe2ff';rr(cx-15,cy-12,30,24,5);ctx.fill();ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(cx,cy-1,3.5,0,7);ctx.fill();}
  if(done&&!lock){ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(x+92,452,11,0,7);ctx.fill();ctx.fillStyle=C.good;ctx.beginPath();ctx.arc(x+92,452,8.5,0,7);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+88,452);ctx.lineTo(x+91,455);ctx.lineTo(x+96,449);ctx.stroke();}}
-function trayWash(c){const D=DIRTC;if(!D)return;const V=D.views,pl=pol(),all=k=>V.every(v=>v[k]),cnt=k=>V.filter(v=>!v[k]).length;
+function trayWash(c){if(SH.wz){trayWheel(c);return;}const D=DIRTC;if(!D)return;const V=D.views,pl=pol(),all=k=>V.every(v=>v[k]),cnt=k=>V.filter(v=>!v[k]).length;
  toolCard(14,0,'SPONGE',all('soap'),(x,y)=>iSponge(x,y-6,1.5,-.2));
  toolCard(126,1,'HOSE',all('clean'),(x,y)=>iHose(x,y-4,1.45),all('soap')?0:'Soap every side first!');
  toolCard(238,2,'POLISH',all('shined'),(x,y)=>iCloth(x,y+6,1.35,-.15),all('clean')?0:'Rinse every side first!');
@@ -728,8 +777,9 @@ function trayWash(c){const D=DIRTC;if(!D)return;const V=D.views,pl=pol(),all=k=>
  {const t=step==='soap'?0:step==='clean'?1:2,done=!!D[step],pc=done?1:covOf(D,t),bw2=150,bx=W/2-bw2/2;ctx.fillStyle='rgba(3,10,34,.7)';ctx.fillRect(bx-2,204,bw2+4,9);ctx.fillStyle=done?C.good:C.acc;ctx.fillRect(bx,206,Math.round(bw2*pc),5);T(Math.round(pc*100)+'%',bx+bw2+8,209,11,'#fff','left',800);}
  const n=V.length,bw=Math.floor(332/n);V.forEach((v,i)=>{btn(14+i*bw,148,bw-4,28,(v[step]?'✓ ':'')+VL[v.kind],()=>{if(D.idx!==i)setView(i);},{s:13,col:D.idx===i?C.acc:(v[step]?'#1d8f6a':'#2d5fc4'),tc:D.idx===i?C.ink:'#fff'});});
  const cost=Math.round(MODELS[c.m].base*.012/5)*5+10,dis=SV.cash<cost||(all('clean')&&all('soap'));
- btn(14,544,164,34,'QUICK WASH '+money(cost),()=>{if(SV.cash<cost){sfx.bad();return;}SV.cash-=cost;c.cost+=cost;c.dirt=0;const ix=DIRTC.idx;DIRTC=buildDirt(c);initWash(c);DIRTC=DIRTC.views[ix];SH.flash=.3;sfx.buy();popup('Washed - no polish',W/2,120,C.blue);save();},{s:13,col:C.blue,tc:C.ink,dis});
- btn(184,544,162,34,'BUY POLISH',()=>{sfx.tap();buyPolish();},{s:13,col:C.acc});}
+ btn(14,544,116,34,'QUICK '+money(cost),()=>{if(SV.cash<cost){sfx.bad();return;}SV.cash-=cost;c.cost+=cost;c.dirt=0;const ix=DIRTC.idx;DIRTC=buildDirt(c);initWash(c);DIRTC=DIRTC.views[ix];SH.flash=.3;sfx.buy();popup('Washed - no polish',W/2,120,C.blue);save();},{s:13,col:C.blue,tc:C.ink,dis});
+ btn(134,544,104,34,'BUY POLISH',()=>{sfx.tap();buyPolish();},{s:12,col:C.acc});
+ btn(242,544,104,34,(c.wc?'✓ ':'')+'WHEELS +',()=>{openWheels(c);},{s:13,col:c.wc?'#1d8f6a':C.pink,tc:'#fff'});}
 /* scrolling tray content */
 function scrollBeg(vt,ch){SH.vt=vt;SH.smax=Math.max(0,ch-(582-vt));SH.scroll=clamp(SH.scroll||0,0,SH.smax);ctx.save();ctx.beginPath();ctx.rect(12,vt,336,582-vt);ctx.clip();ctx.translate(0,-SH.scroll);}
 function scrollEnd(){ctx.restore();if(SH.smax>0){const vt=SH.vt,vh=582-vt,th=Math.max(18,vh*vh/(vh+SH.smax)),ty=vt+(vh-th)*(SH.scroll/SH.smax);ctx.fillStyle='rgba(255,255,255,.35)';rr(349,ty,4,th,2);ctx.fill();}}
@@ -1046,7 +1096,7 @@ function startDrive(c){au();D.c=c;D.st=stats(c);D.pos=0;D.px=0;D.sp=0;D.dmg=0;D.
  CTL.gas=CTL.brake=CTL.stick=null;CTL.sx=0;scr='drive';engStart(MODELS[c.m].f);}
 function spawnTraffic(z){const lane=pick([-.667,0,.667]);if(D.traffic.some(t=>Math.abs(t.z-z)<45&&t.lane===lane))return;if(new Set(D.traffic.filter(t=>Math.abs(t.z-z)<70).map(t=>t.lane).concat([lane])).size>=3)return;
  D.traffic.push({z,lane,sp:rnd(32,62),kind:'car',col:pick(PAINT),body:pick(['hatch','saloon','suv','pickup','coupe']),wrap:'',seed:ri(1,999),hit:0,pass:false,ev:Math.random()<.2});const tt2=D.traffic[D.traffic.length-1];if(Math.random()<.8)tt2.spr=pick(Object.keys(SPRITES));}
-function exitDrive(){engStop();SV.best=Math.max(SV.best,Math.round(D.earn));D.c.odo+=Math.round(D.dist/1609*10);if(D.c.shine!==3)D.c.shine=0;D.c.dirt=Math.min(1,D.c.dirt+.22);save();openShop(D.c);}
+function exitDrive(){engStop();SV.best=Math.max(SV.best,Math.round(D.earn));D.c.odo+=Math.round(D.dist/1609*10);if(D.c.shine!==3)D.c.shine=0;D.c.wc=0;D.c.dirt=Math.min(1,D.c.dirt+.22);save();openShop(D.c);}
 function updDrive(dt){
  D.t+=dt;const st=D.st;
  if(D.wreck>0){D.sp=Math.max(0,D.sp-120*dt);D.pos+=D.sp*dt*PK;D.shake=Math.max(0,D.shake-dt);engSet(D.sp,st.top,false);return;}

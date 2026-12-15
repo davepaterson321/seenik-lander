@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');const OUT=process.argv[2]||'.';
+(async()=>{const b=await chromium.launch();const x=await b.newContext({viewport:{width:402,height:758},deviceScaleFactor:1.5,hasTouch:true});const p=await x.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(1500);
+const click=(lx,ly)=>p.evaluate(async([lx,ly])=>{const cv=document.querySelector('canvas'),r=cv.getBoundingClientRect(),P=(x,y)=>({clientX:r.left+x/360*r.width,clientY:r.top+y/640*r.height,pointerId:7,bubbles:true,isPrimary:true});cv.dispatchEvent(new PointerEvent('pointerdown',P(lx,ly)));cv.dispatchEvent(new PointerEvent('pointerup',P(lx,ly)));await new Promise(q=>setTimeout(q,120));},[lx,ly]);
+const scrub=(y0,y1,x0,x1,step)=>p.evaluate(async([y0,y1,x0,x1,step])=>{const cv=document.querySelector('canvas'),r=cv.getBoundingClientRect(),P=(lx,ly)=>({clientX:r.left+lx/360*r.width,clientY:r.top+ly/640*r.height,pointerId:5,bubbles:true,isPrimary:true});const sl=ms=>new Promise(q=>setTimeout(q,ms));
+ for(let y=y0;y<=y1;y+=step){cv.dispatchEvent(new PointerEvent('pointerdown',P(x0,y)));for(let k=0;k<=12;k++){cv.dispatchEvent(new PointerEvent('pointermove',P(x0+k*(x1-x0)/12,y+(k%2?4:0))));}cv.dispatchEvent(new PointerEvent('pointerup',P(x1,y)));await sl(25);}},[y0,y1,x0,x1,step]);
+await p.evaluate(()=>{const g=__g;g.SV().garage.length=0;const c=g.makeCar(2,'junk');c.dirt=.8;c.rim=4;g.SV().garage.push(c);g.openShop(c);});await p.waitForTimeout(700);
+await click(294,561);await p.waitForTimeout(500);await p.screenshot({path:OUT+'/wz_1open.png'});
+await click(68,488);await scrub(235,405,80,280,6);await p.waitForTimeout(700);await p.screenshot({path:OUT+'/wz_2soap.png'});
+await click(180,488);await scrub(235,405,80,280,6);await p.waitForTimeout(700);await p.screenshot({path:OUT+'/wz_3clean.png'});
+await click(14+168+10,162);await p.waitForTimeout(400);
+await click(68,488);await scrub(235,405,80,280,6);await p.waitForTimeout(600);await click(180,488);await scrub(235,405,80,280,6);await p.waitForTimeout(900);await p.screenshot({path:OUT+'/wz_4both.png'});
+console.log(await p.evaluate(()=>JSON.stringify({wc:__g.SH.car.wc,val:__g.value(__g.SH.car)})));
+await click(292,488);await p.waitForTimeout(400);await p.screenshot({path:OUT+'/wz_5back.png'});
+await b.close();console.log(errs);})();
