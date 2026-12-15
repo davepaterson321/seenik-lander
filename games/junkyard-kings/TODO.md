@@ -5,7 +5,7 @@
 
 ## Next (agreed)
 1. Angled sprites: rear 3/4 from above (A) + front 3/4 (B) per category -> use in driving and spin (ANGLES.md)
-2. Damage: real crash damage, scratches (polish out), deep scratches (buff with the detailer pad then polish), dents/panel damage to fix, repair costs
+2. Damage: scratches, dents, PAD buffing and crash damage are done in code; still to do: real damage art, a dent-fixing mini-game, smashed panels
 3. Spin: car spins on the track when you lose control, using the extra angle frames
 
 ## Proposed, awaiting your decision
