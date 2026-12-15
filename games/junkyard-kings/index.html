@@ -508,7 +508,7 @@ function buildDirt(c){const sH=carSprite(c,stageW(c)),vs=[dirtView(sH,c.seed,c.d
 function measureDirt(){const D=DIRTC;if(!D)return;const sp=D.base,a=D.cv.getContext('2d').getImageData(0,0,D.cv.width,D.cv.height).data;
  if(!D.den){const b=sp.getContext('2d').getImageData(0,0,sp.width,sp.height).data;let n=0;for(let i=3;i<b.length;i+=16)if(b[i])n++;D.den=Math.max(1,n);}
  let n=0;for(let i=3;i<a.length;i+=16)if(a[i]>60)n++;return Math.min(1,n/D.den/.95);}
-function openShop(c){fixCar(c);SH.wz=null;SH.pv=null;SH.car=c;SH.slot=-1;SH.flash=0;SH.page=0;SH.scroll=0;SH.vt=0;SH.sp=null;SH.drag=null;SH.hold=null;SH.spray=null;SH.can=null;SH.fly=[];SH.zones=[];SH.sv=starsOf(c);SH.spd=null;P.wash=null;P.spray=null;DIRTC=buildDirt(c);initWash(c);SH.tab=(c.dirt>.04||!c.shine)?0:1;scr='shop';}
+function openShop(c){fixCar(c);SH.vk="left";SH.rot=null;SH.wz=null;SH.pv=null;SH.car=c;SH.slot=-1;SH.flash=0;SH.page=0;SH.scroll=0;SH.vt=0;SH.sp=null;SH.drag=null;SH.hold=null;SH.spray=null;SH.can=null;SH.fly=[];SH.zones=[];SH.sv=starsOf(c);SH.spd=null;P.wash=null;P.spray=null;DIRTC=buildDirt(c);initWash(c);SH.tab=(c.dirt>.04||!c.shine)?0:1;scr='shop';}
 function drawBayModule(type,x,y,w,h,tier,t,seed){
  const P=TIERC[tier];const r=(a,b,c2,d,col)=>rect(x+a,y+b,c2,d,col);
  const rust=()=>{if(tier===0)for(let i=0;i<14;i++)rect(x+Math.floor(hsh(i,1,seed)*w),y+Math.floor(hsh(i,2,seed)*h),2,2,i%2?'#b5651d':'#5a3a20');};
@@ -752,13 +752,29 @@ function stageEngine(c,dt){
  drawBin(262,346,76,68,SH.bin||0);SH.bin=Math.max(0,(SH.bin||0)-dt);
  const lt=SH.hold?SH.hold.t:0;if(SH.hold&&Math.floor(lt*14)!==SH.hold.k){SH.hold.k=Math.floor(lt*14);tone(300+lt*700,.04,'square',.025);}
 }
-const FP={};function frontPrev(c){const k=[c.m,c.col,roofCol(c),swr(c),Math.min(S,3)].join('|');return FP[k]||(FP[k]=frontHi(c,240,1.25));}
+const FP={},FLP=new WeakMap();
+function viewKinds(c){return MODELS[c.m].spr?['left','front','right','back']:['left','right','back'];}
+function viewSprite(c,kind){const k0=stageW(c);
+ if(kind==='left')return dirtySprite(c,k0);
+ if(kind==='right'){const l=dirtySprite(c,k0);let f=FLP.get(l);if(!f){f=flipC(l);FLP.set(l,f);}return f;}
+ const kz=kind==='front'&&SH.tab===3&&SH.page===3?1.25:1,k=[kind,kz,c.m,c.col,roofCol(c),swr(c),c.seed,Math.min(S,3)].join('|');
+ return FP[k]||(FP[k]=kind==='front'?frontHi(c,240,kz):rearHi(c,240));}
+function rotView(d){const c=SH.car;if(SH.tab===0&&DIRTC){const n=DIRTC.views.length;setView((DIRTC.idx+d+n)%n);SH.rotated=1;return;}
+ const ks=viewKinds(c),i=Math.max(0,ks.indexOf(SH.vk||'left'));SH.vk=ks[(i+d+ks.length)%ks.length];SH.vflip=tm;SH.rotated=1;sfx.tap();}
+function spraying(){return SH.tab===3&&SH.spray&&!SH.spray.done&&SH.can;}
+function rotUI(c,cur){const ks=viewKinds(c),pul=SH.rotated?0:.5+.5*Math.sin(tm*5),y=292;
+ [[-1,26],[1,334]].forEach(([d,x])=>{ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(x,y,23,0,7);ctx.fill();ctx.fillStyle=pul>.5?C.acc:'#2d5fc4';ctx.beginPath();ctx.arc(x,y,20,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.arc(x,y-6,15,Math.PI,0);ctx.fill();
+  ctx.strokeStyle=pul>.5?C.ink:'#fff';ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x-d*5,y-10);ctx.lineTo(x+d*5,y);ctx.lineTo(x-d*5,y+10);ctx.stroke();
+  T('TURN',x,y+34,10,SH.rotated?C.dim:C.acc,'center',800);zone(x-26,y-26,52,60,{k:'rot',dir:d});});
+ const n=ks.length,x0=W/2-(n-1)*8;ks.forEach((k,i)=>{ctx.fillStyle=k===cur?C.acc:'rgba(143,180,238,.45)';ctx.beginPath();ctx.arc(x0+i*16,419,k===cur?4.2:3,0,7);ctx.fill();});
+}
+
 function stageCar(c,dt){
  if(SH.wz&&SH.tab===0){stageWheel(c,dt);return;}
  const gr=ctx.createRadialGradient(W/2,300,10,W/2,300,210);gr.addColorStop(0,'rgba(255,255,255,.2)');gr.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gr;ctx.fillRect(0,84,W,330);
- const D=DIRTC,wash=SH.tab===0&&D;let sp,pc=pvCar(c);
- if(wash)sp=D.hi;else sp=dirtySprite(pc,stageW(pc));
- if(!wash&&SH.tab===3&&SH.page===3&&MODELS[c.m].spr){const fp=frontPrev(pc);if(fp)sp=fp;}
+ const D=DIRTC,wash=SH.tab===0&&D;let sp,pc=pvCar(c),vk='left';
+ if(!wash){vk=SH.vk||'left';if(spraying()||!viewKinds(c).includes(vk))vk='left';}
+ if(wash)sp=D.hi;else sp=viewSprite(pc,vk);
  const lw=LW(sp),lh=LH(sp);SH.lw=lw;SH.lh=lh;SH.cx=Math.round(10+(340-lw)/2);SH.cy=SG-Math.round(lh);
  {const pg=ctx.createLinearGradient(0,SG-6,0,SG+16);pg.addColorStop(0,'#5d708f');pg.addColorStop(1,'#1a2a4d');ctx.fillStyle=pg;ctx.beginPath();ctx.ellipse(W/2,SG+4,lw*.56,13,0,0,7);ctx.fill();ctx.strokeStyle='rgba(120,210,255,.9)';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(W/2,SG+3,lw*.44,7,0,0,7);ctx.fill();}
  const bob=SH.flash>0?-Math.round(Math.sin(SH.flash*30)*2):0;
@@ -767,10 +783,11 @@ function stageCar(c,dt){
  else if(SH.tab===3&&SH.spray&&!SH.spray.done&&SH.can){const s=SH.spray,ns=carSprite(Object.assign({},c,{col:SH.can}),stageW(c)),tg=s.tmp.getContext('2d');tg.globalCompositeOperation='source-over';tg.clearRect(0,0,s.tmp.width,s.tmp.height);tg.drawImage(ns,0,0);tg.globalCompositeOperation='destination-in';tg.drawImage(s.cv,0,0,s.tmp.width,s.tmp.height);tg.globalCompositeOperation='source-over';ctx.drawImage(sp,SH.cx,SH.cy+bob,lw,lh);ctx.drawImage(s.tmp,SH.cx,SH.cy+bob,lw,lh);}
  else ctx.drawImage(sp,SH.cx,SH.cy+bob,lw,lh);
  ctx.restore();
- if(c.kerb&&!(wash&&D.kind!=='left'))warnBadge(326,SG-70,18,'KERBED');
+ if(c.kerb&&(wash?D.kind:vk)==='left')warnBadge(326,SG-70,18,'KERBED');
  if(c.shine===3)glimmer(c,SH.cx,SH.cy,lw,lh);
  SH.pops=(SH.pops||[]).filter(q=>{q.t+=dt/.8;if(q.t>=1)return false;ctx.save();ctx.globalAlpha=1-q.t*q.t;ctx.translate(q.x-q.t*60,q.y-Math.sin(q.t*Math.PI)*90);ctx.rotate(q.t*10);drawRimIcon(-16,-16,14,q.rim);ctx.restore();return true;});
  hudRow(c,106);
+ if(!spraying())rotUI(c,wash?D.kind:vk);
  // active tool on the car
  if(P.wash!=null&&SH.tab===0)drawToolOn(P.x,P.y,SH.wt);
  if(P.spray!=null&&SH.tab===3&&SH.can&&SH.spray&&!SH.spray.done){iCan(P.x+26,P.y-24,SH.can,1.1,.8);}
@@ -852,7 +869,7 @@ function trayWheels(c){
   btn(x,470,108,70,'',()=>{if(own){sfx.bad();return;}setPv('tyre',t,pr,names[t]+' tyres');},{dis:own,col:pv?C.blue:TIERC[t].m});iTyre(x+28,505,17,TIERC[t].m);T(names[t].toUpperCase(),x+68,495,14,own?'#5f86c8':C.ink,'center',400,FD);T(own?'FITTED':(pv?'PREVIEW':money(pr)),x+68,516,12,own?'#5f86c8':C.ink,'center',900);}
  {const rp=Math.round(MODELS[c.m].base*.02/5)*5+15,aff=SV.cash>=rp;btn(14,546,332,32,c.kerb?'FIX KERBED ALLOYS '+money(rp):'ALLOYS ARE STRAIGHT',()=>{if(!c.kerb||!aff){sfx.bad();return;}SV.cash-=rp;c.cost+=rp;c.kerb=false;SH.flash=.2;sfx.clunk();save();},{dis:!c.kerb||!aff,s:13,col:C.org});}}
 function trayPaint(c){
- const pg=SH.page||0,m=MODELS[c.m];['SPRAY','SHINY','ROOF','STRIPES','WRAPS'].forEach((n,i)=>btn(14+i*68,436,64,28,n,()=>{SH.page=i;SH.pv=null;sfx.tap();},{s:11,col:pg===i?C.acc:'#2d5fc4',tc:pg===i?C.ink:'#fff'}));
+ const pg=SH.page||0,m=MODELS[c.m];['SPRAY','SHINY','ROOF','STRIPES','WRAPS'].forEach((n,i)=>btn(14+i*68,436,64,28,n,()=>{SH.page=i;SH.pv=null;SH.can=null;SH.spray=null;if(i===3&&MODELS[c.m].spr)SH.vk='front';sfx.tap();},{s:11,col:pg===i?C.acc:'#2d5fc4',tc:pg===i?C.ink:'#fff'}));
  if(pg<2){const L=pg?PAINTX:PAINT;if(!SH.pv)TO(SH.can?'Rub it over the car!':(pg?'Shiny paints cost more but add more value':'Pick a can, then rub it on ('+money(PPRICE[0])+')'),W/2,196,15,'#fff','center');
   L.forEach((p,i)=>{const x=14+(i%6)*56,y=470+Math.floor(i/6)*54,on=SH.can===p,own=c.col===p;
    ctx.fillStyle=C.ink;rr(x-1.5,y-1.5,55,52,10);ctx.fill();ctx.fillStyle=on?C.acc:'#17408f';rr(x,y,52,49,9);ctx.fill();iCan(x+26,y+(pg?22:26),p,.85,on?.15:0);if(pg)T(money(PPRICE[ptier(p)]),x+26,y+42,10,on?C.ink:'#cfe2ff','center',800);if(own){ctx.fillStyle=C.good;ctx.beginPath();ctx.arc(x+44,y+8,7,0,7);ctx.fill();}
@@ -876,10 +893,12 @@ function trayPaint(c){
 /* ---- pointer plumbing for the workshop ---- */
 function shopDown(p,e){const c=SH.car;
  for(const z of SH.zones||[])if(p.x>=z.x&&p.x<z.x+z.w&&p.y>=z.y&&p.y<z.y+z.h){
-  if(z.k==='can'){SH.can=z.v;SH.pv=null;SH.spray=mkSpray(c);sfx.tap();return;}
+  if(z.k==='rot'){rotView(z.dir);return;}
+  if(z.k==='can'){SH.vk='left';SH.can=z.v;SH.pv=null;SH.spray=mkSpray(c);sfx.tap();return;}
   SH.drag={k:z.k,t:z.t,v:z.v,slot:z.slot,id:e.pointerId,sx:p.x,sy:p.y,moved:false,sc:z.sc};if(z.sc)SH.sp={id:e.pointerId,sy:p.y,s0:SH.scroll||0,t0:performance.now()};return;}
  if(SH.vt&&SH.tab!==0&&SH.tab!==3&&p.x>=12&&p.x<348&&p.y>=SH.vt&&p.y<582&&SH.smax>0){SH.sp={id:e.pointerId,sy:p.y,s0:SH.scroll||0,t0:performance.now()};return;}
  if(SH.tab===1&&btnZone){for(const z of btnZone)if(p.x>=z.x&&p.x<z.x+z.w&&p.y>=z.y&&p.y<z.y+z.h){if(c.mi&&c.mi[z.i]){SH.slot=z.i;sfx.tap();}else{SH.hold={i:z.i,t:0,id:e.pointerId,sx:p.x,sy:p.y,k:0};SH.slot=z.i;sfx.tap();}return;}}
+ if((SH.tab===2||(SH.tab===3&&!spraying()))&&p.y>84&&p.y<424){SH.rot={id:e.pointerId,x:p.x};}
  if(SH.tab===0&&DIRTC&&p.y>84&&p.y<424){P.wash=e.pointerId;washAt(p.x,p.y);}
  else if(SH.tab===3&&SH.spray&&!SH.spray.done&&p.y>84&&p.y<424){P.spray=e.pointerId;sprayAt(p.x,p.y);}}
 function shopMove(p,e){
@@ -888,12 +907,14 @@ function shopMove(p,e){
   else if(Math.abs(dy)>6||SH.sp.moved){SH.sp.moved=true;SH.drag=null;SH.scroll=clamp(SH.sp.s0-dy,0,SH.smax||0);}}
  if(SH.drag&&!SH.drag.sc&&SH.drag.id===e.pointerId&&Math.hypot(p.x-SH.drag.sx,p.y-SH.drag.sy)>8)SH.drag.moved=true;
  if(SH.hold&&SH.hold.id===e.pointerId&&Math.hypot(p.x-SH.hold.sx,p.y-SH.hold.sy)>40)SH.hold=null;
+ if(SH.rot&&SH.rot.id===e.pointerId){const dx=p.x-SH.rot.x;if(Math.abs(dx)>42){rotView(dx<0?1:-1);SH.rot.x=p.x;}}
  if(P.wash===e.pointerId)washAt(p.x,p.y);
  if(P.spray===e.pointerId)sprayAt(p.x,p.y);}
 function shopUp(p,e){
  if(SH.drag&&SH.drag.id===e.pointerId){const d=SH.drag;SH.drag=null;finishDrag(d,p);}
  if(SH.sp&&SH.sp.id===e.pointerId)SH.sp=null;
  if(SH.hold&&SH.hold.id===e.pointerId)SH.hold=null;
+  if(SH.rot&&SH.rot.id===e.pointerId)SH.rot=null;
  if(P.wash===e.pointerId){P.wash=null;save();}
  if(P.spray===e.pointerId)P.spray=null;}
 
