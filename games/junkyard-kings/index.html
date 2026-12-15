@@ -177,10 +177,11 @@ function recolourNative(img,colx,key){const k=key+colx;if(RC[k])return RC[k];con
 /* bonnet / boot-lid stripes: found from the paint mask, so they sit on the bonnet (front) or tailgate (rear), never on the sides */
 /* stripe kits: each model has a style (set in STRIPE_STYLE); the player picks one or two colours. Shapes are [x offset, width] in units of 2.6% of the sprite width, centred on the bonnet. */
 const SSTY={twin:{a:[[-2.5,1.8],[.7,1.8]],b:[[-.3,.6]]},dual:{a:[[-2.7,2.2],[.5,2.2]],b:[[-3.3,.5],[2.8,.5]]},centre:{a:[[-2,4]],b:[[-3.2,.6],[2.6,.6]]},rally:{a:[[-2.4,4.8]],b:[[-.4,.8]]}};
-const STRIPE_STYLE={mini:'dual',fiat500c:'rally',up:'centre',aygo:'twin',civic:'twin',abarth:'dual',gtr:'rally',gr86:'twin',p911:'centre',bmw:'twin',audi:'twin',volvo:'centre',tesla:'centre',golf:'twin',focus:'dual',clio:'twin',p208:'dual',hilux:'centre',ranger:'dual',juke:'twin',puma:'centre',evoque:'twin',sportage:'twin'};
+const STRIPE_STYLE={mini:'dual',fiat500c:'rally',up:'centre',aygo:'twin',civic:'twin',abarth:'dual',gtr:'rally',gr86:'twin',p911:'centre',bmw:'twin',audi:'twin',volvo:'centre',tesla:'centre',golf:'twin',focus:'dual',clio:'twin',p208:'dual',hilux:'centre',ranger:'dual',transit:'centre',juke:'twin',puma:'centre',evoque:'twin',sportage:'twin'};
 const STYLENAME={twin:'Twin',dual:'Dual',centre:'Centre',rally:'Rally'};
 const STRIPECOL=['#f4f4f8','#14161c','#e23b4a','#f2c230','#e8892a','#2f6fd0','#43a24a','#aab2bf','#d4af37'];
-function swr(c){const m=MODELS[c.m],st=m.spr&&c.stripe&&STRIPE_STYLE[m.spr];return st?(c.wrap||'')+'|'+st+'|'+c.stripe.a+'|'+(c.stripe.b||''):(c.wrap||'');}
+const NOREAR={transit:1,transporter:1,hilux:1,ranger:1};   // flat-backed vans and pickups: stripes on the front only
+function swr(c){const m=MODELS[c.m],st=m.spr&&c.stripe&&STRIPE_STYLE[m.spr];return st?(c.wrap||'')+'|'+st+'|'+c.stripe.a+'|'+(c.stripe.b||'')+'|'+(NOREAR[m.spr]?1:''):(c.wrap||'');}
 function fixCar(c){if(c&&c.wrap==='stripes'){c.wrap='';c.stripe={a:'#f4f4f8',b:'#e23b4a'};}}
 /* stripes go on the bonnet (front) or tailgate (rear), found from the paint mask, and are never visible from the side */
 function stripeDraw(g,mask,w,h,sty,ca,cb,isFront){
@@ -192,9 +193,9 @@ function stripeDraw(g,mask,w,h,sty,ca,cb,isFront){
  if(!ya.length)return;const med=a=>a.sort((p,q)=>p-q)[a.length>>1],y0=med(ya),y1=med(yb),cx=w/2,u=w*.026;
  const bar=([dx,wd],col)=>{g.fillStyle=col;g.fillRect(Math.round(cx+dx*u),y0,Math.max(1,Math.round(wd*u)),y1-y0);};
  S1.a.forEach(r=>bar(r,ca));if(cb)S1.b.forEach(r=>bar(r,cb));}
-function wrapOnMask(out,mask,wrapx,c,rear){if(!wrapx)return;const[wrap,sty,sa,sb]=wrapx.split('|'),w=out.width,h=out.height,t=mk(w,h),g=t.getContext('2d');g.drawImage(out,0,0);
+function wrapOnMask(out,mask,wrapx,c,rear){if(!wrapx)return;const[wrap,sty,sa,sb,nr]=wrapx.split('|'),w=out.width,h=out.height,t=mk(w,h),g=t.getContext('2d');g.drawImage(out,0,0);
  if(wrap&&wrap!=='stripes'){if(rear){g.scale(w/72,h/48);wrapRear(g,wrap,c.seed,h/48*42);}else{g.scale(w/160,h/64);wrapSide(g,wrap,c);}g.setTransform(1,0,0,1,0,0);}
- if(sty&&rear)stripeDraw(g,mask,w,h,sty,sa,sb||null,!!c.front);
+ if(sty&&rear&&(c.front||!nr))stripeDraw(g,mask,w,h,sty,sa,sb||null,!!c.front);
  g.globalCompositeOperation='destination-in';g.imageSmoothingEnabled=true;g.drawImage(mask,0,0,w,h);
  const og=out.getContext('2d');og.drawImage(t,0,0);}
 function spriteCar(c,w){const m=MODELS[c.m],S0=SPRITES[m.spr],img=IMG[m.spr+'side'];if(!img)return null;
