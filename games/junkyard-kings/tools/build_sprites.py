@@ -5,7 +5,7 @@ import base64,io,json,re
 from PIL import Image
 # sw/rw = native pixel width of side/rear sprites; relative car size is encoded here (Civic rear 104 = reference)
 SHEETS=[{'dir':'assets/city','names':['fiat500c','mini','up','aygo'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','sw':128,'rw':94,'fw':94},
-        {'dir':'assets','names':['civic'],'side':'civic_side_src.png','rear':'civic_rear_src.png','single':True,'sw':142,'rw':104},
+        {'dir':'assets','names':['civic'],'side':'civic_side_new_src.png','rear':'civic_rear_new_src.png','front':'civic_front_new_src.png','fw':104,'single':True,'sw':142,'rw':104,'wheels':{'civic':(288,980,756,101)}},
         {'dir':'assets/sports','names':['abarth','gtr','gr86','p911'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','fw':102,'sw':140,'rw':102,
          # manual wheels in sheet px (cell-relative): (rear x, front x, y, tyre radius); stretch = (x_from, x_to, factor) between the wheels
          'wheels':{'abarth':(189,585,356,64),'gtr':(167,578,358,62),'gr86':(177,593,334,62),'p911':(202,579,338,59)},'stretch':{'gtr':(1.14)}},
