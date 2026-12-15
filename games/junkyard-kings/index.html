@@ -177,7 +177,7 @@ function recolourNative(img,colx,key){const k=key+colx;if(RC[k])return RC[k];con
 /* bonnet / boot-lid stripes: found from the paint mask, so they sit on the bonnet (front) or tailgate (rear), never on the sides */
 /* stripe kits: each model has a style (set in STRIPE_STYLE); the player picks one or two colours. Shapes are [x offset, width] in units of 2.6% of the sprite width, centred on the bonnet. */
 const SSTY={twin:{a:[[-2.5,1.8],[.7,1.8]],b:[[-.3,.6]]},dual:{a:[[-2.7,2.2],[.5,2.2]],b:[[-3.3,.5],[2.8,.5]]},centre:{a:[[-2,4]],b:[[-3.2,.6],[2.6,.6]]},rally:{a:[[-2.4,4.8]],b:[[-.4,.8]]}};
-const STRIPE_STYLE={mini:'dual',fiat500c:'rally',up:'centre',aygo:'twin',civic:'twin',abarth:'dual',gtr:'rally',gr86:'twin',p911:'centre',bmw:'twin',audi:'twin',volvo:'centre',tesla:'centre',golf:'twin',focus:'dual',clio:'twin',p208:'dual',hilux:'centre',ranger:'dual',transit:'centre',juke:'twin',puma:'centre',evoque:'twin',sportage:'twin'};
+const STRIPE_STYLE={mini:'dual',fiat500c:'rally',up:'centre',aygo:'twin',civic:'twin',abarth:'dual',gtr:'rally',gr86:'twin',p911:'centre',bmw:'twin',audi:'twin',volvo:'centre',tesla:'centre',golf:'twin',focus:'dual',clio:'twin',p208:'dual',hilux:'centre',ranger:'dual',transit:'centre',transporter:'dual',juke:'twin',puma:'centre',evoque:'twin',sportage:'twin'};
 const STYLENAME={twin:'Twin',dual:'Dual',centre:'Centre',rally:'Rally'};
 const STRIPECOL=['#f4f4f8','#14161c','#e23b4a','#f2c230','#e8892a','#2f6fd0','#43a24a','#aab2bf','#d4af37'];
 const NOREAR={transit:1,transporter:1,hilux:1,ranger:1};   // flat-backed vans and pickups: stripes on the front only
