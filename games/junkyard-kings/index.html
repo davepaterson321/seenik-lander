@@ -44,7 +44,12 @@ function fit(){const dpr=window.devicePixelRatio||1,vw=Math.max(1,innerWidth),vh
  const cw=Math.floor(W*k),ch=Math.floor(H*k);
  if(cv.width!==W*S){cv.width=W*S;cv.height=H*S;}
  cv.style.width=cw+'px';cv.style.height=ch+'px';cv.style.left=Math.round((vw-cw)/2)+'px';cv.style.top=Math.round((vh-ch)/2)+'px';window.__dpr=dpr;}
-let QS=+(localStorage.getItem('kb_q')||0);let _fv='';function fitCheck(){const v=innerWidth+'x'+innerHeight+'@'+(window.devicePixelRatio||1);if(v!==_fv){_fv=v;fit();}}
+let QS=+(localStorage.getItem('kb_q')||0);/* iOS Safari keeps the canvas layer at its initial (low) raster scale until the surface is rebuilt (rotation / pinch does that).
+   Force the same rebuild ourselves: re-insert the element and reallocate its bitmap, a few times just after load and on first touch. */
+function kick(){try{const p=cv.parentNode;if(!p)return;const nx=cv.nextSibling;p.removeChild(cv);p.insertBefore(cv,nx);cv.width=W*S;cv.height=H*S;}catch(e){}}
+[150,500,1200,2500].forEach(t=>setTimeout(kick,t));addEventListener('touchstart',function f(){removeEventListener('touchstart',f);setTimeout(kick,30);},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(kick,50);});
+let _fv='';function fitCheck(){const v=innerWidth+'x'+innerHeight+'@'+(window.devicePixelRatio||1);if(v!==_fv){_fv=v;fit();}}
 ['resize','orientationchange','load','pageshow','focus'].forEach(e=>addEventListener(e,fitCheck));if(window.visualViewport)visualViewport.addEventListener('resize',fitCheck);
 [50,200,600,1500,3000].forEach(t=>setTimeout(fitCheck,t));
 fitCheck();
