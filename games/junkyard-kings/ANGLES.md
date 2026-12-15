@@ -39,3 +39,10 @@ each seen from a FRONT THREE-QUARTER view: the camera is in front of the car and
 
 ## Civic (single car)
 Use the same prompts, but say "this one car" and centre it in a square 1254x1254 picture instead of a 2x2 grid.
+
+## Prompt C – dead behind, raised camera (the classic chase-cam view)
+Same as Prompt A, but replace the camera sentence with:
+```
+each seen from DIRECTLY BEHIND (the camera is exactly in line with the centre of the car, no sideways angle), raised about 20 degrees above the car and looking slightly down, so you see the whole rear end, the rear window and a little of the roof. Perfectly symmetrical left to right.
+```
+Used for the main driving view; steering blends between this and Prompt A's rear three-quarter.
