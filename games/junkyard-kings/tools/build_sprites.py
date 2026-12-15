@@ -15,7 +15,7 @@ SHEETS=[{'dir':'assets/city','names':['fiat500c','mini','up','aygo'],'side':'sid
          'wheels':{'golf':(155,597,365,64),'focus':(150,592,365,64),'clio':(155,587,336,62),'p208':(162,588,336,62)}},
         {'dir':'assets/trucks','names':['hilux','ranger','transit','transporter'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','fw':112,'sw':150,'rw':112,
          'wheels':{'hilux':(197,617,368,62),'ranger':(182,610,370,62),'transit':(167,620,371,53),'transporter':(167,608,366,56)}},
-        {'dir':'assets/crossover','names':['juke','puma','evoque','sportage'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','sw':150,'rw':110}]
+        {'dir':'assets/crossover','names':['juke','puma','evoque','sportage'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','fw':110,'sw':150,'rw':110}]
 REF=150
 def isbg(r,g,b):return r>150 and b>150 and g<130
 def cutout(im,nw,stretch=None,info=None,smooth=False):
