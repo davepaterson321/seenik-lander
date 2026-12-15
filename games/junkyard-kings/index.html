@@ -1279,7 +1279,8 @@ function drawDrive(dt){
  if(D.sp>20&&D.px!==undefined&&Math.abs(D.px)>1.02)for(let i=0;i<2;i++)PT.push({x:W/2+rnd(-30,30),y:530,vx:rnd(-30,30),vy:rnd(-60,-20),l:.5,c:D.th.snow?'#fff':'#a58a5a',g:80,s:2});
  drawFx(dt);
  // HUD
- btn(6,6,66,26,'II  EXIT',()=>{exitDrive();},{col:'rgba(20,24,38,.8)',tc:'#ffffff',s:11});
+ btn(286,410,56,44,'',()=>{exitDrive();},{col:'rgba(20,34,70,.82)',tc:'#ffffff',s:11});
+ {const x=314,y=428;ctx.save();ctx.strokeStyle='#fff';ctx.fillStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x-11,y-1);ctx.lineTo(x,y-11);ctx.lineTo(x+11,y-1);ctx.stroke();ctx.beginPath();ctx.rect(x-8,y-1,16,13);ctx.stroke();ctx.fillRect(x-4,y+3,8,9);ctx.restore();T('GARAGE',x,y+20,8.5,'#cfe2ff','center',800);}
  T(D.th.n.toUpperCase(),W/2,16,10,'rgba(255,255,255,.7)','center',700);
  T(money(SV.cash),W-10,16,18,C.good,'right',700);T('+'+money(D.earn)+' this run',W-10,34,11,C.acc,'right',700);
  // speedo
