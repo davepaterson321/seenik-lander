@@ -85,6 +85,17 @@ for sh in SHEETS:
         xr,xf,wy,wr=sh['wheels'][n];f=sh.get('stretch',{}).get(n)
         if f:stc=(xr+wr,xf-wr,f)
       sm=cutout(cell,(sh['sw'] if kind=='side' else sh.get('fw',sh['rw']) if kind=='front' else sh['rw'])*F,stc,info,True);sm.save(f"{sh['dir']}/{n}_{kind}.png")
+      if kind=='front':   # drop stray ground-shadow lines: keep only the heaviest vertical run of rows (gaps < 24px bridge)
+        A=np.array(sm)[...,3]>0;rows=A.sum(1);runs=[];st=None;gap=0
+        for y,v in enumerate(rows):
+          if v>0:
+            if st is None:st=y
+            last=y;gap=0
+          elif st is not None:
+            gap+=1
+            if gap>=24:runs.append((st,last));st=None
+        if st is not None:runs.append((st,last))
+        a0,b0=max(runs,key=lambda r:rows[r[0]:r[1]+1].sum());sm=sm.crop((0,a0,sm.width,b0+1))
       if kind=='front':sm=sm.transpose(Image.FLIP_LEFT_RIGHT)   # UK: driver on the car's right = viewer's left
       d=out.setdefault(n,{});d[kind]=uri(sm)
       if kind=='side':
