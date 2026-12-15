@@ -39,15 +39,17 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const FF='Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',FB=FF;
 function fit(){const dpr=window.devicePixelRatio||1,vw=Math.max(1,innerWidth),vh=Math.max(1,innerHeight),k=Math.min(vw/W,vh/H);const oS=S;
  /* fill the viewport; backing store is the next integer multiple at or above device resolution (crisp, never upscaled) */
- S=QS||Math.max(2,Math.min(4,Math.ceil(k*dpr-.02)));
+ S=QS||Math.max(2,Math.min(4,Math.ceil(k*dpr-.02)+SJ));
  if(S!==oS){try{for(const c in SC)delete SC[c];for(const c in DS)delete DS[c];}catch(e){}}
  const cw=Math.floor(W*k),ch=Math.floor(H*k);
  if(cv.width!==W*S){cv.width=W*S;cv.height=H*S;}
  cv.style.width=cw+'px';cv.style.height=ch+'px';cv.style.left=Math.round((vw-cw)/2)+'px';cv.style.top=Math.round((vh-ch)/2)+'px';window.__dpr=dpr;}
-let QS=+(localStorage.getItem('kb_q')||0);/* iOS Safari keeps the canvas layer at its initial (low) raster scale until the surface is rebuilt (rotation / pinch does that).
+let QS=+(localStorage.getItem('kb_q')||0),SJ=0;/* iOS Safari keeps the canvas layer at its initial (low) raster scale until the surface is rebuilt (rotation / pinch does that).
    Force the same rebuild ourselves: re-insert the element and reallocate its bitmap, a few times just after load and on first touch. */
 function kick(){try{const p=cv.parentNode;if(!p)return;const nx=cv.nextSibling;p.removeChild(cv);p.insertBefore(cv,nx);cv.width=W*S;cv.height=H*S;}catch(e){}}
-[150,500,1200,2500].forEach(t=>setTimeout(kick,t));addEventListener('touchstart',function f(){removeEventListener('touchstart',f);setTimeout(kick,30);},{passive:true});
+[150,500,1200,2500].forEach(t=>setTimeout(kick,t));
+/* emulate a real size change (what rotating does): drop the backing scale one step, then restore it */
+[[350,-1],[700,0],[1800,-1],[2100,0]].forEach(([t,j])=>setTimeout(()=>{SJ=j;fit();},t));addEventListener('touchstart',function f(){removeEventListener('touchstart',f);setTimeout(kick,30);},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(kick,50);});
 let _fv='';function fitCheck(){const v=innerWidth+'x'+innerHeight+'@'+(window.devicePixelRatio||1);if(v!==_fv){_fv=v;fit();}}
 ['resize','orientationchange','load','pageshow','focus'].forEach(e=>addEventListener(e,fitCheck));if(window.visualViewport)visualViewport.addEventListener('resize',fitCheck);
