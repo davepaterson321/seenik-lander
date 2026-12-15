@@ -889,9 +889,9 @@ function drawDrive(dt){
  ctx.fillStyle=s?C.acc:'#8c97b3';ctx.beginPath();ctx.arc(bx+(s?clamp(CTL.sx,-30,30):0),by,15,0,7);ctx.fill();ctx.globalAlpha=1;
  if(!s)T('STEER',bx,by+48,9,'rgba(255,255,255,.55)','center',700);
  const gOn=CTL.gas!==null||CTL.kg,bOn=CTL.brake!==null||CTL.kb;
- ctx.globalAlpha=gOn?.92:.55;panel(282,526,60,88,gOn?'#ffcf5a':C.acc,C.edge,'#fff3c4');T('GAS',312,570,15,'#14161d','center',700,FB);
+ ctx.globalAlpha=gOn?.92:.55;panel(282,526,60,88,gOn?'#ffcf5a':C.acc,C.edge,'#fff3c4');T('GO',312,570,18,'#14161d','center',700,FB);
  ctx.globalAlpha=bOn?.92:.55;panel(216,558,56,56,bOn?'#ff7a85':C.bad,C.edge,'#ffc0c6');T('BRAKE',244,586,10.5,'#14161d','center',700);ctx.globalAlpha=1;
- if(D.sp<2&&!modal&&D.t<6)T('Hold GAS to go!',W/2,420,17,'#fff','center',700);
+ if(D.sp<2&&!modal&&D.t<6)T('Hold GO to drive!',W/2,420,17,'#fff','center',700);
 }
 
 /* =====================================================================
