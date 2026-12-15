@@ -4,7 +4,7 @@
 import base64,io,json,re
 from PIL import Image
 # sw/rw = native pixel width of side/rear sprites; relative car size is encoded here (Civic rear 104 = reference)
-SHEETS=[{'dir':'assets/city','names':['fiat500c','mini','up','aygo'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','sw':128,'rw':94},
+SHEETS=[{'dir':'assets/city','names':['fiat500c','mini','up','aygo'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','sw':128,'rw':94,'fw':94},
         {'dir':'assets','names':['civic'],'side':'civic_side_src.png','rear':'civic_rear_src.png','single':True,'sw':142,'rw':104},
         {'dir':'assets/sports','names':['abarth','gtr','gr86','p911'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','sw':140,'rw':102,
          # manual wheels in sheet px (cell-relative): (rear x, front x, y, tyre radius); stretch = (x_from, x_to, factor) between the wheels
@@ -75,8 +75,8 @@ def uri(im):
   b=io.BytesIO();im.save(b,'WEBP',quality=90,method=6,exact=True);return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
 out={}
 for sh in SHEETS:
-  for kind in('side','rear'):
-    if not __import__('os').path.exists(f"{sh['dir']}/{sh[kind]}"):continue
+  for kind in('side','rear','front'):
+    if kind not in sh or not __import__('os').path.exists(f"{sh['dir']}/{sh[kind]}"):continue
     src=Image.open(f"{sh['dir']}/{sh[kind]}");w,h=src.size
     for i,n in enumerate(sh['names']):
       cell=src if sh.get('single') else src.crop(((i%2)*w//2,(i//2)*h//2,(i%2)*w//2+w//2,(i//2)*h//2+h//2))
@@ -84,7 +84,7 @@ for sh in SHEETS:
       if kind=='side' and sh.get('wheels') and n in sh['wheels']:
         xr,xf,wy,wr=sh['wheels'][n];f=sh.get('stretch',{}).get(n)
         if f:stc=(xr+wr,xf-wr,f)
-      sm=cutout(cell,(sh['sw'] if kind=='side' else sh['rw'])*F,stc,info,True);sm.save(f"{sh['dir']}/{n}_{kind}.png")
+      sm=cutout(cell,(sh['sw'] if kind=='side' else sh.get('fw',sh['rw']) if kind=='front' else sh['rw'])*F,stc,info,True);sm.save(f"{sh['dir']}/{n}_{kind}.png")
       d=out.setdefault(n,{});d[kind]=uri(sm)
       if kind=='side':
         if sh.get('wheels') and n in sh['wheels']:
@@ -94,7 +94,7 @@ for sh in SHEETS:
           d['sw']=[round((xr-bx)*k,1),round((xf-bx)*k,1)];d['sy']=round((wy-by)*k,1);d['sr']=round(wr*k,1)
         else:
           xs,y,r=wheels(cutout(cell,REF));f2=sh['sw']*F/REF;d['sw']=[round(v*f2,1) for v in xs];d['sy']=round(y*f2,1);d['sr']=round(r*f2,1)
-js='const SPRITES={'+','.join("%s:{side:'%s',rear:'%s',sw:%s,sy:%s,sr:%s}"%(n,d['side'],d['rear'],json.dumps(d['sw']),d['sy'],d['sr']) for n,d in out.items() if 'rear' in d)+'};'
+js='const SPRITES={'+','.join("%s:{side:'%s',rear:'%s',%ssw:%s,sy:%s,sr:%s}"%(n,d['side'],d['rear'],("front:'%s',"%d['front']) if 'front' in d else '',json.dumps(d['sw']),d['sy'],d['sr']) for n,d in out.items() if 'rear' in d)+'};'
 s=open('index.html').read()
 s=re.sub(r"const SPRITES=\{.*?\};\n</script>",lambda m:js+"\n</script>",s,count=1,flags=re.S)
 open('index.html','w').write(s)
