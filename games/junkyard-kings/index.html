@@ -482,7 +482,9 @@ function drawHub(dt){
  btn(12,606,160,28,SV.mute?'SOUND: OFF':'SOUND: ON',()=>{SV.mute=!SV.mute;save();},{s:11,col:'#7fa8f0'});
  btn(188,606,160,28,'RESET SAVE',()=>{showModal('RESET?',['This wipes your cars and cash.'],[{l:'WIPE IT',col:C.bad,f:()=>{SV={cash:2000,garage:[],day:1,profit:0,sold:0,best:0,uid:1,mute:SV.mute};giveStarter();save();}},{l:'CANCEL',col:'#7fa8f0'}],C.bad);},{s:11,col:'#7fa8f0'});
 }
-function giveStarter(){const c=makeCar(0,true);c.dirt=.9;c.t=[0,0,0,0,0,0];c.rim=0;c.kerb=false;c.col=C.bad===0?c.col:'#c8423a';c.col0=c.col;SV.garage.push(c);}
+const STARTERS=[0,1,2,10,11,12,23];
+function giveStarter(prev){let mi=pick(STARTERS);if(prev!=null&&STARTERS.length>1)while(mi===prev)mi=pick(STARTERS);const c=makeCar(mi,true);c.dirt=rnd(.75,.95);c.t=[0,0,0,0,0,0];c.rim=0;c.kerb=Math.random()<.3;c.col0=c.col;c.starter=1;SV.garage.push(c);}
+function rerollStarter(){const g=SV.garage;if(SV.sold||g.length!==1)return;const c=g[0];if(!c.starter||c.cost||c.wrap||c.rim||c.roof||c.stripe||c.shine||c.wc||c.col!==c.col0||c.t.some(v=>v)||c.dirt<.7)return;g.length=0;giveStarter(c.m);}
 
 /* =====================================================================
    SCREEN: WORKSHOP
@@ -1344,7 +1346,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;fitCh
   if(modal)drawModal(dt);
  }catch(err){console.error(err);ctx.setTransform(S,0,0,S,0,0);T('ERR '+err.message,10,300,12,'#f66');}
  requestAnimationFrame(frame);}
-loadSprites();load();if(!SV.garage.length&&!SV.sold)giveStarter();
+loadSprites();load();if(!SV.garage.length&&!SV.sold)giveStarter();else rerollStarter();
 window.__g={get scr(){return scr;},set scr(v){scr=v;},SV:()=>SV,openShop,openMarket,sceneLR,sceneCanvas,hallBG,lotReport,startAuction,startDrive,get A(){return A;},get D(){return D;},get SH(){return SH;},models:()=>MODELS,stats,value,makeCar,aBid,endAuction,showModal,get modal(){return modal;},reset(){localStorage.removeItem('jyk1');}};
 requestAnimationFrame(frame);
 </script>
