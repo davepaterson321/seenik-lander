@@ -596,7 +596,7 @@ const pol=()=>SV.pol||(SV.pol={t:0,left:0});
 function buyPolish(){const pl=pol();showModal('POLISH SHOP',['Each bottle does 4-5 cars.','Elite leaves the car glimmering.',pl.left?{t:'Replaces your '+POL[pl.t].n+' ('+pl.left+' left)',c:C.bad}:'Pick a bottle'],POL.slice(1).map((q,i)=>({l:q.n.toUpperCase()+'  '+money(q.p)+'  -  '+q.uses+' cars',col:[C.blue,C.good,C.acc][i],dis:SV.cash<q.p,f:()=>{SV.cash-=q.p;SV.pol={t:i+1,left:q.uses};SH.wt=2;sfx.buy();save();}})).concat([{l:'CANCEL',col:'#2d5fc4'}]),C.acc);}
 function initWash(c){const D=DIRTC;for(const v of D.views){v.soap=v.clean=c.dirt<.04;v.shined=!!c.shine;v.touched=false;}SH.wt=D.views.every(v=>v.clean)?(c.shine?0:2):0;}
 const zm=()=>SH.zm||(SH.zm={s:1,tx:0,ty:0});
-function zclamp(z){z.s=clamp(z.s,1,3);z.tx=clamp(z.tx,350-350*z.s,10-10*z.s);z.ty=clamp(z.ty,424-424*z.s,84-84*z.s);}
+function zclamp(z){z.s=clamp(z.s,1,2);z.tx=clamp(z.tx,350-350*z.s,10-10*z.s);z.ty=clamp(z.ty,424-424*z.s,84-84*z.s);}
 function zreset(){SH.zm={s:1,tx:0,ty:0};SH.tp={};SH.pz=null;}
 function setView(i){DIRTC=DIRTC.views[i];SH.vflip=tm;zreset();sfx.tap();}
 function pendingAsk(go){const p=SH.pv,c=SH.car;if(!p||p.tab!==SH.tab)return false;
@@ -965,7 +965,7 @@ function shopDown(p,e){const c=SH.car;
 function shopMove(p,e){
  if(SH.fix){fixMove(p);return;}
  if(SH.tp&&SH.tp[e.pointerId]){SH.tp[e.pointerId]={x:p.x,y:p.y};const ks=Object.keys(SH.tp);
-  if(SH.pz&&ks.length>=2){const a=SH.tp[ks[0]],b=SH.tp[ks[1]],z=zm(),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const rt=Math.hypot(a.x-b.x,a.y-b.y)/SH.pz.d0;if(!SH.pz.zm&&Math.abs(rt-1)>.2)SH.pz.zm=true;if(!SH.pz.zm){if(Math.abs(mx-SH.pz.mx0)>70){const pz=SH.pz,tp=SH.tp;rotView(mx<pz.mx0?1:-1);pz.mx0=mx;SH.pz=pz;SH.tp=tp;}return;}z.s=SH.pz.s0*rt;z.s=clamp(z.s,1,3);z.tx=mx-z.s*SH.pz.wx;z.ty=my-z.s*SH.pz.wy;zclamp(z);if(z.s>1.1)SH.zoomed=1;return;}}
+  if(SH.pz&&ks.length>=2){const a=SH.tp[ks[0]],b=SH.tp[ks[1]],z=zm(),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const rt=Math.hypot(a.x-b.x,a.y-b.y)/SH.pz.d0;if(!SH.pz.zm&&Math.abs(rt-1)>.2)SH.pz.zm=true;if(!SH.pz.zm){if(Math.abs(mx-SH.pz.mx0)>70){const pz=SH.pz,tp=SH.tp;rotView(mx<pz.mx0?1:-1);pz.mx0=mx;SH.pz=pz;SH.tp=tp;}return;}z.s=SH.pz.s0*rt;z.s=clamp(z.s,1,2);z.tx=mx-z.s*SH.pz.wx;z.ty=my-z.s*SH.pz.wy;zclamp(z);if(z.s>1.1)SH.zoomed=1;return;}}
  if(SH.sp&&SH.sp.id===e.pointerId){const dy=p.y-SH.sp.sy,dx=p.x-(SH.drag?SH.drag.sx:p.x);
   if(SH.drag&&!SH.drag.moved&&SH.drag.sc&&(performance.now()-SH.sp.t0>230||(Math.abs(dx)>16&&Math.abs(dx)>Math.abs(dy)))){SH.drag.moved=true;SH.scroll=SH.sp.s0;SH.sp=null;}
   else if(Math.abs(dy)>6||SH.sp.moved){SH.sp.moved=true;SH.drag=null;SH.scroll=clamp(SH.sp.s0-dy,0,SH.smax||0);}}
@@ -1327,7 +1327,7 @@ function endPtr(e){const p=toL(e);
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key;if(k==='ArrowLeft'||k==='a')CTL.kx=-1;if(k==='ArrowRight'||k==='d')CTL.kx=1;if(k==='ArrowUp'||k==='w')CTL.kg=1;if(k==='ArrowDown'||k==='s')CTL.kb=1;});
 addEventListener('keyup',e=>{const k=e.key;if((k==='ArrowLeft'||k==='a')&&CTL.kx<0)CTL.kx=0;if((k==='ArrowRight'||k==='d')&&CTL.kx>0)CTL.kx=0;if(k==='ArrowUp'||k==='w')CTL.kg=0;if(k==='ArrowDown'||k==='s')CTL.kb=0;});
-cv.addEventListener('wheel',e=>{if(scr==='shop'&&SH.tab===0&&!SH.wz&&DIRTC){const p=toL(e),z=zm();if(p.y>84&&p.y<424){const wx=(p.x-z.tx)/z.s,wy=(p.y-z.ty)/z.s;z.s=clamp(z.s*Math.exp(-e.deltaY*.002),1,3);z.tx=p.x-z.s*wx;z.ty=p.y-z.s*wy;zclamp(z);if(z.s>1.1)SH.zoomed=1;e.preventDefault();return;}}if(scr==='shop'&&SH.smax>0){SH.scroll=clamp((SH.scroll||0)+e.deltaY*.5,0,SH.smax);e.preventDefault();}},{passive:false});
+cv.addEventListener('wheel',e=>{if(scr==='shop'&&SH.tab===0&&!SH.wz&&DIRTC){const p=toL(e),z=zm();if(p.y>84&&p.y<424){const wx=(p.x-z.tx)/z.s,wy=(p.y-z.ty)/z.s;z.s=clamp(z.s*Math.exp(-e.deltaY*.002),1,2);z.tx=p.x-z.s*wx;z.ty=p.y-z.s*wy;zclamp(z);if(z.s>1.1)SH.zoomed=1;e.preventDefault();return;}}if(scr==='shop'&&SH.smax>0){SH.scroll=clamp((SH.scroll||0)+e.deltaY*.5,0,SH.smax);e.preventDefault();}},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* =====================================================================
