@@ -1,0 +1,18 @@
+const {chromium}=require('playwright');const OUT=process.argv[2]||'.';
+(async()=>{const b=await chromium.launch();const x=await b.newContext({viewport:{width:402,height:758},deviceScaleFactor:1.5,hasTouch:true});const p=await x.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(1500);
+const click=(lx,ly)=>p.evaluate(async([lx,ly])=>{const cv=document.querySelector('canvas'),r=cv.getBoundingClientRect(),P=(x,y)=>({clientX:r.left+x/360*r.width,clientY:r.top+y/640*r.height,pointerId:7,bubbles:true,isPrimary:true});cv.dispatchEvent(new PointerEvent('pointerdown',P(lx,ly)));cv.dispatchEvent(new PointerEvent('pointerup',P(lx,ly)));await new Promise(q=>setTimeout(q,150));},[lx,ly]);
+const drag=(pts)=>p.evaluate(async(pts)=>{const cv=document.querySelector('canvas'),r=cv.getBoundingClientRect(),P=(x,y)=>({clientX:r.left+x/360*r.width,clientY:r.top+y/640*r.height,pointerId:5,bubbles:true,isPrimary:true,pointerType:'touch'});
+ cv.dispatchEvent(new PointerEvent('pointerdown',P(pts[0][0],pts[0][1])));for(const q of pts.slice(1)){cv.dispatchEvent(new PointerEvent('pointermove',P(q[0],q[1])));await new Promise(r=>setTimeout(r,12));}cv.dispatchEvent(new PointerEvent('pointerup',P(pts[pts.length-1][0],pts[pts.length-1][1])));},pts);
+await p.evaluate(()=>{const g=__g;g.SV().garage.length=0;const c=g.makeCar(2,'junk');c.dirt=0;c.scr={left:[{x:.5,y:.55,a:0,l:.2,d:2,h:26,h0:26},{x:.3,y:.5,a:.2,l:.12,d:1,h:9,h0:9},{x:.2,y:.6,a:-.3,l:.1,d:1,h:9,h0:9}],front:[],right:[],back:[]};c.dent=[{k:'left',x:.75,y:.58,r:.06}];g.SV().pol={t:1,left:4};g.SV().garage.push(c);g.SV().cash=900;g.openShop(c);g.SH.tab=0;});
+await p.waitForTimeout(600);await p.screenshot({path:OUT+'/dm_1.png'});
+const geo=await p.evaluate(()=>({cx:__g.SH.cx,cy:__g.SH.cy,lw:__g.SH.lw,lh:__g.SH.lh}));console.log(geo);
+const line=(x0,y0,x1,y1)=>{const pts=[];for(let k=0;k<40;k++){const t=k/39;pts.push([x0+(x1-x0)*t,y0+(y1-y0)*t+(k%2?3:-3)]);}return pts;};
+const sx=geo.cx+.5*geo.lw,sy=geo.cy+.55*geo.lh;
+await p.evaluate(()=>{__g.SH.wt=3;});
+for(let n=0;n<4;n++)await drag(line(sx,sy,sx+.2*geo.lw,sy));
+await p.waitForTimeout(300);console.log('after pad',await p.evaluate(()=>JSON.stringify(__g.SH.car.scr.left.map(s=>[s.d,s.h]))));await p.screenshot({path:OUT+'/dm_2.png'});
+await p.evaluate(()=>{__g.SH.wt=2;});
+for(const [x,y,l] of [[.5,.55,.2],[.3,.5,.12],[.2,.6,.1]])for(let n=0;n<3;n++)await drag(line(geo.cx+x*geo.lw,geo.cy+y*geo.lh,geo.cx+(x+l)*geo.lw,geo.cy+y*geo.lh));
+await p.waitForTimeout(300);console.log('after polish',await p.evaluate(()=>JSON.stringify(__g.SH.car.scr.left.map(s=>[s.d,s.h]))));await p.screenshot({path:OUT+'/dm_3.png'});
+await b.close();console.log(errs);})();
