@@ -1,0 +1,20 @@
+const {chromium}=require('playwright');const OUT=process.argv[2]||'.';
+(async()=>{const b=await chromium.launch();const x=await b.newContext({viewport:{width:402,height:758},deviceScaleFactor:2,hasTouch:true});const p=await x.newPage();const errs=[];p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(String(e)));
+await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(1500);
+const pt=(lx,ly)=>p.evaluate(([lx,ly])=>{const r=document.querySelector('canvas').getBoundingClientRect();return[r.left+lx/360*r.width,r.top+ly/640*r.height]},[lx,ly]);
+const down=async(lx,ly)=>{const [a,b2]=await pt(lx,ly);await p.mouse.move(a,b2);await p.mouse.down();};
+const move=async(lx,ly,st)=>{const [a,b2]=await pt(lx,ly);await p.mouse.move(a,b2,{steps:st||6});};
+const snap=async n=>{await p.waitForTimeout(250);await p.screenshot({path:OUT+'/s_'+n+'.png'});};
+await p.evaluate(()=>{const g=__g;const c=g.makeCar(1,'junk');c.col='#d94a3a';c.dirt=0;c.shine=1;c.t=[0,1,0,2,0,0];g.SV().garage.push(c);g.SV().cash=3000;g.openShop(c);__g.SH.tab=2;});await p.waitForTimeout(600);
+await snap('wheels');
+await down(180,540);await move(180,490,6);await p.mouse.up();await snap('wheels_scrolled');
+console.log('scroll',await p.evaluate(()=>__g.SH.scroll));
+await p.evaluate(()=>{__g.SH.tab=1;__g.SH.scroll=0;});await p.waitForTimeout(300);await snap('eng');
+await down(180,540);await move(180,480,6);await p.mouse.up();await snap('eng2');
+console.log('scroll',await p.evaluate(()=>__g.SH.scroll));
+// drag sport (t=2) card of spark plugs (slot1 row?) after scroll
+const sp=await p.evaluate(()=>__g.SH.slotPos);
+await p.evaluate(()=>{__g.SH.scroll=0});await p.waitForTimeout(200);
+await down(14+112+54,500);await p.waitForTimeout(320);await move(sp[0].x,sp[0].y,14);await snap('engdrag');await p.mouse.up();await p.waitForTimeout(600);
+console.log('t',await p.evaluate(()=>JSON.stringify(__g.SH.car.t)+JSON.stringify(__g.SH.car.mi)+__g.SV().cash));
+await b.close();console.log('errors',errs);})();
