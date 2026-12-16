@@ -3,6 +3,9 @@
 ## Done
 - Auction, garage workshop, wash (soap/rinse/polish, coverage bar, pinch zoom, 2-finger swipe turn), wheels, paint (spray, shiny, roofs, stripe kits, wraps), engine bay (tap part, repair mini-jobs, replace), drive, real-scale cars, front/rear/side sprites for all cars, random starter car, garage exit button in drive, turn arrows.
 
+## Customer jobs (built 2026-12-16, v1)
+Hub JOBS button -> board of 3 garage cars (wash plus 1-4 extras by rep level: polish, scratches, dents, worn parts, kerbed alloys). Pays fee + parts at cost (+ bonus for Elite detail). Can't sell/drive them; hand back free. Rep +10..25, goal 'Finish a customer job'. Ideas next: repeat clients with favourites/loyalty, rush jobs with a bonus, fleet jobs (2-3 cars), jobs that need a test drive or a police-safe delivery drive, client reputation unlocks.
+
 ## Game arc review (2026-12-16)
 Loop as it stands: BUY (live auction or marketplace) -> FIX (wash, scratches/dents, engine bay, wheels, paint) -> DRIVE (motorway: start on a slip road, traffic, police, take the garage exit) -> SELL (auction with reserve) -> profit and rep -> repeat.
 What worked: each stage feeds the next (dirt/damage from driving, crash damage -> body shop, parts -> value -> sale profit).
