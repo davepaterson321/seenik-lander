@@ -3,7 +3,11 @@
 ## Done
 - Auction, garage workshop, wash (soap/rinse/polish, coverage bar, pinch zoom, 2-finger swipe turn), wheels, paint (spray, shiny, roofs, stripe kits, wraps), engine bay (tap part, repair mini-jobs, replace), drive, real-scale cars, front/rear/side sprites for all cars, random starter car, garage exit button in drive, turn arrows.
 
+## Done since
+- Eye-level three-quarter views for all cars; 8-view workshop spin; drive crash tiers (BUMP prang = swing to 3/4 and recover; big hit = SPIN OUT through all angle frames; write-off = friendly tow, free exit option). No cash lost on hits - damage is fixed at the body shop.
+
 ## Next (agreed)
+0. Motorway upgrade (keep the basics): lane-changing and merging traffic with indicators, slip roads, lorries, motorway exit signs and a real slip-road exit to finish; police + speed-camera warning; slow-speed angle views on A-roads/tracks (decisions: no cash loss on hits; kid-friendly write-off)
 1. Angled sprites: rear 3/4 from above (A) + front 3/4 (B) per category -> use in driving and spin (ANGLES.md)
 2. Damage: scratches, dents, PAD buffing and crash damage are done in code; still to do: real damage art, a dent-fixing mini-game, smashed panels
 3. Spin: car spins on the track when you lose control, using the extra angle frames
