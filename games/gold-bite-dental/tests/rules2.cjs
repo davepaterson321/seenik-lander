@@ -62,7 +62,7 @@ const OUT=process.argv[2]||'/tmp/claude-0/s/264835120023/scratchpad';
  ok('bar swallows its own taps',await p.evaluate(b=>JSON.stringify(__g.T.map(t=>t.present))===b&&!!__g.nurse,before));
  const tt2=tt;
  const before2=await p.evaluate(i=>__g.nurse.steps.map(s=>__g.stepDone(__g.nurse,s)),tt.i);
- await p.evaluate(i=>{const t=__g.T[i];if(t.L){t.L.pl.fill(0);t.L.ta.fill(0);t.L.sn.fill(0);t.L.sl.fill(0);t.L.fo.fill(0);}t.web=null;t.chip=null;t.yel=0;t.cav.forEach(q=>q.state='filled');t.rinse=1;},tt.i);
+ await p.evaluate(i=>{const t=__g.T[i];if(t.L){t.L.pl.fill(0);t.L.ta.fill(0);t.L.sn.fill(0);t.L.sl.fill(0);t.L.fo.fill(0);}t.web=null;t.chip=null;t.yel=0;t.cav.forEach(q=>q.state='filled');t.rinse=1;__g.jams.length=0;},tt.i);
  const after=await p.evaluate(()=>({n:__g.nurse.steps.length,done:__g.nurse.steps.filter(s=>__g.stepDone(__g.nurse,s)).length}));
  console.log('steps',await p.evaluate(()=>__g.nurse.steps.map(s=>s.sh+':'+__g.stepDone(__g.nurse,s)).join(',')));ok('checklist keeps every step and ticks them ('+after.done+'/'+after.n+')',after.n>=1&&after.done===after.n&&before2.some(v=>!v));
  await p.waitForTimeout(200);await p.screenshot({path:OUT+'/r2_dockdone.png'});

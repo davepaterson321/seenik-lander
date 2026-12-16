@@ -26,7 +26,7 @@ const OUT=process.argv[2]||'/tmp/claude-0/s/264835120023/scratchpad';
     for(let y=3;y<14;y++)for(let x=3;x<14;x++){const t2=T[2];if(t2.mask[y*t2.w+x])t2.L.ta[y*t2.w+x]=255;}
     T[4].cav.push({x:12,y:20,r:5,hp:1,state:'decay'});T[4].web={side:1,spider:false};
     T[11].rot=true;T[12].chip={side:1,size:0.45};
-    T.forEach(t=>t.dirty=true);});
+    T.forEach(t=>t.dirty=true);__g.jams.length=0;});
   await p.waitForTimeout(300);
   const diag=await p.evaluate(()=>[2,3,4,11,12,13].map(i=>__g.T[i].id+':'+__g.diagnose(__g.T[i]).join(',')));
   console.log(diag.join(' | '));

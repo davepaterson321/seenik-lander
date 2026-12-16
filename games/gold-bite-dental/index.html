@@ -399,11 +399,12 @@ ICON.xray=ico(c=>{rc(c,'#0b1f2e',0,1,16,14);rc(c,'#3b86b0',0,1,16,1);rc(c,'#3b86
  ICON.implant=ico(c=>{rc(c,'#cbd5e1',4,0,8,3);rc(c,'#f1f5f9',4,0,8,1);rc(c,'#64748b',4,2,8,1);for(let y=3;y<14;y++){const w=y<10?6:y<12?4:2,x=8-w/2;rc(c,(y%2)?'#94a3b8':'#e2e8f0',x,y,w,1);rc(c,'#475569',x+w-1,y,1,1);}});
  ICON.whiten=ico(c=>{rc(c,'#e5e7eb',5,1,6,3);rc(c,'#6b7280',6,0,4,1);rc(c,'#38bdf8',5,4,6,9);rc(c,'#bae6fd',5,4,1,9);rc(c,'#fff',8,6,2,2);rc(c,'#0369a1',5,13,6,1);rc(c,'#fff',2,10,1,1);rc(c,'#fff',13,8,1,1);});
  for(let i=0;i<5;i++)ICON['t_white_'+i]=ico(c=>{const st={w:12,H:16,h:16,upper:true,kind:'white',pt:0,yel:0,gloss:1,shade:SHADE_YEL[i]};paintTooth(st,c.canvas,0);});
+ ICON.floss=ico(c=>{rc(c,'#e8f0fa',2,2,9,9);rc(c,'#9fb4cc',2,2,9,1);rc(c,'#9fb4cc',2,10,9,1);rc(c,'#ffffff',3,4,7,1);rc(c,'#7fa8d8',3,6,7,2);ln(c,10,6,15,9,'#ffffff');ln(c,15,9,13,15,'#ffffff');rc(c,'#e8c9a0',12,14,3,2);});
  ICON.mouthwash=ico(c=>{rc(c,'#f5f7fa',3,2,10,2);for(let y=4;y<14;y++){const ins=(y-4)>>2;rc(c,'#f5f7fa',3+ins,y,1,1);rc(c,'#f5f7fa',12-ins,y,1,1);rc(c,'#ff7fb8',4+ins,y,8-2*ins,1);}rc(c,'#c8d0da',4,14,8,1);rc(c,'#ffd0e6',5,5,2,3);rc(c,'#ff7fb8',4,4,8,1);});
  ICON.shade=ico(c=>{rc(c,'#e5e7eb',1,0,14,16);rc(c,'#8a94a2',1,0,14,1);for(let i=0;i<5;i++){rc(c,css(shadeCol(i)),3,2+i*2.6|0,10,2);}rc(c,'#5a6270',1,14,14,2);});
  ICON.clean=ico(c=>{const st={w:12,H:16,h:16,upper:true,kind:'white',pt:0,yel:0,gloss:1};paintTooth(st,c.canvas,0);rc(c,'#fff',13,2,1,3);rc(c,'#fff',12,3,3,1);});
 }
-const HOT={mag:[8,15],brush:[8,15],scaler:[8,15],polish:[8,15],rinse:[8,15],drill:[8,15],fill:[8,15],pliers:[8,15],tweez:[8,15],xray:[8,8],shade:[8,8],mouthwash:[8,8]};
+const HOT={mag:[8,15],brush:[8,15],scaler:[8,15],polish:[8,15],rinse:[8,15],drill:[8,15],fill:[8,15],pliers:[8,15],tweez:[8,15],xray:[8,8],shade:[8,8],mouthwash:[8,8],floss:[13,13]};
 
 /* ---------- item definitions ---------- */
 const TOOLS=[
@@ -416,7 +417,8 @@ const TOOLS=[
  {id:'fill',name:'FILLING',hint:'FILLING - TAP A DRILLED HOLE'},
  {id:'pliers',name:'PLIERS',hint:'PLIERS - WIGGLE SIDEWAYS, THEN PULL OUT'},
  {id:'tweez',name:'TWEEZERS',hint:'TWEEZERS - TAP BLING TO PEEL IT OFF'},
-  {id:'xray',name:'X-RAY',hint:'X-RAY - SCAN OVER TEETH TO SEE HIDDEN DECAY AND ROOT TROUBLE'},
+  {id:'floss',name:'FLOSS',hint:'FLOSS - SAW UP AND DOWN BETWEEN TEETH TO PULL STUCK BITS OUT'},
+ {id:'xray',name:'X-RAY',hint:'X-RAY - SCAN OVER TEETH TO SEE HIDDEN DECAY AND ROOT TROUBLE'},
  {id:'mouthwash',name:'MOUTHWASH',hint:'MOUTHWASH - HOLD OVER THE MOUTH TO POUR. THE LAST STEP!'}];
 const TEETHITEMS=[
  {id:'implant',cat:'implant',kind:'',name:'IMPLANT',hint:'IMPLANT POST - TAP AN EMPTY SOCKET FIRST, THEN FIT A TOOTH ON TOP'},
@@ -467,7 +469,9 @@ const WISH={
 };
 
 /* ---------- customers ---------- */
-const PERSONAS=[
+/* ===== Christmas switch: set XMAS to false after the holidays (and back to true next December) ===== */
+const XMAS=true;
+const PERSONAS_BASE=[
  {name:'MRS HIGGINBOTTOM',skin:[243,201,170],hair:'#c8c8d8',style:'bun',shirt:'#c06aa8',bg:'#6a8fd0',acc:['glasses'],pool:['white','wood','gold1','heart','star'],hi:'MAKE ME LOOK TWENTY AGAIN!',ok:'LOVELY! LIKE A TEENAGER!',no:'MY BRIDGE CLUB WILL TALK...'},
  {name:'BIKER BARRY',skin:[226,170,130],hair:'#3a2a20',style:'short',shirt:'#2a2a33',bg:'#c86a3a',acc:['sun','mus','bandana'],pool:['gold1','gold2','silver1','gems3','ruby'],hi:'MAKE IT SPARKLE, DOC!',ok:'ABSOLUTELY HOG-TASTIC!',no:'MY BIKE LOOKS BETTER THAN THIS.'},
  {name:'COUNT GARY',skin:[236,232,226],hair:'#15101a',style:'slick',shirt:'#b00020',bg:'#3a2a5a',acc:['collar'],lip:[120,30,60],pool:['fangs','ruby','white'],hi:'VELL? MAKE ME LOOK VICKED.',ok:'BLEH! DELICIOUSLY WICKED!',no:'ZIS IS NOT VAMPIRE ENOUGH.'},
@@ -479,11 +483,18 @@ const PERSONAS=[
  {name:'FARMER GILES',skin:[225,170,125],hair:'#8a6a3a',style:'short',shirt:'#4a8a4a',bg:'#a8c86a',acc:['straw','stubble'],pool:['cheese','wood','gold1','white'],hi:'FIX ME UP, MY LOVELY.',ok:'THAT\'S SMASHING, THAT IS!',no:'EVEN MY COWS SMILE BETTER.'},
  {name:'DJ ICE',skin:[142,94,64],hair:'#111',style:'bald',shirt:'#222',bg:'#e0a020',acc:['cap','chain'],pool:['diamondT','gems3','gold2','ruby','silver1'],hi:'ICE ON MY TEETH, DOC!',ok:'DROP THE BEAT! FRESH!',no:'THAT\'S WACK.'}
 ];
+const PERSONAS_XMAS=[
+ {name:'THE GRINCH',skin:[118,176,76],hair:'#3f7a28',style:'bald',shirt:'#c42b2b',bg:'#a82828',acc:['santahat','grinch','smirk','fur'],lip:[96,140,60],pool:['emerald','silver1','fangs','cheese'],hi:'BAH! HUMBUG! ...MY TEETH HURT.',ok:'MY HEART GREW THREE SIZES!',no:'I WILL STEAL YOUR CHRISTMAS!'},
+ {name:'RUDOLPH',skin:[160,106,64],hair:'#6a4220',style:'short',shirt:'#d62b2b',bg:'#4a7ac0',acc:['antlers','rednose','fur'],pool:['ruby','star','gems3','rainbow','heart'],hi:'CAN MY SMILE GLOW LIKE MY NOSE?',ok:'MY NOSE IS GLOWING WITH JOY!',no:'THE OTHER REINDEER WILL LAUGH...'},
+ {name:'SANTA CLAUS',skin:[240,182,160],hair:'#f6f6f6',style:'beard',shirt:'#d02a2a',bg:'#2e7a4a',acc:['santahat','mus','glasses','fluff'],pool:['gold1','gold2','white','heart','star','cheese'],hi:'HO HO HO! TOO MANY COOKIES!',ok:'HO HO HO! MERRY CHRISTMAS!',no:'COAL FOR YOU, DOC!'},
+ {name:'NAUGHTY ELF',skin:[243,196,160],hair:'#c8481e',style:'short',shirt:'#2e9a4a',bg:'#d4a02a',acc:['elfhat','elfears','blush','smirk'],pool:['rainbow','gems3','cheese','star','emerald','braces'],hi:'HEE HEE! MAKE ME LOOK NAUGHTY!',ok:'HEE HEE HEE! SPLENDID MISCHIEF!',no:'I AM TELLING SANTA ON YOU.'}
+];
+const PERSONAS=PERSONAS_BASE.concat(XMAS?PERSONAS_XMAS:[]);
 /* ---------- customer personalities ---------- */
 function fixc(s){s=String(s);if(!/[A-Z]{2}/.test(s)||s!==s.toUpperCase())return s;
- return s.toLowerCase().replace(/(^|[.!?]\s+|")([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(dracula|mars|earth|gary|zog)\b/g,w=>w[0].toUpperCase()+w.slice(1)).replace(/\bi\b/g,'I');}
+ return s.toLowerCase().replace(/(^|[.!?]\s+|")([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(dracula|mars|earth|gary|zog|christmas|santa|grinch|rudolph|claus)\b/g,w=>w[0].toUpperCase()+w.slice(1)).replace(/\bi\b/g,'I');}
 function titleCase(s){return String(s).toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\bDj\b/,'DJ');}
-const TRAITS={'MRS HIGGINBOTTOM':'picky','BIKER BARRY':'easy','COUNT GARY':'picky','POP STAR KAYLEIGH':'artsy','PIRATE PETE':'artsy','SIR GERALD':'picky','ZOG FROM MARS':'artsy','LITTLE TIMMY':'easy','FARMER GILES':'easy','DJ ICE':'artsy'};
+const TRAITS={'MRS HIGGINBOTTOM':'picky','BIKER BARRY':'easy','COUNT GARY':'picky','POP STAR KAYLEIGH':'artsy','PIRATE PETE':'artsy','SIR GERALD':'picky','ZOG FROM MARS':'artsy','LITTLE TIMMY':'easy','FARMER GILES':'easy','DJ ICE':'artsy','THE GRINCH':'picky','RUDOLPH':'easy','SANTA CLAUS':'easy','NAUGHTY ELF':'artsy'};
 const TRAITINFO={picky:{t:'Picky',c:'#ffb090',d:'Wants exactly what they asked for'},artsy:{t:'Free spirit',c:'#ff9ad0',d:'Loves a surprise - flair earns bonus points'},easy:{t:'Easygoing',c:'#9bffbc',d:'Happy with a few extras'}};
 PERSONAS.forEach(p=>{if(!p.lip)p.lip=mix(p.skin,[190,40,70],0.55);p.trait=TRAITS[p.name]||'easy';p.title=titleCase(p.name);});
 const LOOK={gold1:'gold',gold2:'gold',silver1:'silver',fangs:'fang',ruby:'ruby',emerald:'emerald',diamondT:'diamond',rainbow:'rainbow',wood:'wood',cheese:'cheese'};
@@ -555,7 +566,36 @@ function mkDirt(t,heavy,e){
 function resetSlot(t){t.abs=null;t.rot=false;t.chip=null;t.crown=null;t.cav=[];t.L=null;t.gem=null;t.sticker=null;t.braces=null;t.web=null;t.loose=0;t.ox=t.oy=0;t.dirt=0;}
 function placeTooth(t,kind){resetSlot(t);t.shade=0;t.post=true;t.rc=null;t.rinse=0;t.shine=0;t.present=true;t.kind=kind;t.yel=0;t.gloss=1;t.anim=!!GLINT[kind];shapeMask(t);t.dirty=true;}
 
-let hidTotal=0,visit='cosmetic',curShade=0;
+let hidTotal=0,visit='cosmetic',curShade=0,jams=[],jamsFixed=0;
+const GUMMYC=[[255,59,78],[63,212,90],[255,154,42],[255,224,58],[255,122,200]];
+const GUMMYS={bear:['.aa....aa.','abbaaaabba','abbbbbbbba','abcbbbbbba','abccbbbbba','.abbbbbba.','.abbbbbba.','abbbaabbba','abbba.abba','.aaa...aaa'],worm:['..aaaa....','.abbbba...','abcbbbba..','abbbbbbaa.','.abbbbbbba','..abbbbbba','...aaaabba','......aaa.']};
+const DEEPS=['.aa..a','abbaab','abcbbb','.abbba','abbbb.','.abba.','..aba.','..ab..','...a..'];
+function mkJam(A,B,kind){
+ let sp;
+ if(kind==='gummy'){const c=pick(GUMMYC);sp=spr(GUMMYS[pick(['bear','worm'])],{a:css(mix(c,[0,0,0],0.45)),b:css(c),c:'rgba(255,255,255,0.85)'});}
+ else sp=spr(DEEPS,{a:'#2a2008',b:'#5e5a24',c:'#8a8a3a'});
+ return {A,B,kind,hp:1,fl:0,sp};
+}
+function jamPos(j){const A=j.A,B=j.B,l=A.x<B.x?A:B,r=l===A?B:A,x=(l.x+(l.ox||0)+l.w+r.x+(r.ox||0))/2,up=A.upper;
+ const y=j.kind==='gummy'?(up?A.y+A.len*0.5:A.y+A.H-A.len*0.5):(up?A.y+4:A.y+A.H-4);return{x,y:y+(A.oy||0)};}
+function nearJam(x,y,r){let b=null,bd=1e9;for(const j of jams){const p=jamPos(j),d=Math.hypot(x-p.x,y-p.y);if(d<r&&d<bd){bd=d;b=j;}}return b;}
+function removeJam(j,x,y){
+ const i=jams.indexOf(j);if(i<0)return;jams.splice(i,1);jamsFixed++;
+ const p=jamPos(j);x=x==null?p.x:x;y=y==null?p.y:y;
+ for(let k=0;k<10;k++)P(p.x,p.y,R(-50,50),R(-60,-10),R(0.5,0.9),j.kind==='gummy'?css(pick(GUMMYC)):'#6a6a2a',RI(2,3),180,'');
+ sparkle(p.x,p.y,6,'#ffffff');sfx('pop');floatT(x,y-8,j.kind==='gummy'?'Pop! Sweet out!':'Gunk gone!','#9bffbc');
+ evaluate();
+}
+function spawnJams(hard){
+ jams=[];jamsFixed=0;const pairs=[];
+ for(const up of[true,false]){const row=T.filter(t=>t.present&&t.upper===up).sort((a,b)=>a.x-b.x);for(let i=0;i+1<row.length;i++){if(row[i+1].x-(row[i].x+row[i].w)<=6)pairs.push([row[i],row[i+1]]);}}
+ shuffle(pairs);const n=Math.min(pairs.length,patientNo<2?RI(1,2):RI(1,Math.min(4,2+(hard>>1))));
+ for(let i=0;i<n;i++){const kind=(i===0||patientNo<2)?'gummy':Math.random()<0.65?'gummy':'deep';jams.push(mkJam(pairs[i][0],pairs[i][1],kind));}
+}
+function drawJams(){
+ for(const j of jams){const p=jamPos(j),w=j.sp.width,h=j.sp.height,sq=1-j.hp,sx=1-sq*0.18,sy=1+sq*0.4,wob=j.fl>0?Math.sin(time*55)*1.3:0;
+  ctx.drawImage(j.sp,Math.round(p.x-w*sx/2+wob),Math.round(p.y-h*sy/2),Math.round(w*sx),Math.round(h*sy));}
+}
 function targetShade(){let n=0,s=0;for(const t of T)if(t.present&&t.kind==='natural'&&!t.crown&&!t.rot){n++;s+=t.yel;}return n?shadeIdx(s/n):0;}
 const hidBad=t=>t.present&&t.kind==='natural'&&!t.crown&&(!!t.abs||t.cav.some(q=>q.hid&&q.state!=='filled'));
 const hiddenLeft=()=>T.filter(hidBad).length;
@@ -576,6 +616,7 @@ function newPatient(){
  const early=0.55+0.45*Math.min(1,(patientNo-1)/3);
  for(const t of T){if(!t.present)continue;if(!t.rot)mkDirt(t,hard*0.03,early);if(Math.random()<0.17*early)t.web={side:Math.random()<0.5?-1:1,spider:Math.random()<0.6};}
  for(const t of cavTeeth){const m=RI(1,2);for(let j=0;j<m;j++)t.cav.push({x:RI(7,t.w-8),y:gyOf(t,RI(Math.round(t.len*0.3),Math.round(t.len*0.7))),r:RI(4,6),hp:1,state:'decay'});}
+ spawnJams(hard);
  // hidden problems (found with the X-ray)
  curShade=0;mouthDone=false;mw.lvl=0;mw.swish=0;visit=patientNo<2?'cosmetic':pick(['ache','ache','both','cosmetic','cosmetic']);hidTotal=0;
  if(visit!=='cosmetic'){const pool=shuffle(T.filter(t=>t.present&&!t.rot&&!t.chip&&!t.cav.length));const n=Math.min(pool.length,patientNo>3&&Math.random()<0.4?2:1);
@@ -633,11 +674,16 @@ function buildStage(){
  if(persona.acc.indexOf('mus')>=0){ell(c,240,61,64,9,5,css(hex(persona.hair)));c.fillStyle=css(mix(hex(persona.hair),[255,255,255],0.25));c.fillRect(190,55,100,1);}
  if(persona.acc.indexOf('stubble')>=0||persona.style==='beard'){c.fillStyle=css(mix(hex(persona.hair),sk,0.35));for(let i=0;i<260;i++){const x=RI(30,450),y=RI(60,268);if(x<MO.cx-MO.rx+4||x>MO.cx+MO.rx-4||y>230||y<60)c.fillRect(x,y,1,1);}}
  if(persona.acc.indexOf('freckles')>=0){c.fillStyle=css(mix(sk,[160,80,40],0.5));for(let i=0;i<24;i++)c.fillRect(RI(20,70)+(Math.random()<0.5?0:360),RI(120,200),1,1);}
+ const mouthOut=(x,y)=>Math.pow((x-MO.cx)/(MO.rx+6),2)+Math.pow((y-MO.cy)/(MO.ryT+6),2)>1;
+ if(persona.acc.indexOf('rednose')>=0){ell(c,240,60,13,10,10,'#7a0c0c');ell(c,240,59,11,8.5,8.5,'#ff2a2a');c.fillStyle='#ffb8b8';c.fillRect(235,54,4,2);c.fillRect(234,56,2,2);}
+ if(persona.acc.indexOf('fur')>=0){for(let i=0;i<650;i++){const x=RI(8,472),y=RI(48,268);if(!mouthOut(x,y))continue;c.fillStyle=css(mix(sk,Math.random()<0.6?[30,50,20]:[255,255,230],0.22));c.fillRect(x,y,1,2);}}
+ if(persona.acc.indexOf('blush')>=0){ell(c,70,120,24,11,11,css(mix(sk,[255,90,110],0.32)));ell(c,410,120,24,11,11,css(mix(sk,[255,90,110],0.32)));}
  // lips
  const lc=css(lip),ld=css(mix(lip,[40,0,20],0.45)),lh=css(mix(lip,[255,200,210],0.45));
  ell(c,240,160,224,96,104,ld);ell(c,240,160,222,94,102,lc);
  c.fillStyle=lh;c.fillRect(150,70,180,2);c.fillRect(170,69,140,1);c.fillRect(160,258,160,2);
  c.fillStyle=ld;c.fillRect(240,64,1,6);
+ if(persona.acc.indexOf('fluff')>=0){for(let i=0;i<110;i++){const a=Math.PI*(-0.12+1.24*i/110)+R(-0.04,0.04),rx=228+R(-4,8),ry=106+R(-4,8),x=240+Math.cos(a)*rx,y=160+Math.sin(a)*ry,r=R(8,15);ell(c,x,y,r,r*0.8,r*0.8,i%3?'#f4f5f8':'#dde1ea');}}
  ell(c,MO.cx,MO.cy,MO.rx+2,MO.ryT+2,MO.ryB+2,ld);
  ell(c,MO.cx,MO.cy,MO.rx,MO.ryT,MO.ryB,'rgb(58,16,32)');
  ell(c,MO.cx,MO.cy+8,150,52,44,'rgb(36,8,20)');
@@ -658,6 +704,7 @@ function buildStage(){
 
 /* ---------- evaluation ---------- */
 function evaluate(){
+ jams=jams.filter(j=>j.A.present&&j.B.present);
  let pen=0,gaps=0,bad=0,cav=0,dirty=0,rs=0,rn=0,mism=0,match=0;const tgt=targetShade();
  for(const t of T){
   if(!t.present){pen+=1.4;gaps++;continue;}
@@ -670,8 +717,9 @@ function evaluate(){
  }
  rinseAvg=rn?rs/rn:0;
  health=clamp(1-pen/initPen,0,1);
+ for(const j of jams)pen+=j.kind==='gummy'?0.6:0.5;
  let pain=0;for(const t of T)if(hidBad(t))pain+=t.abs?0.6:0.4;
- statCache={pen,gaps,bad,cav,dirty,mism,match,pain:Math.min(1,pain)};
+ statCache={pen,gaps,bad,cav,dirty,mism,match,jam:jams.length,pain:Math.min(1,pain)};
  for(const w of wishes){const d=!!WISH[w.id].test();if(d&&!w.paid&&mode==='play'&&T.length&&!evaluate.quiet){w.paid=true;cheer(w);}w.done=d;}
  // extras = unrequested fancy stuff (drives how much each personality likes/dislikes the result)
  const allowed=new Set(),wantGems=wishes.some(w=>w.id==='gems3')?3:0;let ex=0,gems=0,brace=0;
@@ -764,9 +812,16 @@ function drawMouthwash(){
   ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=6)ctx.lineTo(x,top+Math.sin(x*0.07+time*(mw.swish>0?9:4))*amp);ctx.lineTo(W,H);ctx.closePath();
   ctx.fillStyle='rgba(255,120,185,0.5)';ctx.fill();ctx.strokeStyle='rgba(255,220,238,0.8)';ctx.lineWidth=1.2;ctx.stroke();ctx.restore();}
 }
+function t_flossFx(x,y,j){if(Math.random()<0.5)P(x+R(-4,4),y+R(-4,4),R(-30,30),R(-40,-5),R(0.25,0.5),j.kind==='gummy'?'#ffd0e0':'#c8c8a0',2,120,'');}
 function contTool(dt){
  if(!act||!held||held.type!=='tool'&&held.id!=='whiten')return;
  const x=ptr.x,y=ptr.y;
+ if(held.id==='floss'){
+  if(act.fx===undefined){act.fx=x;act.fy=y;}
+  const dist=Math.hypot(x-act.fx,y-act.fy);act.fx=x;act.fy=y;
+  const j=nearJam(x,y,12);
+  if(j&&dist>0.15){j.hp-=dist*(j.kind==='gummy'?0.012:0.008);j.fl=0.15;t_flossFx(x,y,j);sfx('tick',110);if(j.hp<=0)removeJam(j,x,y);}
+  return;}
  if(held.id==='mouthwash'){if(!inMouth(x,y)&&(!act.hintT||time-act.hintT>2)){act.hintT=time;floatT(x,y-8,'Pour it into the mouth','#ffb050');}else if(mouthDone&&(!act.hintT||time-act.hintT>2)){act.hintT=time;floatT(x,y-8,'All fresh already!','#ffd0ea');}return;}
  if(held.id==='rinse'){
   sfx('water',120);
@@ -857,6 +912,7 @@ function applyItem(x,y){
  }
 }
 function tweezTap(x,y){
+ {const j=nearJam(x,y,11);if(j){if(j.kind==='gummy')removeJam(j,x,y);else{floatT(x,y-8,'Too deep - use floss!','#ffb050');sfx('bonk');}return;}}
  const t=toothAt(x,y,6);if(!t||!t.present){return;}
  const lx=x-t.x,ly=y-t.y;
  const opts=[];
@@ -880,11 +936,12 @@ function fillTap(x,y){
 
 /* ---------- dental nurse ---------- */
 const TOOTHNAME=['back molar','premolar','canine','front tooth','front tooth','canine','premolar','back molar'];
-const DX={plaque:'Sticky plaque',tartar:'Hard tartar',stain:'Stubborn stains',slime:'Slime',foam:'Leftover foam',web:'Cobweb',cavity:'Cavity (decay)',hole:'Drilled hole to fill',deep:'Hidden decay (X-ray)',abscess:'Rot inside the tooth (X-ray)',rot:'Rotten - cannot be saved',chip:'Chipped',gap:'Missing tooth',yellow:'Discoloured (yellow)'};
+const DX={plaque:'Sticky plaque',tartar:'Hard tartar',stain:'Stubborn stains',slime:'Slime',foam:'Leftover foam',web:'Cobweb',stuck:'Stuck between teeth',cavity:'Cavity (decay)',hole:'Drilled hole to fill',deep:'Hidden decay (X-ray)',abscess:'Rot inside the tooth (X-ray)',rot:'Rotten - cannot be saved',chip:'Chipped',gap:'Missing tooth',yellow:'Discoloured (yellow)'};
 const NOTNAT=t=>t.present&&(t.kind!=='natural'||!!t.crown);
 /* [problem, step key, icon, full text, short text, done test] */
 const STEPORD=[
  ['web','web','tweez','Peel off the cobweb with the Tweezers','Peel off cobweb',t=>!t.web],
+ ['stuck','floss','floss','Floss it out (or tweeze a sweet)','Floss it out',t=>!jams.some(j=>j.A===t||j.B===t)],
  ['tartar','tartar','scaler','Scrape the tartar off with the Scaler','Scrape tartar',t=>!t.L||cntA(t.L.ta,30)<3],
  ['plaque','plaque','brush','Scrub the plaque with the Brush','Brush plaque',t=>!t.L||cntA(t.L.pl,30)<4],
  ['stain','stain','polish','Buff the stains away with the Polisher','Polish stains',t=>!t.L||cntA(t.L.sn,30)<10],
@@ -1054,6 +1111,7 @@ function buildBill(){
  const hd=hidTotal-hiddenLeft();if(hd>0)add('Hidden problems fixed x'+hd,hd*15);
  const wd=wishes.filter(w=>w.done).length;if(wd)add('Wishes granted x'+wd,wd*10);
  if(mouthDone)add('Mouthwash rinse',5);
+ if(jamsFixed)add('Stuck bits flossed x'+jamsFixed,jamsFixed*4);
  const fl=persona.trait==='artsy'?Math.min(6,extras*2):0;if(fl)add('Artistic flair',fl*2);
  if(pulledBad)add('Good teeth pulled x'+pulledBad,-pulledBad*15);
  if(ouch)add('Ouches x'+ouch,-ouch*3);
@@ -1079,6 +1137,7 @@ function finish(walk){
  if(!mouthDone&&!walk)hints.push('Finish with a Mouthwash rinse!');
  if(statCache.bad)hints.push('A bad tooth is still there.');
  if(statCache.mism)hints.push('A new tooth is the wrong shade - check it with the Magnifier.');
+ if(statCache.jam)hints.push('Something is still stuck between the teeth - floss it out!');
  if(statCache.cav)hints.push('Cavities need fixing.');
  if(statCache.dirty)hints.push('Still a bit grubby.');
  wishes.forEach(w=>{if(!w.done&&w.id!=='ache')hints.push('They wanted: '+WISH[w.id].txt);});
@@ -1141,6 +1200,14 @@ function drawPortrait(x,y,sc,md){
    case'cap':f('#e03030',8,3,20,7);f('#c02020',5,9,26,2);break;
    case'chain':f('#ffd83a',11,29,14,1);f('#ffd83a',11,30,1,3);f('#ffd83a',24,30,1,3);f('#ffd83a',16,33,4,3);break;
    case'antenna':f(sk,17,1,2,5);f('#ff5fb0',16,0,4,2);break;
+   case'santahat':f('#d62b2b',9,1,18,5);f('#d62b2b',8,4,20,3);f('#fff',7,6,22,3);f('#fff',26,0,4,4);break;
+   case'elfhat':f('#2e9a4a',9,0,18,6);f('#2e9a4a',8,4,20,3);f('#d62b2b',7,6,22,2);f('#ffd83a',27,0,3,3);break;
+   case'elfears':f(sk,3,12,3,2);f(sk,1,9,3,3);f(sk,30,12,3,2);f(sk,32,9,3,3);break;
+   case'antlers':f('#d8c9a0',9,0,2,6);f('#d8c9a0',6,1,3,2);f('#d8c9a0',7,3,2,1);f('#d8c9a0',25,0,2,6);f('#d8c9a0',27,1,3,2);f('#d8c9a0',27,3,2,1);break;
+   case'rednose':f('#c01010',16,17,4,4);f('#ff2a2a',16,17,4,3);f('#ffb0b0',16,17,1,1);break;
+   case'grinch':f('#2c4a1a',10,10,2,1);f('#2c4a1a',12,11,3,1);f('#2c4a1a',21,11,3,1);f('#2c4a1a',24,10,2,1);break;
+   case'blush':f('#ff8a8a',9,18,3,2);f('#ff8a8a',24,18,3,2);break;
+   case'smirk':if(!md||md==='neutral'){f(mc,13,20,1,1);f(mc,22,20,1,1);}break;
    case'freckles':f('#b86a3a',11,18,1,1);f('#b86a3a',14,19,1,1);f('#b86a3a',22,19,1,1);f('#b86a3a',25,18,1,1);break;
    case'stubble':f(css(mix(p.skin,[60,40,30],0.4)),10,21,16,5);if(md==='happy'){f('#fff',14,21,8,2);}break;
   }
@@ -1162,7 +1229,7 @@ function drawStage(){
   const sx=t.shake>0?Math.round(Math.sin(time*80)*2):0;
   ctx.drawImage(t.cv,Math.round(t.x+t.ox+sx),Math.round(t.y+t.oy));
  }
- ctx.drawImage(fg,0,0);drawBubbles(false);drawMouthwash();drawShine();
+ ctx.drawImage(fg,0,0);drawBubbles(false);drawJams();drawMouthwash();drawShine();
  for(const t of T){if(!(t.present&&t.kind==='natural'&&!t.crown&&t.rot))continue;for(let i=0;i<2;i++){const a=time*(4+i*1.7)+i*3,fx=Math.round(t.xc+Math.cos(a)*(14+i*4)),fy=Math.round(t.y+t.H/2+Math.sin(a*1.3)*(10+i*3)-4);ctx.fillStyle='#111';ctx.fillRect(fx,fy,2,2);ctx.fillStyle=Math.floor(time*20)%2?'#e8e8f0':'#9a9ab0';ctx.fillRect(fx-1,fy-1,1,1);ctx.fillRect(fx+2,fy-1,1,1);}}
  // sockets
  for(const t of T){if(t.present)continue;
@@ -1291,6 +1358,7 @@ function drawCursor(){
   const hs=HOT[held.id],ic=ICON[held.id];
   let jx=0,jy=0;if(act&&(held.id==='drill'||held.id==='brush'||held.id==='scaler'||held.id==='polish')){jx=Math.sin(time*60)*0.8;jy=Math.cos(time*55)*0.8;}
   if(act&&held.id==='rinse'){jx=Math.sin(time*40)*0.6;}
+  if(held.id==='floss'){const bow=act?Math.sin(time*40)*0.8:0;ctx.strokeStyle='#fff';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x,y-11);ctx.quadraticCurveTo(x+bow,y,x,y+11);ctx.stroke();ctx.fillStyle='#e8c9a0';ctx.fillRect(x-2,y-14,4,4);ctx.fillRect(x-2,y+10,4,4);}
   if(held.id==='mouthwash'&&act){ctx.save();ctx.translate(x,y);ctx.rotate(-0.9);ctx.drawImage(ic,0,0,16,16,-24,-34,48,48);ctx.restore();}
   else ctx.drawImage(ic,0,0,16,16,x-hs[0]*3+jx,y-hs[1]*3+jy,48,48);
  }else{ctx.globalAlpha=0.95;ctx.drawImage(ICON[held.id==='t_white'?'t_white_'+curShade:held.id],0,0,16,16,x-24,y-24,48,48);ctx.globalAlpha=1;}
@@ -1425,6 +1493,7 @@ const PROBS={
  slime:{n:'SLIME',sw:SLIMEC,tools:['rinse']},
  foam:{n:'FOAM',sw:FO2,tools:['rinse']},
  web:{n:'COBWEB',sw:[236,236,248],tools:['tweez']},
+ stuck:{n:'STUCK',sw:[255,70,90],tools:['floss','tweez'],join:'OR'},
  cavity:{n:'CAVITY',sw:CAV1,tools:['drill','fill'],join:'>'},
  hole:{n:'HOLE',sw:HOLE,tools:['fill']},
  rot:{n:'ROTTEN',sw:[60,70,34],tools:['pliers','crownG'],join:'OR'},
@@ -1435,7 +1504,7 @@ const PROBS={
  abscess:{n:'INNER ROT',sw:[120,40,190],tools:['xray','pliers','implant','t_white'],join:'>'},
  shade:{n:'COLOUR MATCH',sw:[236,214,150],tools:['mag','t_white'],join:'>'}
 };
-const PROB_ORDER=['plaque','tartar','stain','slime','foam','web','cavity','hole','rot','chip','gap','yellow','deep','abscess','shade'];
+const PROB_ORDER=['plaque','tartar','stain','slime','foam','web','stuck','cavity','hole','rot','chip','gap','yellow','deep','abscess','shade'];
 function cntA(a,thr){let n=0;for(let i=0;i<a.length;i++)if(a[i]>thr)n++;return n;}
 function diagnose(t){
  const out=[];
@@ -1445,6 +1514,7 @@ function diagnose(t){
  if(nat&&t.chip)out.push('chip');
  if(nat&&!t.rot){if(t.cav.some(q=>q.state==='decay'&&!q.hid))out.push('cavity');if(t.cav.some(q=>q.state==='hole'))out.push('hole');if(t.cav.some(q=>q.hid&&q.found&&q.state==='decay'))out.push('deep');}
  if(nat&&t.abs&&t.abs.found)out.push('abscess');
+ if(jams.some(j=>j.A===t||j.B===t))out.push('stuck');
  if(nat&&t.web)out.push('web');
  if(t.L&&nat&&!t.rot){const L=t.L;if(cntA(L.pl,30)>=4)out.push('plaque');if(cntA(L.ta,30)>=3)out.push('tartar');if(cntA(L.sl,30)>=3)out.push('slime');if(cntA(L.sn,30)>=10)out.push('stain');if(cntA(L.fo,30)>=6)out.push('foam');}
  if(nat&&!t.rot&&t.yel>0.15)out.push('yellow');
@@ -1463,10 +1533,10 @@ function swatch(x,y,id){
 const JOIN={'>':'then','OR':'or'};
 const SHORTN={implant:'Implant',t_white:'New tooth',crownG:'Crown',rinse:'Water',whiten:'Whitener'};
 const toolName=id=>SHORTN[id]||ITEM[id].name;
-function iconRowW(d){let w=0;d.tools.forEach((id,i)=>{if(i)w+=tw(JOIN[d.join]||'',1,7.5,700)+6;w+=22+tw(toolName(id),1,8,700)+4;});return w;}
-function iconRow(x,y,d,col){
- let cx=x;
- d.tools.forEach((id,i)=>{if(i){const j=JOIN[d.join]||'';ftx(j,cx+1,y+7,col||'#ffe27a',7.5,700);cx+=tw(j,1,7.5,700)+6;}ctx.drawImage(ICON[id],cx,y,20,20);cx+=22;const nm=toolName(id);ftx(nm,cx,y+7,'#3a2146',8,700);cx+=tw(nm,1,8,700)+4;});
+function iconRowW(d,sz){sz=sz||20;let w=0;d.tools.forEach((id,i)=>{if(i)w+=tw(JOIN[d.join]||'',1,7.5,700)+6;w+=sz+2+tw(toolName(id),1,8,700)+4;});return w;}
+function iconRow(x,y,d,col,sz){
+ sz=sz||20;let cx=x;
+ d.tools.forEach((id,i)=>{if(i){const j=JOIN[d.join]||'';ftx(j,cx+1,y+sz/2-3,col||'#ffe27a',7.5,700);cx+=tw(j,1,7.5,700)+6;}ctx.drawImage(ICON[id],cx,y+(20-sz)/2,sz,sz);cx+=sz+2;const nm=toolName(id);ftx(nm,cx,y+sz/2-3,'#3a2146',8,700);cx+=tw(nm,1,8,700)+4;});
  return cx-x;
 }
 function drawLens(){
@@ -1585,9 +1655,9 @@ function drawKey(){
  ctx.fillStyle='rgba(10,4,16,0.82)';ctx.fillRect(0,46,W,H-46);
  rrect(13,49,454,217,'#ffd83a');rrect(14,50,452,215,'#2b1a3a');
  ftx('What each problem needs',240,56,'#ffe27a',13,700,'c','#000');
- ftx('Magnifier = quick look + shade. Nurse = step-by-step. Toothache? Use the X-ray!',240,70,'#c8b0e0',8.5,600,'c');
- PROB_ORDER.forEach((id,i)=>{const wide=i>=12,col=wide||i<6?0:1,x=28+col*226,y=wide?197+(i-12)*20:80+(i%6)*19,d=PROBS[id];
-  swatch(x,y+3,id);ftx(d.n,x+22,y+10,'#ffffff',9,700);const cx=wide?x+104:x+74;rrect(cx,y,wide?320:146,19,'#fff4d6');iconRow(cx+4,y,d,'#8a2a8a');});
+ ftx('Magnifier = quick look + shade. Nurse = step-by-step. Toothache? Use the X-ray!',240,65,'#c8b0e0',8.5,600,'c');
+ PROB_ORDER.forEach((id,i)=>{const wide=i>=13,col=wide||i<7?0:1,row=i<7?i:i-7,x=28+col*226,y=wide?199+(i-13)*19:72+row*18,d=PROBS[id],sz=wide?18:17;
+  swatch(x,y+1.5,id);ftx(d.n,x+22,y+9,'#ffffff',9,700);const cx=wide?x+104:x+74;rrect(cx,y,wide?320:146,17,'#fff4d6');iconRow(cx+4,y,d,'#8a2a8a',sz-1);});
  ftx('Tap anywhere to close',240,261,'#7dff9a',8,600,'c');
 }
 
@@ -1605,7 +1675,7 @@ function update(dt){
  if(bubTalk){bubTalk.l-=dt;if(bubTalk.l<=0)bubTalk=null;}
  if(mode==='play'){
   painVis+=((statCache.pain||0)-painVis)*Math.min(1,dt*3);
-  updMouthwash(dt);
+  updMouthwash(dt);for(const j of jams)if(j.fl>0)j.fl-=dt;
   if(walkT>0){walkT-=dt;if(walkT<=0)finish(true);}
   if(act&&ptr.down)contTool(dt);
   for(const t of T){
@@ -1644,7 +1714,7 @@ requestAnimationFrame(frameLoop);
 
 /* debug hooks for tests */
 window.__g={
- get keyOpen(){return keyOpen;},get mouthDone(){return mouthDone;},set mouthDone(v){mouthDone=v;},get mw(){return mw;},get painVis(){return painVis;},inMouth,targetShade,followWhiten,testTrack:i=>{MU.order=[i];MU.oi=0;loadTrack();for(let n=0;n<130;n++)playStep(n,AC.currentTime+n*0.01,0.3);},get curShade(){return curShade;},setCurShade:v=>{curShade=v;},diagnose,PROBS,hiddenLeft,hidBad,symptom,xrayFind,paintXray,buildNurse,get visit(){return visit;},get hidTotal(){return hidTotal;},
+ get keyOpen(){return keyOpen;},get jams(){return jams;},jamPos,mkJam,get jamsFixed(){return jamsFixed;},XMAS,get PERSONAS_XMAS(){return PERSONAS_XMAS;},get mouthDone(){return mouthDone;},set mouthDone(v){mouthDone=v;},get mw(){return mw;},get painVis(){return painVis;},inMouth,targetShade,followWhiten,testTrack:i=>{MU.order=[i];MU.oi=0;loadTrack();for(let n=0;n<130;n++)playStep(n,AC.currentTime+n*0.01,0.3);},get curShade(){return curShade;},setCurShade:v=>{curShade=v;},diagnose,PROBS,hiddenLeft,hidBad,symptom,xrayFind,paintXray,buildNurse,get visit(){return visit;},get hidTotal(){return hidTotal;},
  get T(){return T;},get mode(){return mode;},get held(){return held;},get wishes(){return wishes;},get health(){return health;},get stats(){return statCache;},
  get result(){return result;},get cash(){return cash;},get ouch(){return ouch;},get patientNo(){return patientNo;},get persona(){return persona;},
  get patience(){return patience;},get rinse(){return rinseAvg;},get extras(){return extras;},get nurse(){return nurse;},get menuOpen(){return menuOpen;},get pulledBad(){return pulledBad;},get bubbles(){return bubbles.length;},
