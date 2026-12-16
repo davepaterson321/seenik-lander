@@ -6,6 +6,9 @@
 ## Done since
 - Eye-level three-quarter views for all cars; 8-view workshop spin; drive crash tiers (BUMP prang = swing to 3/4 and recover; big hit = SPIN OUT through all angle frames; write-off = friendly tow, free exit option). No cash lost on hits - damage is fixed at the body shop.
 
+## Police (in progress)
+- Built with a placeholder car (white estate + Battenburg + flashing bar); chase, mirror, fine, escape all work. Waiting on user's police art (prompt 1 sent: rear lights off / left / right + rear 3/4). To do when art arrives: add to build_sprites (fixed livery, no recolour), swap polSprite() to use it, use the 3/4 for pull-over/spin; prompt 2 could be a front/side set for A-roads.
+
 ## Next (agreed)
 0. Motorway upgrade (keep the basics): lane-changing and merging traffic with indicators, slip roads, lorries, motorway exit signs and a real slip-road exit to finish; police + speed-camera warning; slow-speed angle views on A-roads/tracks (decisions: no cash loss on hits; kid-friendly write-off)
 1. Angled sprites: rear 3/4 from above (A) + front 3/4 (B) per category -> use in driving and spin (ANGLES.md)
