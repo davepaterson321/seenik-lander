@@ -159,3 +159,5 @@ saliva suction, crooked teeth + wires, tongue/uvula reactions, per-customer favo
 - **Stuck sweets (`jams`):** gummy bears and worms wedged between two neighbouring teeth. Every patient has some. Tweezers lift a gummy in one tap. Deeper gunk near the roots ("deep") cannot be tweezed ("Too deep - use floss!"), so the new **Floss** tool is needed: saw it up and down across the gap. Both kinds can be flossed.
 - **Rules:** each left-over jam costs health (0.6 gummy, 0.5 deep), shows as `stuck` in the magnifier, Nurse steps and Key, adds a "Stuck bits flossed" line to the bill (GBP 4 each) and a hint if one is left. Pulling a neighbouring tooth drops the jam.
 - **UI:** Floss is tool 10 (X-ray stays its own tool, Mouthwash is last, 12 tools in 3 rows). The Key now has 16 rows laid out in two columns plus wide rows.
+
+- **Pulling for a wish (v11b):** a healthy tooth can be pulled without the "good tooth" penalty when the patient has an unfinished fancy-tooth wish (gold, silver, wood, fangs...) and there are not yet enough free gaps for it (`gapForWish`). Once a gap exists, pulling more good teeth is penalised again.

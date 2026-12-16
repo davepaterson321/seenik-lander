@@ -865,6 +865,10 @@ function followWhiten(t,oy,oT,nT){
  if(nT!==oT)for(const u of T)if(u.present&&u.kind==='white'&&!u.crown&&Math.abs(shadeIdx(u.shade||0)-oT)<=1){u.shade=SHADE_YEL[nT];u.dirty=true;}
 }
 function looseNeed(t){return t.rot||t.abs?24:t.chip?45:t.kind!=='natural'?60:70;}
+/* a healthy tooth may be pulled when the patient wants a fancy replacement tooth and there is no free gap for it yet */
+const WISHTOOTH={gold1:['gold',1],gold2:['gold',2],silver1:['silver',1],fangs:['fang',2],ruby:['ruby',1],emerald:['emerald',1],diamondT:['diamond',1],rainbow:['rainbow',1],wood:['wood',1],cheese:['cheese',1]};
+function gapForWish(){let need=0;for(const w of wishes){const x=WISHTOOTH[w.id];if(x&&!w.done)need+=Math.max(0,x[1]-cntLook(x[0]));}
+ return need>T.filter(t=>!t.present).length;}
 function extractTooth(t){
  paintTooth(t,t.cv,time);
  const hr=hasRoots(t);if(hr&&(!t.rc||t.rcRot!==!!t.rot))paintRoots(t);
@@ -872,7 +876,7 @@ function extractTooth(t){
  if(hr){fx.drawImage(t.rc,0,t.upper?0:t.H);fx.drawImage(t.cv,0,t.upper?rh:0);}else fx.drawImage(t.cv,0,0);
  const hadPost=t.kind!=='natural';
  flyers.push({cv:fl,x:t.x+t.ox,y:t.y+t.oy-(t.upper?rh:0),vx:R(-40,40),vy:t.upper?-60:-150,l:1.1,L:1.1});
- const wasAbs=!!t.abs,savable=t.kind==='natural'&&!t.crown&&!t.rot&&!t.chip&&!wasAbs;
+ const wasAbs=!!t.abs,wanted=gapForWish(),savable=t.kind==='natural'&&!t.crown&&!t.rot&&!t.chip&&!wasAbs&&!wanted;
  const gy=t.upper?t.y+6:t.y+t.H-6;
  resetSlot(t);t.present=false;t.post=hadPost;t.rc=null;t.dirty=true;soil(t);
  sparkle(t.xc,gy,8,'#ffb3c6');sfx('pop');
