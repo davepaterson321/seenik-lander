@@ -163,3 +163,5 @@ saliva suction, crooked teeth + wires, tongue/uvula reactions, per-customer favo
 - **Pulling for a wish (v11b):** a healthy tooth can be pulled without the "good tooth" penalty when the patient has an unfinished fancy-tooth wish (gold, silver, wood, fangs...) and there are not yet enough free gaps for it (`gapForWish`). Once a gap exists, pulling more good teeth is penalised again.
 
 - **Faces (v11c):** Grinch has yellow eyes with red-veined slit pupils, heavy brows and fur tufts; Rudolph has ears, a lighter muzzle, forehead spots and a scarf; Santa has bushy brows, rosy cheeks and a full beard. Santa's mouth surround in the main window is now a full ring of layered white fluff.
+
+- **Character art (v11d):** Grinch and Rudolph portraits are now hand-drawn figures (`drawFig`, persona field `fig`) after the reference pictures: Grinch has a pear-shaped green head, hair tuft, yellow slit eyes and a wide grin on a bare green body; Rudolph has an egg-shaped head, big antlers, round eyes, red nose, smile and a bare reindeer neck and chest. No clothes on either.
