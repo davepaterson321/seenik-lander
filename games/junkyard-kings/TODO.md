@@ -3,6 +3,14 @@
 ## Done
 - Auction, garage workshop, wash (soap/rinse/polish, coverage bar, pinch zoom, 2-finger swipe turn), wheels, paint (spray, shiny, roofs, stripe kits, wraps), engine bay (tap part, repair mini-jobs, replace), drive, real-scale cars, front/rear/side sprites for all cars, random starter car, garage exit button in drive, turn arrows.
 
+## Game arc review (2026-12-16)
+Loop as it stands: BUY (live auction or marketplace) -> FIX (wash, scratches/dents, engine bay, wheels, paint) -> DRIVE (motorway: start on a slip road, traffic, police, take the garage exit) -> SELL (auction with reserve) -> profit and rep -> repeat.
+What worked: each stage feeds the next (dirt/damage from driving, crash damage -> body shop, parts -> value -> sale profit).
+Gaps found and what was done:
+- Blind buying at the live auction: DONE - lot overview strip (verdict + issue chips, repairs estimate, fixed-up value, smart max bid); marketplace cards show a needs-work pill.
+- No long-term goal: DONE - Garage Rep levels (10 titles, level-up cash bonus) and 3 rolling goals on the hub (buy, sell, profit, drive earnings, garage exit, escape police, fit parts, repair).
+- Still open: rep has no unlocks yet (idea: extra bays, higher-class lots, new routes, shows); no reason to drive other than coins; selling is only the 16s auction (idea: instant dealer offer at ~70% value); wash/paint/wraps not in goals; Day counter only moves on a sale.
+
 ## Done since
 - Eye-level three-quarter views for all cars; 8-view workshop spin; drive crash tiers (BUMP prang = swing to 3/4 and recover; big hit = SPIN OUT through all angle frames; write-off = friendly tow, free exit option). No cash lost on hits - damage is fixed at the body shop.
 

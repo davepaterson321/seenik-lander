@@ -45,3 +45,12 @@ integer scale S (2-6x device pixels). Dirt = per-pixel noise tint (auction/yard)
 6. Auction depth: reserve prices on buy lots, "Buy it now", bidding history per rival personality, seasonal demand (trend: flames hot this week).
 7. Garage upgrades (more bays, lift, dyno), daily challenges, leaderboards, cosmetic music/radio.
 8. Hand-painted/AI art pass for hero cars (sprite sheets) once silhouettes are approved.
+
+
+## Current state (2026-12-16) - supersedes parts above
+- Name is Kerbside, UK wording and GBP. 29 cars (25 with hi-res art: side, rear, front, rear and front three-quarter), 12 wheels, engine bays and parts, damage (scratches, dents, PAD tool, crash damage).
+- Workshop: WASH / ENGINE (tap part, repair mini-jobs or replace) / WHEELS / PAINT; 8-view spin on non-wash tabs.
+- Buying: live auction (with lot overview) or marketplace (needs-work pills, full report on the listing).
+- Drive: you start on a slip road and merge onto a motorway with moving traffic (indicators, lane changes, merging cars, lorries still to do), blue exit signs with next-exit distances plus a sat-nav pop-up, real exit roads to the garage, police patrols and chases (placeholder car art), crash tiers (bump, spin-out through the angle frames, gentle tow write-off). No cash is lost on hits; damage is paid for at the body shop.
+- Meta: Garage Rep levels and 3 rolling goals on the hub (SV.rep, SV.goals).
+- Published privately as an artifact; owner tests on a phone.
