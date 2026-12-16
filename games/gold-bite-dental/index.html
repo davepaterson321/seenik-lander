@@ -484,9 +484,9 @@ const PERSONAS_BASE=[
  {name:'DJ ICE',skin:[142,94,64],hair:'#111',style:'bald',shirt:'#222',bg:'#e0a020',acc:['cap','chain'],pool:['diamondT','gems3','gold2','ruby','silver1'],hi:'ICE ON MY TEETH, DOC!',ok:'DROP THE BEAT! FRESH!',no:'THAT\'S WACK.'}
 ];
 const PERSONAS_XMAS=[
- {name:'THE GRINCH',skin:[118,176,76],hair:'#3f7a28',style:'bald',shirt:'#c42b2b',bg:'#a82828',acc:['santahat','grinch','smirk','fur'],lip:[96,140,60],pool:['emerald','silver1','fangs','cheese'],hi:'BAH! HUMBUG! ...MY TEETH HURT.',ok:'MY HEART GREW THREE SIZES!',no:'I WILL STEAL YOUR CHRISTMAS!'},
- {name:'RUDOLPH',skin:[160,106,64],hair:'#6a4220',style:'short',shirt:'#d62b2b',bg:'#4a7ac0',acc:['antlers','rednose','fur'],pool:['ruby','star','gems3','rainbow','heart'],hi:'CAN MY SMILE GLOW LIKE MY NOSE?',ok:'MY NOSE IS GLOWING WITH JOY!',no:'THE OTHER REINDEER WILL LAUGH...'},
- {name:'SANTA CLAUS',skin:[240,182,160],hair:'#f6f6f6',style:'beard',shirt:'#d02a2a',bg:'#2e7a4a',acc:['santahat','mus','glasses','fluff'],pool:['gold1','gold2','white','heart','star','cheese'],hi:'HO HO HO! TOO MANY COOKIES!',ok:'HO HO HO! MERRY CHRISTMAS!',no:'COAL FOR YOU, DOC!'},
+ {name:'THE GRINCH',skin:[118,176,76],hair:'#3f7a28',style:'bald',shirt:'#c42b2b',bg:'#a82828',acc:['santahat','grinch','grinchface','smirk','fur'],lip:[96,140,60],pool:['emerald','silver1','fangs','cheese'],hi:'BAH! HUMBUG! ...MY TEETH HURT.',ok:'MY HEART GREW THREE SIZES!',no:'I WILL STEAL YOUR CHRISTMAS!'},
+ {name:'RUDOLPH',skin:[160,106,64],hair:'#6a4220',style:'short',shirt:'#d62b2b',bg:'#4a7ac0',acc:['antlers','rednose','reindeer','fur'],pool:['ruby','star','gems3','rainbow','heart'],hi:'CAN MY SMILE GLOW LIKE MY NOSE?',ok:'MY NOSE IS GLOWING WITH JOY!',no:'THE OTHER REINDEER WILL LAUGH...'},
+ {name:'SANTA CLAUS',skin:[240,182,160],hair:'#f6f6f6',style:'beard',shirt:'#d02a2a',bg:'#2e7a4a',acc:['santahat','santaface','glasses','fluff'],pool:['gold1','gold2','white','heart','star','cheese'],hi:'HO HO HO! TOO MANY COOKIES!',ok:'HO HO HO! MERRY CHRISTMAS!',no:'COAL FOR YOU, DOC!'},
  {name:'NAUGHTY ELF',skin:[243,196,160],hair:'#c8481e',style:'short',shirt:'#2e9a4a',bg:'#d4a02a',acc:['elfhat','elfears','blush','smirk'],pool:['rainbow','gems3','cheese','star','emerald','braces'],hi:'HEE HEE! MAKE ME LOOK NAUGHTY!',ok:'HEE HEE HEE! SPLENDID MISCHIEF!',no:'I AM TELLING SANTA ON YOU.'}
 ];
 const PERSONAS=PERSONAS_BASE.concat(XMAS?PERSONAS_XMAS:[]);
@@ -683,7 +683,13 @@ function buildStage(){
  ell(c,240,160,224,96,104,ld);ell(c,240,160,222,94,102,lc);
  c.fillStyle=lh;c.fillRect(150,70,180,2);c.fillRect(170,69,140,1);c.fillRect(160,258,160,2);
  c.fillStyle=ld;c.fillRect(240,64,1,6);
- if(persona.acc.indexOf('fluff')>=0){for(let i=0;i<110;i++){const a=Math.PI*(-0.12+1.24*i/110)+R(-0.04,0.04),rx=228+R(-4,8),ry=106+R(-4,8),x=240+Math.cos(a)*rx,y=160+Math.sin(a)*ry,r=R(8,15);ell(c,x,y,r,r*0.8,r*0.8,i%3?'#f4f5f8':'#dde1ea');}}
+ if(persona.acc.indexOf('fluff')>=0){
+  const puff=(x,y,r,col)=>{ell(c,x,y,r,r*0.82,r*0.82,col);};
+  for(let ring=0;ring<3;ring++){const n=[150,130,110][ring],rx=[238,226,214][ring],ry=[118,108,98][ring],cols=['#e1e5ee','#f0f2f7','#fbfcfe'][ring];
+   for(let k=0;k<n;k++){const a=Math.PI*2*k/n+R(-0.03,0.03),x=240+Math.cos(a)*(rx+R(-5,5)),y=160+Math.sin(a)*(ry+R(-5,5));puff(x,y,R(9,16),k%4===0?'#ffffff':cols);}}
+  for(let k=0;k<140;k++){const a=R(0,Math.PI*2),rr=R(0.88,1.06),x=240+Math.cos(a)*226*rr,y=160+Math.sin(a)*106*rr;c.fillStyle='rgba(255,255,255,.9)';c.fillRect(Math.round(x),Math.round(y),3,2);}
+  for(let k=0;k<70;k++){const a=R(0,Math.PI*2),x=240+Math.cos(a)*232,y=160+Math.sin(a)*112;c.fillStyle='rgba(150,160,185,.55)';c.fillRect(Math.round(x),Math.round(y),2,2);}
+ }
  ell(c,MO.cx,MO.cy,MO.rx+2,MO.ryT+2,MO.ryB+2,ld);
  ell(c,MO.cx,MO.cy,MO.rx,MO.ryT,MO.ryB,'rgb(58,16,32)');
  ell(c,MO.cx,MO.cy+8,150,52,44,'rgb(36,8,20)');
@@ -1210,6 +1216,24 @@ function drawPortrait(x,y,sc,md){
    case'antlers':f('#d8c9a0',9,0,2,6);f('#d8c9a0',6,1,3,2);f('#d8c9a0',7,3,2,1);f('#d8c9a0',25,0,2,6);f('#d8c9a0',27,1,3,2);f('#d8c9a0',27,3,2,1);break;
    case'rednose':f('#c01010',16,17,4,4);f('#ff2a2a',16,17,4,3);f('#ffb0b0',16,17,1,1);break;
    case'grinch':f('#2c4a1a',10,10,2,1);f('#2c4a1a',12,11,3,1);f('#2c4a1a',21,11,3,1);f('#2c4a1a',24,10,2,1);break;
+   case'santaface':
+    f('#e8a0a0',9,17,3,2);f('#e8a0a0',24,17,3,2);f('#ff8a8a',16,16,4,3);f('#ffb0b0',16,16,1,1);
+    f('#fff',10,10,6,2);f('#fff',20,10,6,2);f('#fff',9,11,2,1);f('#fff',25,11,2,1);
+    f('#fff',8,17,2,10);f('#fff',9,24,5,6);f('#fff',14,25,8,6);f('#fff',22,24,5,6);f('#fff',26,17,2,10);f('#fff',10,21,3,4);f('#fff',23,21,3,4);
+    f('#fff',11,18,6,2);f('#fff',19,18,6,2);f('#fff',9,29,18,2);f('#dfe3ec',12,27,1,3);f('#dfe3ec',20,28,1,2);f('#dfe3ec',24,26,1,3);
+    if(md!=='happy'&&md!=='ouch'){f('#fff',13,14,1,1);f('#fff',22,14,1,1);}break;
+   case'reindeer':
+    f(sk,2,8,4,7);f('#e8a0a0',3,9,2,5);f(sk,30,8,4,7);f('#e8a0a0',31,9,2,5);
+    f('#c89460',11,18,3,5);f('#c89460',22,18,3,5);f('#c89460',13,22,10,4);f('#e8c8a0',14,23,8,2);
+    f('#8a5a30',13,8,2,2);f('#8a5a30',19,7,2,2);f('#8a5a30',23,9,1,2);
+    f('#2e9a4a',9,28,18,3);f('#d62b2b',12,28,2,3);f('#d62b2b',18,28,2,3);f('#d62b2b',24,28,2,3);f('#ffd83a',17,31,2,2);
+    f('#fff',11,12,1,1);f('#fff',20,12,1,1);break;
+   case'grinchface':
+    if(md!=='happy'&&md!=='ouch'){for(const ex of[12,21]){f('#e6d23a',ex-1,13,6,4);f('#c81e1e',ex,13,4,1);f('#111',ex+2,14,1,3);}}
+    f('#2c4a1a',10,12,6,1);f('#2c4a1a',20,12,6,1);f('#2c4a1a',15,11,1,1);f('#2c4a1a',20,11,1,1);
+    f('#5f9a3a',4,6,2,10);f('#5f9a3a',30,6,2,10);f('#2f6a1c',2,4,3,3);f('#2f6a1c',31,4,3,3);f('#2f6a1c',3,9,2,6);f('#2f6a1c',31,9,2,6);
+    f('#2f6a1c',9,25,18,1);f('#3f7a28',10,26,16,1);f('#2f6a1c',16,17,1,3);f('#2f6a1c',19,17,1,3);
+    f('#4f8a2c',11,16,2,1);f('#4f8a2c',23,16,2,1);f('#2c4a1a',12,22,1,1);f('#2c4a1a',23,22,1,1);break;
    case'blush':f('#ff8a8a',9,18,3,2);f('#ff8a8a',24,18,3,2);break;
    case'smirk':if(!md||md==='neutral'){f(mc,13,20,1,1);f(mc,22,20,1,1);}break;
    case'freckles':f('#b86a3a',11,18,1,1);f('#b86a3a',14,19,1,1);f('#b86a3a',22,19,1,1);f('#b86a3a',25,18,1,1);break;
