@@ -41,3 +41,7 @@ Gaps found and what was done:
 - More tool art from you (spray can, foam, bucket, bin, spanner, tray, turntable)
 - Show paint and wraps on every view in the preview; small front preview beside wraps
 - Update SCOPE.md and ASSETS.md; tidy notes
+
+## Dead parts, car sheet, engine warning
+- Done: dead engine part (won't run; shown in lot report/chips; fit new to fix), wreck can kill a part, rare mid-drive ENGINE WARNING (exit in time = just worn, else dead), CAR SHEET ledger + to-do list, police front in the mirror (placeholder `polFront`).
+- Art wanted: police front sheet (off / left / right / front three-quarter).
