@@ -13,9 +13,11 @@ const OUT=process.argv[2]||'/tmp/claude-0/s/264835120023/scratchpad';
  // 10 original tracks
  ok('12 tracks',await p.evaluate(()=>__g.TRACKS.length===12&&new Set(__g.TRACKS.map(t=>t.name)).size===12));
  // pulling a savable tooth costs a heart and counts as pulled-good
- await p.evaluate(()=>{__g.newPatient();const t=__g.T.find(t=>t.present&&t.kind==='natural'&&!t.rot&&!t.chip);t.cav=[];window.__t=__g.T.indexOf(t);__g.extractTooth(t);});
+ await p.evaluate(()=>{__g.newPatient();__g.wishes.length=0;const t=__g.T.find(t=>t.present&&t.kind==='natural'&&!t.rot&&!t.chip);t.cav=[];window.__t=__g.T.indexOf(t);__g.extractTooth(t);});
  const r1=await p.evaluate(()=>({pat:__g.patience,pb:__g.pulledBad}));
  ok('pulling healthy tooth loses a heart',r1.pat===3&&r1.pb===1);
+ // wished-for fancy tooth with no free gap: pulling a good tooth is free
+ ok('pulling for a wooden-tooth wish is not penalised',await p.evaluate(()=>{__g.newPatient();const T=__g.T;T.forEach(t=>{t.present=true;t.kind='natural';t.rot=false;t.chip=null;t.crown=null;t.cav=[];t.abs=null;});__g.wishes.length=0;__g.wishes.push({id:'wood',done:false});__g.extractTooth(T[3]);return __g.pulledBad===0;}));
  // pulling a rotten tooth is fine
  await p.evaluate(()=>{__g.newPatient();const t=__g.T.find(t=>t.present);t.rot=true;__g.extractTooth(t);});
  ok('pulling rotten tooth is free',await p.evaluate(()=>__g.patience===4&&__g.pulledBad===0));
