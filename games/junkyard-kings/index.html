@@ -152,7 +152,7 @@ function engStop(){if(!ENG)return;try{ENG.g.gain.setTargetAtTime(.0001,AC.curren
 
 /* ---------- sprite-sheet cars: swap the marker green for the car's paint ---------- */
 const SPF=4,IMG={},WIMG=[];WHEELS.forEach((u,i)=>{const im=new Image();im.onload=()=>{WIMG[i]=im;for(const c in SC)delete SC[c];for(const c in DS)delete DS[c];};im.src=u;});
-function loadSprites(){for(const k in SPRITES)for(const v of['side','rear','front']){if(!SPRITES[k][v])continue;const im=new Image();im.onload=()=>{IMG[k+v]=im;for(const c in SC)delete SC[c];for(const c in DS)delete DS[c];for(const c in RS)delete RS[c];RC={};};im.src=SPRITES[k][v];}}
+function loadSprites(){for(const k in SPRITES)for(const v of['side','rear','front','r34','f34']){if(!SPRITES[k][v])continue;const im=new Image();im.onload=()=>{IMG[k+v]=im;for(const c in SC)delete SC[c];for(const c in DS)delete DS[c];for(const c in RS)delete RS[c];for(const c in FP)delete FP[c];RC={};};im.src=SPRITES[k][v];}}
 let RC={};
 function rgb2hsv(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;if(d){if(M===r)h=((g-b)/d+6)%6;else if(M===g)h=(b-r)/d+2;else h=(r-g)/d+4;h/=6;}return[h,M?d/M:0,M];}
 function hsv2rgb(h,s,v){const i=Math.floor(h*6),f=h*6-i,p=v*(1-s),q=v*(1-f*s),t=v*(1-(1-f)*s);const m=[[v,t,p],[q,v,p],[p,v,t],[p,q,v],[t,p,v],[v,p,q]][i%6];return[m[0]*255,m[1]*255,m[2]*255];}
@@ -794,10 +794,14 @@ function stageEngine(c,dt){
  const lt=SH.hold?SH.hold.t:0;if(SH.hold&&Math.floor(lt*14)!==SH.hold.k){SH.hold.k=Math.floor(lt*14);tone(300+lt*700,.04,'square',.025);}
 }
 const FP={},FLP=new WeakMap();
-function viewKinds(c){return MODELS[c.m].spr?['left','front','right','back']:['left','right','back'];}
+function viewKinds(c){const m=MODELS[c.m];if(!m.spr)return['left','right','back'];
+ if(SPRITES[m.spr].r34&&SH.tab!==0&&!(SH.tab===3&&SH.page>=3))return['left','f34','front','f34m','right','r34m','back','r34'];
+ return['left','front','right','back'];}
+function angHi(c,kind){const m=MODELS[c.m],key=m.spr+kind,img=IMG[key];if(!img)return null;const ref=dirtySprite(c,stageW(c)),R=ref.R||1,N=recolourNative(img,spc(c),key),ch=Math.round(LH(ref)*R),cw=Math.round(ch*img.width/img.height),o=mk(cw,ch);o.R=R;const g=o.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(N.cv,0,0,cw,ch);return o;}
 function viewSprite(c,kind){const k0=stageW(c);
  if(kind==='left')return dirtySprite(c,k0);
  if(kind==='right'){const l=dirtySprite(c,k0);let f=FLP.get(l);if(!f){f=flipC(l);FLP.set(l,f);}return f;}
+ if(kind==='f34'||kind==='r34'||kind==='f34m'||kind==='r34m'){const b=kind.slice(0,3),k=['a',b,c.m,c.col,roofCol(c),c.seed,Math.min(S,3),LH(dirtySprite(c,k0))].join('|');let o=FP[k]||(FP[k]=angHi(c,b));if(!o)return dirtySprite(c,k0);if(kind.length===4){let f=FLP.get(o);if(!f){f=flipC(o);FLP.set(o,f);}return f;}return o;}
  const kz=kind==='front'&&SH.tab===3&&SH.page===3?1.25:1,k=[kind,kz,c.m,c.col,roofCol(c),swr(c),c.seed,Math.min(S,3)].join('|');
  return FP[k]||(FP[k]=kind==='front'?frontHi(c,240,kz):rearHi(c,240));}
 function rotView(d){const c=SH.car;if(SH.tab===0&&DIRTC){const n=DIRTC.views.length;setView((DIRTC.idx+d+n)%n);SH.rotated=1;return;}
@@ -823,7 +827,7 @@ function stageCar(c,dt){
  ctx.save();{const fk=(tm-(SH.vflip||-9))/.28;if(fk<1){ctx.translate(W/2,0);ctx.scale(Math.max(.05,1-.9*Math.sin(fk*Math.PI)),1);ctx.translate(-W/2,0);}}
  if(wash){ctx.drawImage(D.hi,SH.cx,SH.cy+bob,lw,lh);if(D.scV!==SCRV||(D.scDirty&&tm-(D.scT||0)>.12)){D.sc=scrCanvas(c,D.kind,D.hi);D.scV=SCRV;D.scDirty=false;D.scT=tm;}if(D.sc)ctx.drawImage(D.sc,SH.cx,SH.cy+bob,lw,lh);ctx.drawImage(D.cv,SH.cx,SH.cy+bob,lw,lh);if(D.clean&&!D.shined)ctx.drawImage(D.hz,SH.cx,SH.cy+bob,lw,lh);ctx.drawImage(D.fm,SH.cx,SH.cy+bob,lw,lh);}
  else if(SH.tab===3&&SH.spray&&!SH.spray.done&&SH.can){const s=SH.spray,ns=carSprite(Object.assign({},c,{col:SH.can}),stageW(c)),tg=s.tmp.getContext('2d');tg.globalCompositeOperation='source-over';tg.clearRect(0,0,s.tmp.width,s.tmp.height);tg.drawImage(ns,0,0);tg.globalCompositeOperation='destination-in';tg.drawImage(s.cv,0,0,s.tmp.width,s.tmp.height);tg.globalCompositeOperation='source-over';ctx.drawImage(sp,SH.cx,SH.cy+bob,lw,lh);ctx.drawImage(s.tmp,SH.cx,SH.cy+bob,lw,lh);}
- else{ctx.drawImage(sp,SH.cx,SH.cy+bob,lw,lh);if(scrN(c)||dentOf(c).length)ctx.drawImage(scrLayer(c,vk,sp),SH.cx,SH.cy+bob,lw,lh);}
+ else{ctx.drawImage(sp,SH.cx,SH.cy+bob,lw,lh);if((scrN(c)||dentOf(c).length)&&vk.length>3&&vk.length<6&&vk!=='f34m'&&vk!=='r34m')ctx.drawImage(scrLayer(c,vk,sp),SH.cx,SH.cy+bob,lw,lh);}
  ctx.restore();
  if(c.kerb&&(wash?D.kind:vk)==='left')warnBadge(326,SG-70,18,'KERBED');
  if(c.shine===3)glimmer(c,SH.cx,SH.cy,lw,lh);
