@@ -4,18 +4,18 @@
 import base64,io,json,re
 from PIL import Image
 # sw/rw = native pixel width of side/rear sprites; relative car size is encoded here (Civic rear 104 = reference)
-SHEETS=[{'dir':'assets/city','names':['fiat500c','mini','up','aygo'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','sw':128,'rw':94,'fw':94},
-        {'dir':'assets','names':['civic'],'side':'civic_side_new_src.png','rear':'civic_rear_new_src.png','front':'civic_front_new_src.png','fw':104,'single':True,'sw':142,'rw':104,'wheels':{'civic':(288,980,756,101)}},
-        {'dir':'assets/sports','names':['abarth','gtr','gr86','p911'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','fw':102,'sw':140,'rw':102,
+SHEETS=[{'dir':'assets/city','names':['fiat500c','mini','up','aygo'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','sw':128,'rw':94,'fw':94,'r34':'rear34eye_sheet_src.png','f34':'front34eye_sheet_src.png'},
+        {'dir':'assets','names':['civic'],'side':'civic_side_new_src.png','rear':'civic_rear_new_src.png','front':'civic_front_new_src.png','fw':104,'single':True,'sw':142,'rw':104,'wheels':{'civic':(288,980,756,101)},'r34':'civic_rear34eye_src.png','f34':'civic_front34eye_src.png'},
+        {'dir':'assets/sports','names':['abarth','gtr','gr86','p911'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','fw':102,'r34':'rear34eye_sheet_src.png','f34':'front34eye_sheet_src.png','sw':140,'rw':102,
          # manual wheels in sheet px (cell-relative): (rear x, front x, y, tyre radius); stretch = (x_from, x_to, factor) between the wheels
          'wheels':{'abarth':(189,585,356,64),'gtr':(167,578,358,62),'gr86':(177,593,334,62),'p911':(202,579,338,59)},'stretch':{'gtr':(1.14)}},
-        {'dir':'assets/estate','names':['bmw','audi','volvo','tesla'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','fw':106,'sw':150,'rw':106,
+        {'dir':'assets/estate','names':['bmw','audi','volvo','tesla'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','fw':106,'r34':'rear34eye_sheet_src.png','f34':'front34eye_sheet_src.png','sw':150,'rw':106,
          'wheels':{'bmw':(182,613,361,59),'audi':(175,602,359,60),'volvo':(180,610,338,59),'tesla':(167,605,340,58)}},
-        {'dir':'assets/hothatch','names':['golf','focus','clio','p208'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','fw':104,'sw':142,'rw':104,
+        {'dir':'assets/hothatch','names':['golf','focus','clio','p208'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','fw':104,'r34':'rear34eye_sheet_src.png','f34':'front34eye_sheet_src.png','sw':142,'rw':104,
          'wheels':{'golf':(155,597,365,64),'focus':(150,592,365,64),'clio':(155,587,336,62),'p208':(162,588,336,62)}},
-        {'dir':'assets/trucks','names':['hilux','ranger','transit','transporter'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','fw':112,'sw':150,'rw':112,
+        {'dir':'assets/trucks','names':['hilux','ranger','transit','transporter'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','fw':112,'r34':'rear34eye_sheet_src.png','f34':'front34eye_sheet_src.png','sw':150,'rw':112,
          'wheels':{'hilux':(197,617,368,62),'ranger':(182,610,370,62),'transit':(167,620,371,53),'transporter':(167,608,366,56)}},
-        {'dir':'assets/crossover','names':['juke','puma','evoque','sportage'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','fw':110,'sw':150,'rw':110}]
+        {'dir':'assets/crossover','names':['juke','puma','evoque','sportage'],'side':'side_sheet_src.png','rear':'rear_sheet_src.png','front':'front_sheet_src.png','fw':110,'r34':'rear34eye_sheet_src.png','f34':'front34eye_sheet_src.png','sw':150,'rw':110}]
 REF=150
 def isbg(r,g,b):return r>150 and b>150 and g<130
 def cutout(im,nw,stretch=None,info=None,smooth=False):
@@ -99,6 +99,7 @@ for sh in SHEETS:
       if kind=='front':sm=sm.transpose(Image.FLIP_LEFT_RIGHT)   # UK: driver on the car's right = viewer's left
       d=out.setdefault(n,{});d[kind]=uri(sm)
       if kind=='side':
+        d['sh']=sm.height
         if sh.get('wheels') and n in sh['wheels']:
           xr,xf,wy,wr=sh['wheels'][n];f=sh.get('stretch',{}).get(n)
           if f:xf=xf+(f-1)*((xf-wr)-(xr+wr))
@@ -106,7 +107,21 @@ for sh in SHEETS:
           d['sw']=[round((xr-bx)*k,1),round((xf-bx)*k,1)];d['sy']=round((wy-by)*k,1);d['sr']=round(wr*k,1)
         else:
           xs,y,r=wheels(cutout(cell,REF));f2=sh['sw']*F/REF;d['sw']=[round(v*f2,1) for v in xs];d['sy']=round(y*f2,1);d['sr']=round(r*f2,1)
-js='const SPRITES={'+','.join("%s:{side:'%s',rear:'%s',%ssw:%s,sy:%s,sr:%s}"%(n,d['side'],d['rear'],("front:'%s',"%d['front']) if 'front' in d else '',json.dumps(d['sw']),d['sy'],d['sr']) for n,d in out.items() if 'rear' in d)+'};'
+
+import numpy as np
+def bbsize(cell):
+  a=np.array(cell.convert('RGB')).astype(int);r,g,b=a[...,0],a[...,1],a[...,2]
+  bg=((r>150)&(b>150)&(g<130))|((r>100)&(b>100)&(g<r*.6)&(b>r*.6)&(g<120));ys,xs=np.nonzero(~bg);return xs.max()+1-xs.min(),ys.max()+1-ys.min()
+for sh in SHEETS:
+  for kind in('r34','f34'):
+    f=sh.get(kind)
+    if not f or not __import__('os').path.exists(f"{sh['dir']}/{f}"):continue
+    src=Image.open(f"{sh['dir']}/{f}");w,h=src.size
+    for i,n in enumerate(sh['names']):
+      cell=src if sh.get('single') else src.crop(((i%2)*w//2,(i//2)*h//2,(i%2)*w//2+w//2,(i//2)*h//2+h//2))
+      bw,bh=bbsize(cell);nw=round(out[n]['sh']*bw/bh)
+      sm=cutout(cell,nw,None,{},True);sm.save(f"{sh['dir']}/{n}_{kind}.png");out[n][kind]=uri(sm)
+js='const SPRITES={'+','.join("%s:{side:'%s',rear:'%s',%s%ssw:%s,sy:%s,sr:%s}"%(n,d['side'],d['rear'],("front:'%s',"%d['front']) if 'front' in d else '',("r34:'%s',f34:'%s',"%(d['r34'],d['f34'])) if 'r34' in d and 'f34' in d else '',json.dumps(d['sw']),d['sy'],d['sr']) for n,d in out.items() if 'rear' in d)+'};'
 s=open('index.html').read()
 s=re.sub(r"const SPRITES=\{.*?\};\n</script>",lambda m:js+"\n</script>",s,count=1,flags=re.S)
 open('index.html','w').write(s)
