@@ -772,21 +772,24 @@ function finishDrag(d,p){const c=SH.car;
  else if(d.k==='rim'){if(d.v===c.rim){SH.pv=null;return;}const inStage=p.y>84&&p.y<424;if(!d.moved||inStage){const r=RIMS[d.v];if(d.moved){SH.pops=SH.pops||[];SH.pops.push({rim:c.rim,x:SH.cx+(SH.lw||300)*.22,y:SH.cy+(SH.lh||100)*.78,t:0});spawnP(SH.cx+(SH.lw||300)*.22,SH.cy+(SH.lh||100)*.78,16,'#ffe14a',130,100);spawnP(SH.cx+(SH.lw||300)*.78,SH.cy+(SH.lh||100)*.78,16,'#ffe14a',130,100);sfx.clunk();}setPv('rim',d.v,r.p,r.n+' alloys');}}}
 function zone(x,y,w,h,o){SH.zones.push(Object.assign({x,y,w,h},o));}
 /* ---- stage drawing ---- */
-function todoList(c){const r=[],m=MODELS[c.m],sl=SLOTS[m.f];
- if(c.dirt>.15)r.push(['Wash it',C.acc]);
- {const a=scrN(c,1),b=scrN(c,2),dn=dentOf(c).length;if(b)r.push([b+' deep scratch'+(b>1?'es':'')+': PAD, then polish',C.bad]);if(a)r.push([a+' light scratch'+(a>1?'es':'')+': polish out',C.acc]);if(dn)r.push([dn+' dent'+(dn>1?'s':'')+': bodyshop '+money(dn*dentCost(c)),C.bad]);}
- if(c.kerb)r.push(['Refurb the kerbed alloys',C.acc]);
- for(let i=0;i<5;i++){if(isDead(c,i))r.push(['Fit a new '+sl[i].toLowerCase()+' (dead)',C.bad]);else if(c.t[i]===0)r.push(['Repair the '+sl[i].toLowerCase(),C.acc]);}
- if(c.t[5]===0)r.push(['Fit new tyres',C.bad]);
- if(!c.shine&&!c.job)r.push(['Polish it for extra value',C.dim]);
+function todoList(c){const r=[],m=MODELS[c.m],sl=SLOTS[m.f],B=C.bad,A=C.acc;
+ r.push(['Wash it',A,c.dirt<=.15]);
+ {const a=scrN(c,1),b=scrN(c,2),dn=dentOf(c).length;
+  r.push([b?b+' deep scratch'+(b>1?'es':'')+': PAD, then polish':'Deep scratches',B,!b]);
+  r.push([a?a+' light scratch'+(a>1?'es':'')+': polish out':'Light scratches',A,!a]);
+  r.push([dn?dn+' dent'+(dn>1?'s':'')+': bodyshop '+money(dn*dentCost(c)):'Dents',B,!dn]);}
+ r.push(['Refurb the kerbed alloys',A,!c.kerb]);
+ for(let i=0;i<5;i++){const d=isDead(c,i),w=c.t[i]===0;r.push([d?'Fit a new '+sl[i].toLowerCase()+' (dead)':w?'Repair the '+sl[i].toLowerCase():sl[i],d?B:A,!d&&!w]);}
+ r.push(['New tyres',B,c.t[5]!==0]);
+ if(!c.job)r.push(['Polish it for extra value',C.dim,c.shine>0]);
  return r;}
 function showCarSheet(c){const paid=c.paid||0,tot=Math.round(c.cost||0),spent=Math.max(0,tot-paid),v=value(c),ov=lotOverview(c),pf=v-tot,td=todoList(c),L=[];
  if(c.job){L.push({t:c.job.client+' - they pay '+money(c.job.fee)+' + parts at cost',c:C.acc});L.push({t:'Parts and repairs so far '+money(tot),c:C.txt});jobCardLines(c).slice(0,-1).forEach(q=>L.push(q));}
  else{L.push({t:'Paid '+money(paid)+'    Spent '+money(spent),c:C.txt});L.push({t:'Total in '+money(tot),c:C.txt});L.push({t:'Worth now '+money(v),c:C.good});L.push({t:'Fixed up worth about '+money(Math.round(ov.fv/100)*100),c:C.dim});L.push({t:'Likely sale '+money(Math.round(v*.85/10)*10)+' - '+money(Math.round(v*1.1/10)*10),c:C.dim});L.push({t:(pf>=0?'Profit if sold now +':'Loss if sold now -')+money(Math.abs(pf)),c:pf>=0?C.good:C.bad});
-  L.push({t:'TO DO',c:C.acc});if(!td.length)L.push({t:'Nothing - ready to sell!',c:C.good});td.slice(0,7).forEach(q=>L.push({t:'- '+q[0],c:q[1]===C.dim?C.dim:q[1]===C.bad?'#ff8aa0':C.txt}));if(td.length>7)L.push({t:'...and '+(td.length-7)+' more',c:C.dim});}
+  const dn=td.filter(q=>q[2]).length;L.push({t:'CHECKLIST  '+dn+' / '+td.length+' done',c:C.acc});td.forEach(q=>L.push(q[2]?{t:'\u2713  '+q[0],c:'#5fd68a'}:{t:'\u25CB  '+q[0],c:q[1]===C.bad?'#ff8aa0':q[1]===C.dim?C.dim:C.txt}));}
  showModal('CAR SHEET',L,[{l:'CLOSE'}],C.blue);}
 function hudRow(c,y){TO(money(value(c)),14,y,24,C.good,'left');ctx.font='800 10px '+FF;T('VALUE',16,y-18,10,C.dim,'left',800);starRow(W-14-5*17+8,y,SH.sv,8);
- const paid=c.paid||0,spent=Math.max(0,(c.cost||0)-paid),n=c.job?jobLeft(c).length:todoList(c).filter(q=>q[1]!==C.dim).length;T(c.job?'Parts '+money(Math.round(c.cost||0)):'Paid '+money(paid)+'  Spent '+money(Math.round(spent)),16,y+17,10,C.dim,'left',600);
+ const paid=c.paid||0,spent=Math.max(0,(c.cost||0)-paid),n=c.job?jobLeft(c).length:todoList(c).filter(q=>!q[2]&&q[1]!==C.dim).length;T(c.job?'Parts '+money(Math.round(c.cost||0)):'Paid '+money(paid)+'  Spent '+money(Math.round(spent)),16,y+17,10,C.dim,'left',600);
  btn(124,y-26,96,30,'CAR SHEET',()=>{sfx.tap();showCarSheet(c);},{s:11,col:'#2d5fc4',tc:'#fff',sub:n?n+' to do':'all done',sc:'#dbe9ff'});}
 function bayAndPlayer(c,t,dt){}
 function drawBay(c,t,dt){const bx=10,by=84,bw=340,bh=186,m=MODELS[c.m],lay=BAYL[m.f],bi=bayIdx(m),B=BAYS[bi],im=BAYIMGS[bi];
