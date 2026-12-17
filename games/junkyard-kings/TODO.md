@@ -45,3 +45,13 @@ Gaps found and what was done:
 ## Dead parts, car sheet, engine warning
 - Done: dead engine part (won't run; shown in lot report/chips; fit new to fix), wreck can kill a part, rare mid-drive ENGINE WARNING (exit in time = just worn, else dead), CAR SHEET ledger + to-do list, police front in the mirror (placeholder `polFront`).
 - Art wanted: police front sheet (off / left / right / front three-quarter).
+
+## Next arc: damage close-up, own car, errands, fuel (agreed direction 2026-12-17)
+1. Damage close-up: pins on the car + DAMAGE button; zoomed paint-colour panels, code-drawn dents/scuffs/chips/scratches; tools = suction puller/hammer (dents), pad (light scratch), sand+fill+polish (deep), spray mini-game (respray after big crash). Replaces the black crash lines. Reuse c.scr / c.dent data.
+2. Start as a private one-car enterprise; more garage slots unlocked by rep. Own daily car (starter), never drive cars you intend to sell (miles lower value, extra wear). Daily car needs no washing.
+3. Errands (trade-themed, no school run/supermarket/parcel): collect supplies from the store, collect a part from the parts shop, collect someone's car from another garage and drive it back, test drives for jobs.
+4. Parts: a truly dead part can't be repaired; buying may be "not in stock" -> order it (wait) or drive to the parts shop.
+5. Fuel gauge (slow drain) with petrol station on a motorway slip road; petrol/diesel fuel, electric charge (slower, cheaper).
+6. Motorway: hard shoulder on the left, central reservation, oncoming carriageway as a mirror image.
+7. Economy: price ladder realistic (Fiat 500-style cheap -> Skyline/Tesla -> Porsche 911); a battered 911 is affordable mid-game if you put in the work.
+8. Dropped: collection screen of owned cars.
