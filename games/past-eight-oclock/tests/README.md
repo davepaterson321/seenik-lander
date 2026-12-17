@@ -18,3 +18,4 @@ They drive the game through `window.__g` debug hooks (see DESIGN.md) and print r
 
 Notes: tests pin the player and set `Wl.state='chase'` directly. Easy sight is 56px, so place the player within 3 tiles
 or Willie will not start chasing. Some tests use `localStorage` (`pastEightMode`, `pastEightMap`) via `addInitScript`.
+- t46: cart v2 — trip parking, runners arrive home, Willie grabs a runner.

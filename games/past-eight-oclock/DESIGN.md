@@ -102,3 +102,9 @@ Cart rescue (first version; "CART" choice on the select screen, uses the flat To
 ## Process notes
 - Keep backups before big edits; run the tests in `tests/` after changes; publish only after verifying.
 - Easy mode does not render faint plank marks for boards; Normal does.
+
+## Cart rescue v2 (kids run home)
+- Planned parking: `pickDoor0` records `Wl.trip` (path length). On a long door trip (>12 tiles) the patrol case calls `parkCart()` once ≤8 tiles remain, so Willie visibly leaves the cart behind before tapping a window, then returns via `fetch`.
+- Freed kids are no longer instantly saved. Per-toy `st`: 0 in cart, 1 running, 2 safe. `got`/score only on arrival at the home-base house. `runners[]` follow a BFS path at 56px/s.
+- Willie grabs any runner within 11px (any state): kid back in the cart (`kids++`, `st=0`). Outside Easy he also notices runners within 0.85×sight with line of sight and chases them (re-pathing every 0.3s).
+- Test: tests/t46.cjs.
