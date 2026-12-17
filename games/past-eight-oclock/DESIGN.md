@@ -80,11 +80,20 @@ Keys & chests (Two Floors map only; Toy Town/House still use cuddly toys)
   the collected toy are visibly linked. Score and the "all found" count update immediately.
 - Easy mode only: a pulsing ring around, and an edge-of-screen arrow towards, the chest matching the key you hold.
 - HUD slots per chest: dim chest (key not found) -> key icon (held) -> toy icon (collected).
+Cart rescue (first version; "CART" choice on the select screen, uses the flat Toy Town layout - never on the stairs map)
+- Willie pulls a cart of luggage with kids hidden inside. Kids to free: min(2+level,5). HUD slots show the kids' faces.
+- Distraction = noise. When Willie goes to investigate/search/chase he PARKS the cart where it is. Sprint noise and creaky
+  boards already do this. You then free a kid from the parked cart (Space / FREE button, within ~22px): the kid floats up out
+  of the cart (+100). Freeing rattles (Normal/Hard: attracts Willie within ~150px; Easy: silent).
+- After looking around he goes back for the cart (`fetch` state, 1.2x patrol speed), re-hitches it and resumes patrol.
+- Hints: standing by an attached cart says "DISTRACT HIM FIRST"; a gold arrow points to a parked cart (not in Hard, which
+  has no radar). Cart is lit by a small light so it shows in the dark/Hard vision circle.
+- All kids freed -> go home as in the other objectives. Map choices are now TOWN / FLOORS / HOUSE / CART.
 - Toy Town must NEVER have two floors. Maps stay separate for now; how the player progresses across maps is undecided.
 - A new game always starts at level 1.
 
 ## Open items / ideas
-- Decide how players progress through different maps/levels (currently each map choice is its own run).
+- Decide how players progress through different maps/levels (currently each map choice is its own run). See ROADMAP.md.
 - Key/chest ideas not yet built: chests that stay creaky longer.
 - Character blurbs were dropped from the select screen for space (data still in CHARS).
 - Lamp glow size/offset are single constants (`LAMP_R`, `ly`) if tuning is needed.

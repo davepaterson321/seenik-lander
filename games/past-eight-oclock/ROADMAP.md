@@ -6,6 +6,7 @@ Status key: [ ] not started, [~] discussed but undecided, [x] done. Decisions th
 - [~] Replace "level 1..n, getting harder" with a replayable structure: different level TYPES with different scenarios,
   not a ramp from easiest to hardest. Keep "jump straight into a specific type" from the menu as well as a "play through" mode.
 - [~] Locations so far: Toy Town (flat), Two Floors (stairs, keys + chests), The House (rooms/corridors).
+- [x] First version of cart rescue built on Toy Town (see DESIGN.md). Still to tune/extend: cart on The House rooms map, kids hiding in houses, dedicated distraction tool (throwable/knock), cart speed/turning, Willie slowing while towing.
 - [~] Idea: Willie pulls a cart that looks like luggage/boxes but is full of kids. Variants: (a) he is collecting kids as he
   patrols; (b) he already has them and you distract him, then sneak a kid out of the cart.
 - [~] Idea: some kids hide inside houses/rooms; you go up to doors to find them (risk: Willie, creaks).

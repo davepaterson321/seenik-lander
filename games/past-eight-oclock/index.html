@@ -189,6 +189,8 @@ S.toy={
 S.toyKeys=['teddy','bunny','duck'];
 const KEYC=[['RED','#e0483c','#ff8a7a','#8a2018'],['BLUE','#4a7ae8','#8ab0ff','#1e3a8a'],['GREEN','#3cb860','#8aeaa0','#18682e'],['YELLOW','#f0c83a','#fff08a','#9a7410'],['PURPLE','#a060e0','#d0a8ff','#5a2a90']];
 S.key=KEYC.map(([n,c,l,d])=>mk(12,7,g=>{R(g,c,0,0,5,5);R(g,l,1,0,3,1);R(g,'#2a1a40',2,2,1,1);R(g,c,5,2,6,2);R(g,l,5,2,6,1);R(g,d,8,4,2,2);R(g,d,10,4,1,2)}));
+S.cart=mk(22,16,g=>{R(g,'#8a5a28',1,6,20,7);R(g,'#b9833f',1,6,20,2);R(g,'#6a4018',1,12,20,1);R(g,'#4a5aa0',3,1,9,6);R(g,'#c8962a',3,3,9,1);R(g,'#c8962a',7,1,1,6);R(g,'#b9833f',12,2,7,5);R(g,'#7a4a22',12,4,7,1);
+  R(g,'#2a1a10',3,12,5,4);R(g,'#2a1a10',14,12,5,4);R(g,'#8a8a9a',5,14,1,1);R(g,'#8a8a9a',16,14,1,1)});
 S.chest=KEYC.map(([n,c,l,d])=>mk(16,16,g=>{R(g,d,1,6,14,9);R(g,c,2,7,12,7);R(g,l,2,7,12,1);R(g,c,1,2,14,5);R(g,l,2,2,12,1);R(g,d,1,6,14,1);R(g,'#c8962a',3,2,2,12);R(g,'#c8962a',11,2,2,12);R(g,'#ffd86a',7,5,2,4);R(g,'#4a2c12',8,7,1,1)}));
 S.chestOpen=KEYC.map(([n,c,l,d])=>mk(16,16,g=>{R(g,d,1,6,14,9);R(g,c,2,7,12,7);R(g,'#1a1030',3,7,10,3);R(g,'#ffe9a0',4,8,8,1);R(g,d,2,0,12,4);R(g,c,3,1,10,2);R(g,'#c8962a',3,7,2,7);R(g,'#c8962a',11,7,2,7);R(g,l,2,7,1,7)}));
 S.bush=mk(16,16,g=>{
@@ -721,7 +723,7 @@ const Aud={
 const keys={left:0,right:0,up:0,down:0,run:0},joy={x:0,y:0};
 let mapChoice=0,mapKind='town',easy=false,hard=false,captions=true,charIdx=0,state='title',level=1,score=0,lives=3,hi=0,toys=[],got=0,cam={x:0,y:0},shake=0,timeT=0,stateT=0;
 let cap=null,popups=[],houseTapFlash=0,paused=false,creakCool=0,heartT=0,introT=0;
-try{hi=+localStorage.getItem('pastEightHi')||0;{const m=localStorage.getItem('pastEightMode');if(m==='0'||m==='2'){easy=m==='0';hard=m==='2'}else easy=localStorage.getItem('pastEightEasy')==='1'}captions=localStorage.getItem('pastEightCap')!=='0';{const mc=localStorage.getItem('pastEightMap');mapChoice=mc==='house'?2:mc==='floors'?1:0;mapKind=mapChoice===2?'house':'town'}const sc=+localStorage.getItem('pastEightChar');if(sc>=0&&sc<4)charIdx=sc;const sv=localStorage.getItem('pastEightVol');if(sv!==null&&sv!=='')Aud.vol=clamp(+sv,0,1)}catch(e){}
+try{hi=+localStorage.getItem('pastEightHi')||0;{const m=localStorage.getItem('pastEightMode');if(m==='0'||m==='2'){easy=m==='0';hard=m==='2'}else easy=localStorage.getItem('pastEightEasy')==='1'}captions=localStorage.getItem('pastEightCap')!=='0';{const mc=localStorage.getItem('pastEightMap');mapChoice=mc==='house'?2:mc==='floors'?1:mc==='cart'?3:0;mapKind=mapChoice===2?'house':'town'}const sc=+localStorage.getItem('pastEightChar');if(sc>=0&&sc<4)charIdx=sc;const sv=localStorage.getItem('pastEightVol');if(sv!==null&&sv!=='')Aud.vol=clamp(+sv,0,1)}catch(e){}
 const P={x:0,y:0,dir:'d',f:0,ft:0,hidden:false,house:null,hideT:0,stam:1,runLock:false,run:false,moving:false,stepAcc:0};
 const Wl={x:0,y:0,dir:'d',f:0,ft:0,state:'wait',path:[],door:null,last:{x:0,y:0},timer:0,loseT:0,rp:0,stepAcc:0,
           tapT:0,tapIdx:0,tapFlash:0,angry:0,lastDoor:null,moving:false,lookT:0};
@@ -730,9 +732,9 @@ const spd=()=>easy
   :({patrol:Math.min(52,34+level*3),chase:Math.min(78,60+level*3),sight:Math.min(98,78+level*3)});
 function setMode(m){easy=m===0;hard=m===2;try{localStorage.setItem('pastEightMode',String(m))}catch(e){}
   if(state==='play')say(['EASY MODE: SMALLER LAMP, SLOWER WILLIE','NORMAL MODE','HARD MODE: LIMITED VISION, NO RADAR'][m],2.4,m===2?'#ffb0b0':'#b8ffb0')}
-const MAP_KEYS=['town','floors','house'];
+const MAP_KEYS=['town','floors','house','cart'];
 function setMap(c){
-  mapChoice=(c+3)%3;mapKind=mapChoice===2?'house':'town';try{localStorage.setItem('pastEightMap',MAP_KEYS[mapChoice])}catch(e){}
+  mapChoice=(c+4)%4;mapKind=mapChoice===2?'house':'town';try{localStorage.setItem('pastEightMap',MAP_KEYS[mapChoice])}catch(e){}
   if(state==='title'||state==='select'){buildLevel();resetWillie(.1)}
 }
 function cycleMap(){setMap(mapChoice+1)}
@@ -748,8 +750,9 @@ function startLevel(){
   Object.assign(P,{x:startTile.x*T+8,y:startTile.y*T+8,dir:'u',f:0,ft:0,hidden:false,house:null,hideT:0,stam:1,runLock:false,run:false,moving:false,stepAcc:0});
   resetWillie(easy?5:3.2);
   // scatter the lost toys
-  const reach=floodCount(startTile.x,startTile.y).seen;KEYMODE=curMap()==='split';
-  const n=KEYMODE?Math.min(2+level,5):Math.min(3+level,8),list=[];
+  const reach=floodCount(startTile.x,startTile.y).seen;KEYMODE=curMap()==='split';CARTMODE=mapChoice===3;cart=null;
+  const n=KEYMODE||CARTMODE?Math.min(2+level,5):Math.min(3+level,8),list=[];
+  if(CARTMODE){for(let i=0;i<n;i++)list.push({tx:0,ty:0,x:-99,y:-99,kind:'teddy',baby:(charIdx+1+i)%4,got:false,inChest:true,ph:0});cart={x:Wl.x,y:Wl.y-13,attached:true,kids:n,dir:'d'}}
   kitems=[];chests=[];held=[];risers=[];
   let guard=KEYMODE?9999:0;
   if(KEYMODE){
@@ -781,12 +784,13 @@ function startLevel(){
   }
   toys=list;got=0;
   cam.x=P.x-VW/2;cam.y=P.y-VH/2;popups=[];
-  say(KEYMODE?'LEVEL '+level+': FIND '+toys.length+' KEYS, OPEN THE CHESTS':'LEVEL '+level+': FIND '+toys.length+' LOST TOYS',3.4);
+  say(CARTMODE?'LEVEL '+level+': FREE '+toys.length+' KIDS FROM WILLIE\'S CART':KEYMODE?'LEVEL '+level+': FIND '+toys.length+' KEYS, OPEN THE CHESTS':'LEVEL '+level+': FIND '+toys.length+' LOST TOYS',3.4);
   state='play';stateT=0;
 }
 function resetWillie(grace){
   Object.assign(Wl,{x:wStartTile.x*T+8,y:wStartTile.y*T+8,dir:'d',f:0,state:'wait',path:[],door:null,timer:grace,loseT:0,rp:0,
     stepAcc:0,tapT:0,tapIdx:0,tapFlash:0,angry:0,lastDoor:null,moving:false,last:{x:0,y:0}});
+  if(CARTMODE&&cart){cart.attached=true;cart.x=Wl.x;cart.y=Wl.y-13}
 }
 function pickChar(i){charIdx=(i+CHARS.length)%CHARS.length;try{localStorage.setItem('pastEightChar',String(charIdx))}catch(e){}}
 function newGame(){level=1;score=0;lives=3;startLevel()}
@@ -841,7 +845,7 @@ function pointerHit(x,y){
   if(state==='select'){
     for(let i=0;i<CHARS.length;i++){const r=cardRect(i);
       if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h){if(i===charIdx)action();else pickChar(i);return}}
-    for(let i=0;i<3;i++){if(inR(p,segRect(SEG_Y1,i))){setMode(i);return}if(inR(p,segRect(SEG_Y2,i))){setMap(i);return}}
+    for(let i=0;i<4;i++){if(i<3&&inR(p,segRect(SEG_Y1,i))){setMode(i);return}if(inR(p,segRect4(SEG_Y2,i))){setMap(i);return}}
     if(inR(p,backRect)){state='title';return}
     if(inR(p,startRect))action();
     return;
@@ -886,7 +890,7 @@ document.querySelectorAll('#touch button').forEach(b=>{
 });
 
 /* ------------------------------------------------------------ gameplay */
-let doorMsgT=0,kitems=[],chests=[],held=[],risers=[],KEYMODE=false;
+let doorMsgT=0,kitems=[],chests=[],held=[],risers=[],KEYMODE=false,CARTMODE=false,cart=null;
 function useDoor(h,auto){
   if(h.home){
     if(got>=toys.length){enterHome(h);return true}
@@ -915,6 +919,7 @@ function openChest(ch){
 }
 function tryHide(){   // a tap of SPACE / RUN: open a chest, leave the house, or go in when already at a door
   if(P.hidden){leaveHouse();return}
+  if(nearCart()){freeKid();return}
   {const ch=nearChest();if(ch){openChest(ch);return}}
   {const k=nearKey();if(k){swapKey(k);return}}
   let best=null,bd=99;
@@ -925,6 +930,7 @@ function tryHide(){   // a tap of SPACE / RUN: open a chest, leave the house, or
 function doorPrompt(){   // what the action button will do right now: 'EXIT', 'ENTER' or null (plain sprint)
   if(state!=='play'||paused)return null;
   if(P.hidden)return'EXIT';
+  if(nearCart())return'FREE'
   {const ch=nearChest();if(ch&&held.includes(ch.c))return'OPEN'}
   if(nearKey())return'SWAP'
   for(const h of houses)if(Math.hypot(P.x-h.fx,P.y-h.fy)<=15&&(h.home?got>=toys.length:h.cool<=0))return'ENTER';
@@ -998,6 +1004,7 @@ function updatePlayer(dt){
       say('YOU FOUND THE '+KEYC[k.c][0]+' KEY!',2,KEYC[k.c][2])}
     else if(doorMsgT<=0){say('YOU CAN ONLY CARRY ONE KEY - SPACE TO SWAP',2,'#ffd0a0');doorMsgT=2.4}
   }
+  if(CARTMODE&&cart&&cart.kids>0&&cart.attached&&Math.hypot(P.x-cart.x,P.y-cart.y)<28&&!P.hidden&&doorMsgT<=0){say('DISTRACT HIM FIRST - MAKE A NOISE!',2,'#ffd0a0');doorMsgT=3}
   {const ch=nearChest();if(ch&&!held.includes(ch.c)&&doorMsgT<=0){say('THIS CHEST NEEDS THE '+KEYC[ch.c][0]+' KEY',1.8,'#ffb0b0');doorMsgT=2.4}}
   for(const t of toys)if(!t.got&&!t.inChest&&Math.hypot(P.x-t.x,P.y-t.y)<11){
     t.got=true;got++;score+=100;Aud.pickup();popup(t.x,t.y-8,'+100','#ffe27a',1.1);
@@ -1027,7 +1034,30 @@ function follow(dt,sp){
   return w.path.length===0;
 }
 function goTile(tx,ty){const a=tileOf(Wl);Wl.path=bfs(a.x,a.y,tx,ty)||[]}
-function pickDoor(){
+function pickDoor(){   // after a distraction Willie goes back for the cart he left behind
+  if(CARTMODE&&cart&&!cart.attached&&cart.kids>0){Wl.state='fetch';Wl.angry=0;goTile(Math.floor(cart.x/T),Math.floor(cart.y/T));return}
+  pickDoor0();
+}
+function parkCart(){if(solidAt(cart.x,cart.y)){cart.x=Wl.x;cart.y=Wl.y}cart.attached=false}
+function updateCart(dt){
+  if(!CARTMODE||!cart||cart.kids<=0)return;
+  if(Wl.moving)cart.dir=Wl.dir;
+  if(cart.attached){
+    const off={d:[0,-13],u:[0,13],r:[-14,0],l:[14,0]}[cart.dir]||[0,-13],k=1-Math.exp(-dt*10);
+    cart.x+=(Wl.x+off[0]-cart.x)*k;cart.y+=(Wl.y+off[1]+3-cart.y)*k;
+  }
+}
+const nearCart=()=>CARTMODE&&cart&&cart.kids>0&&!cart.attached&&!P.hidden&&Math.hypot(P.x-cart.x,P.y-cart.y)<=22;
+function freeKid(){
+  const t=toys.find(q=>!q.got);if(!t)return;
+  cart.kids--;t.got=true;got++;score+=100;Aud.pickup();risers.push({baby:t.baby,x:cart.x,y:cart.y-4,t:0,rise:0});
+  if(!easy){
+    Aud.boardCreak();shake=Math.max(shake,.08);if(captions)popup(P.x,P.y-18,'RATTLE!','#ffb36b',1.1);
+    if(['patrol','look','search','investigate','fetch'].includes(Wl.state)&&dist(Wl,P)<150){const pt=tileOf(P);Wl.state='investigate';Wl.rp=99;goTile(pt.x,pt.y);if(!Wl.path.length){Wl.state='look';Wl.timer=1.6}}
+  }
+  if(got===toys.length)say('ALL FREE! NOW CREEP BACK HOME!',3,'#b8ffb0');
+}
+function pickDoor0(){
   const cand=houses.filter(h=>h!==Wl.lastDoor);
   let h;
   if(Math.random()<.55){ // sniff towards the baby
@@ -1049,6 +1079,7 @@ function wAlert(){
 function toSearch(){Wl.state='search';goTile(Math.floor(Wl.last.x/T),Math.floor(Wl.last.y/T))}
 function updateWillie(dt){
   const w=Wl,sp0=spd(),sk=onStairs(w)?.8:1,sp={patrol:sp0.patrol*sk,chase:sp0.chase*sk,sight:sp0.sight};w.moving=false;
+  if(CARTMODE&&cart&&cart.attached&&cart.kids>0&&(w.state==='investigate'||w.state==='chase'||w.state==='search'))parkCart();
   if(w.state==='wait'){w.timer-=dt;if(w.timer<=0)pickDoor();return}
   const d=dist(w,P);
   const sees=!P.hidden&&d<sp.sight&&los(w.x,w.y,P.x,P.y);
@@ -1062,6 +1093,10 @@ function updateWillie(dt){
       w.rp-=dt;if(w.rp<=0){w.rp=.35;const t=tileOf(P);goTile(t.x,t.y)}
       if(follow(dt,sp.patrol*(easy?1:1.55))){w.state='look';w.timer=1.6}
       if(!P.run&&w.path.length===0){w.state='look';w.timer=1.4}
+      break;
+    case'fetch':
+      if(!cart||cart.attached||cart.kids<=0){pickDoor();break}
+      if(follow(dt,sp.patrol*1.2)||dist(w,cart)<12){cart.attached=true;pickDoor()}
       break;
     case'look':
       w.timer-=dt;w.dir=['l','d','r','d'][Math.floor(w.timer*2.2)&3];
@@ -1128,7 +1163,7 @@ function update(dt){
   if(state==='play'){
     updatePlayer(dt);
     for(const h of houses)if(h.cool>0)h.cool-=dt;
-    updateWillie(dt);
+    updateWillie(dt);updateCart(dt);
     cam.x+=((P.x-VW/2)-cam.x)*Math.min(1,dt*6);cam.y+=((P.y-VH/2)-cam.y)*Math.min(1,dt*6);
     // music + heartbeat follow the danger
     const dd=dist(Wl,P);
@@ -1310,13 +1345,26 @@ function render(){
     ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(kx-4,ky+5,8,2);
     ctx.drawImage(S.key[k.c],kx-6,ky-4+bob);
   }
+  if(CARTMODE&&cart&&cart.kids>0){
+    const cxp=Math.round(cart.x-cx),cyp=Math.round(cart.y-cy),side=(cart.dir==='l'||cart.dir==='r')?1:1;
+    if(cart.attached){ // tow rope back to Willie
+      const wx=Wl.x-cx,wy=Wl.y-cy,n=Math.ceil(Math.hypot(wx-cxp,wy-cyp)/2);ctx.fillStyle='#3a2410';
+      for(let i=1;i<n;i++)ctx.fillRect(Math.round(cxp+(wx-cxp)*i/n),Math.round(cyp+(wy-cyp)*i/n),1,1);
+    }
+    ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(cxp-10,cyp+7,20,3);
+    // little faces peeking out of the luggage
+    for(let i=0;i<Math.min(cart.kids,3);i++){const hx=cxp-8+i*7,hy=cyp-9+Math.round(Math.sin(timeT*3+i*2)*.8);
+      ctx.fillStyle='#f6c28f';ctx.fillRect(hx,hy,5,4);ctx.fillStyle=['#c8602a','#c0302a','#2a1a14','#8a60c8'][i%4];ctx.fillRect(hx,hy-1,5,1);ctx.fillStyle='#2a1a14';ctx.fillRect(hx+1,hy+2,1,1);ctx.fillRect(hx+3,hy+2,1,1)}
+    ctx.drawImage(S.cart,cxp-11,cyp-8);
+    if(!cart.attached&&Math.floor(timeT*2)%2===0){ctx.fillStyle='#ffd86a';ctx.fillRect(cxp-1,cyp-18,3,5);ctx.fillRect(cxp-1,cyp-11,3,1)}   // "!" - kids to free
+  }
   for(const r of risers){   // the toy floats up out of the chest
     const k=Math.min(1,r.t/.8),e=1-(1-k)*(1-k),hover=r.t>.8?Math.sin((r.t-.8)*7)*1.2:0,a=r.t>1.5?Math.max(0,1-(r.t-1.5)/.4):1;
     const rx=Math.round(r.x-cx),ry=Math.round(r.y-cy-e*26-hover);
     ctx.globalAlpha=a;
     ctx.fillStyle='rgba(255,236,150,.28)';ctx.beginPath();ctx.arc(rx,ry,11,0,6.3);ctx.fill();
     ctx.fillStyle='rgba(255,236,150,.2)';ctx.beginPath();ctx.arc(rx,ry,8,0,6.3);ctx.fill();
-    ctx.drawImage(S.toy[r.kind],rx-9,ry-9,18,18);
+    if(r.baby!=null)ctx.drawImage(S.baby[r.baby].d[0],rx-12,ry-12,24,24);else ctx.drawImage(S.toy[r.kind],rx-9,ry-9,18,18);
     for(let q=0;q<4;q++){const an=r.t*4+q*1.57,sx=Math.round(rx+Math.cos(an)*12),sy=Math.round(ry+Math.sin(an)*10);ctx.fillStyle=q%2?'#fff6c0':'#ffe27a';ctx.fillRect(sx,sy,1,1);ctx.fillRect(sx-1,sy,3,1);ctx.fillRect(sx,sy-1,1,3)}
     ctx.globalAlpha=1;
   }
@@ -1365,6 +1413,7 @@ function render(){
     for(const k of kitems)if(!k.got&&!k.used)cutBand(dctx,k.x-cx,k.y-cy,16,3,.3);
     for(const r of risers)cutBand(dctx,r.x-cx,r.y-r.rise-cy,18,3,.3);
     for(const c of chests)cutBand(dctx,c.x-cx,c.y-cy,c.open?20:15,3,c.open?.3:.22);
+    if(CARTMODE&&cart&&cart.kids>0)cutBand(dctx,cart.x-cx,cart.y-cy,cart.attached?16:20,3,.25);
     cutBand(dctx,L.x-cx,L.y-cy,(chase?(easy?64:104):(easy?54:88))+flick*(easy?.5:1),6,.3);
     cutBand(dctx,Wl.x-cx,Wl.y-cy,26,3,.25);
   }else{
@@ -1378,6 +1427,7 @@ function render(){
     for(const k of kitems)if(!k.got&&!k.used)cutBand(lctx,k.x-cx,k.y-cy,16,3,.3);
     for(const r of risers)cutBand(lctx,r.x-cx,r.y-r.rise-cy,18,3,.3);
     for(const c of chests)cutBand(lctx,c.x-cx,c.y-cy,c.open?20:15,3,c.open?.3:.22);
+    if(CARTMODE&&cart&&cart.kids>0)cutBand(lctx,cart.x-cx,cart.y-cy,cart.attached?16:20,3,.25);
     {const gr=lctx.createRadialGradient(vx-cx,vy-cy,VR*.45,vx-cx,vy-cy,VR);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');
      lctx.globalCompositeOperation='destination-in';lctx.fillStyle=gr;lctx.fillRect(0,0,VW,VH);
     }
@@ -1417,6 +1467,7 @@ function render(){
     const dd=dist(Wl,P);
     if(dd<340&&!hard)edgeArrow(L.x,L.y,chase?'#ff5a3a':'#ffb050',.55+.35*Math.sin(t*8),cx,cy);
     if(ready)edgeArrow(home.fx,home.fy,'#b8ffb0',.8,cx,cy);
+    if(CARTMODE&&cart&&cart.kids>0&&!cart.attached&&!hard)edgeArrow(cart.x,cart.y,'#ffd86a',.8,cx,cy);
     if(easy&&held.length&&chests[held[0]]&&!chests[held[0]].open)edgeArrow(chests[held[0]].x,chests[held[0]].y,KEYC[held[0]][1],.85,cx,cy);   // easy mode: point to the matching chest
   }
   ctx.restore();   // back to UI scale
@@ -1446,7 +1497,11 @@ function hud(){
   if(state==='select'){drawSelect();return}
   // top bar
   ctx.fillStyle='rgba(8,4,20,.55)';ctx.fillRect(0,0,W,13);
-  if(KEYMODE)for(let i=0;i<toys.length;i++){
+  if(CARTMODE)for(let i=0;i<toys.length;i++){
+    const q=toys[i];ctx.globalAlpha=q.got?1:.35;ctx.drawImage(S.baby[q.baby].d[0],4+i*11,1,10,10);ctx.globalAlpha=1;
+    if(!q.got){ctx.fillStyle='rgba(8,4,20,.55)';ctx.fillRect(4+i*11,1,10,10)}
+  }
+  else if(KEYMODE)for(let i=0;i<toys.length;i++){
     const q=toys[i],hx=4+i*11;
     if(q.got)ctx.drawImage(S.toy[q.kind],hx,1,10,10);
     else if(held[0]===chests[i].c){ctx.drawImage(S.key[chests[i].c],hx-1,2,12,7)}
@@ -1473,6 +1528,8 @@ function hud(){
   // door prompt (for keyboard players and as a second cue on touch)
   {const dp=doorPrompt();if(dp==='OPEN'){const tc=document.body.classList.contains('touch')&&!usedKey;
     text(tc?'TAP OPEN: OPEN THE CHEST':easy?'PRESS SPACE: OPEN CHEST':'PRESS SPACE: OPEN CHEST (CREAKS!)',W/2,15,'#ffd86a',1,{align:'center'})}
+  if(dp==='FREE'){const tc=document.body.classList.contains('touch')&&!usedKey;
+    text(tc?'TAP FREE: FREE A KID':easy?'PRESS SPACE: FREE A KID':'PRESS SPACE: FREE A KID (RATTLES!)',W/2,15,'#ffd86a',1,{align:'center'})}
   if(dp==='SWAP'){const tc=document.body.classList.contains('touch')&&!usedKey;
     text(tc?'TAP SWAP: SWAP KEYS':'PRESS SPACE: SWAP KEYS',W/2,15,'#ffd86a',1,{align:'center'})}
   if(dp==='ENTER'){const tc=document.body.classList.contains('touch')&&!usedKey;
@@ -1780,11 +1837,11 @@ function drawControls(){
   text('THEN CREEP BACK HOME TO BED.',W/2,67,'#fff',1,{align:'center'});
   rc(ctx,'#4a3d80',50,79,220,1);
   const touch=document.body.classList.contains('touch')&&!usedKey;
-  const rows=touch?[['DRAG LEFT SIDE','MOVE'],['HOLD RUN','SPRINT (NOISY!)'],['ENTER / EXIT','AT A DOOR'],['OPEN','AT A CHEST'],['TOP RIGHT','PAUSE']]
-    :[['ARROWS / WASD','MOVE'],['HOLD SPACE','SPRINT (NOISY!)'],['SPRINT AT DOOR','HIDE INSIDE'],['SPACE INSIDE','COME OUT'],['SPACE AT CHEST','OPEN (CREAKS!)'],['P / ESC','PAUSE / RESUME'],['M   - / +','MUTE   VOLUME']];
+  const rows=touch?[['DRAG LEFT SIDE','MOVE'],['HOLD RUN','SPRINT (NOISY!)'],['ENTER / EXIT','AT A DOOR'],['OPEN','AT A CHEST'],['FREE','AT THE CART'],['TOP RIGHT','PAUSE']]
+    :[['ARROWS / WASD','MOVE'],['HOLD SPACE','SPRINT (NOISY!)'],['SPRINT AT DOOR','HIDE INSIDE'],['SPACE INSIDE','COME OUT'],['SPACE AT CHEST','OPEN (CREAKS!)'],['SPACE AT CART','FREE A KID'],['P / ESC','PAUSE / RESUME'],['M   - / +','MUTE   VOLUME']];
   rows.forEach((r,i)=>{text(r[0],W/2-6,86+i*11,'#ffe27a',1,{align:'right'});text(r[1],W/2+6,86+i*11,'#c9b6ff',1)});
-  text('LISTEN FOR CREAKS. WATCH FOR HIS LAMP.',W/2,172,'#ffb050',1,{align:'center'});
-  text('CREAKY FLOORBOARDS GIVE YOU AWAY!',W/2,183,'#ffb050',1,{align:'center'});
+  text('LISTEN FOR CREAKS. WATCH FOR HIS LAMP.',W/2,175,'#ffb050',1,{align:'center'});
+  text('CREAKY FLOORBOARDS GIVE YOU AWAY!',W/2,185,'#ffb050',1,{align:'center'});
 }
 function drawPage(p){
   if(p==='confirm'){
@@ -1806,7 +1863,8 @@ const segRect=(y,i)=>({x:90+i*64,y,w:62,h:16});
 const SEG_Y1=138,SEG_Y2=158;
 const overTry={x:85,y:131,w:150,h:26},overChar={x:85,y:163,w:150,h:18};
 const backRect={x:6,y:214,w:50,h:16},startRect={x:110,y:182,w:100,h:22};
-const MAP_NAMES=['TOY TOWN','2 FLOORS','THE HOUSE'];
+const MAP_NAMES=['TOY TOWN','2 FLOORS','THE HOUSE','CART RESCUE'],MAP_SHORT=['TOWN','FLOORS','HOUSE','CART'];
+const segRect4=(y,i)=>({x:90+i*48,y,w:46,h:16});
 function drawSelect(){
   drawPlain(0);
   banner(W/2,6,150,['CHOOSE YOUR','LITTLE ONE']);
@@ -1822,14 +1880,14 @@ function drawSelect(){
     if(sel){text('<',r.x+2,r.y+28,'#ffe27a',1,{shadow:false});text('>',r.x+r.w-7,r.y+28,'#ffe27a',1,{shadow:false});
       for(let k=0;k<4;k++){rc(ctx,'#ffcf3a',r.x+r.w/2-3+k,r.y-8+k,7-k*2,1)}}
   });
-  const seg=(y,label,opts,sel)=>{
+  const seg=(y,label,opts,sel,rf=segRect)=>{
     text(label,84,y+5,'#c9b6ff',1,{align:'right'});
-    opts.forEach((o,i)=>{const r=segRect(y,i),on=i===sel;
+    opts.forEach((o,i)=>{const r=rf(y,i),on=i===sel;
       rbox(ctx,'#0a0620',r.x-1,r.y-1,r.w+2,r.h+2);rbox(ctx,on?'#ffcf3a':'#5a4a9a',r.x,r.y,r.w,r.h);rbox(ctx,on?'#4a3414':'#1d1640',r.x+1,r.y+1,r.w-2,r.h-2);
       text(o,r.x+r.w/2,r.y+5,on?'#fff':'#a99be6',1,{align:'center'})});
   };
   seg(SEG_Y1,'DIFFICULTY',['EASY','NORMAL','HARD'],easy?0:hard?2:1);
-  seg(SEG_Y2,'START IN',MAP_NAMES,mapChoice);
+  seg(SEG_Y2,'START IN',MAP_SHORT,mapChoice,segRect4);
   btn({r:startRect,l:'START',ic:'play',pri:1,sc:2},true);
   rbox(ctx,'#0a0620',backRect.x-1,backRect.y-1,backRect.w+2,backRect.h+2);rbox(ctx,'#8f7bd6',backRect.x,backRect.y,backRect.w,backRect.h);rbox(ctx,'#1f1744',backRect.x+1,backRect.y+1,backRect.w-2,backRect.h-2);
   icon('back',backRect.x+7,backRect.y+4,'#a99be6');text('BACK',backRect.x+30,backRect.y+5,'#c9b6ff',1,{align:'center'});
@@ -1850,7 +1908,7 @@ function frame(now){
 requestAnimationFrame(frame);
 window.__g={P,Wl,get roomOf(){return roomOf},get world(){return world},get solid(){return solid},floodCount,startTile,get startT(){return startTile},get boards(){return boards},get state(){return state},get toys(){return toys},get houses(){return houses},get level(){return level},
   get lives(){return lives},nextLevel(){level++;startLevel()},get cam(){return cam},set tgt(v){Aud.tgt=v},Aud,action,
-  set state(v){state=v},get got(){return got},get kitems(){return kitems},get chests(){return chests},get held(){return held},get KEYMODE(){return KEYMODE},openChest,tryHide,nearChest};
+  set state(v){state=v},get got(){return got},get cart(){return cart},get CARTMODE(){return CARTMODE},freeKid,nearCart,get kitems(){return kitems},get chests(){return chests},get held(){return held},get KEYMODE(){return KEYMODE},openChest,tryHide,nearChest};
 })();
 </script>
 </body>
