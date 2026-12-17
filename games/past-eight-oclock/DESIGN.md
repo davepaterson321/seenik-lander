@@ -44,6 +44,7 @@ Controls / UX
 - Title: PLAY / OPTIONS / HOW TO PLAY. Character select: cards, DIFFICULTY row, START IN row (map), START, BACK.
   Art direction follows the user's mockups (pixel night scene, wooden banner, brick pillars, toys on the floor).
 - Level-complete screen ("TUCKED IN!") uses UI v2: banner, panel, green bonus pill, moon divider, NEXT NIGHT button.
+- Game-over screen also uses UI v2 (banner, red-tinted backdrop, TRY AGAIN primary button, CHOOSE CHARACTER button; C still works).
 - Options (title and pause): volume, mute, mode, creak caption toggle.
 - User said: test on Normal mode by default; other modes are updated at our discretion (we have checked Easy/Hard on stairs).
 Modes
@@ -85,7 +86,6 @@ Keys & chests (Two Floors map only; Toy Town/House still use cuddly toys)
 ## Open items / ideas
 - Decide how players progress through different maps/levels (currently each map choice is its own run).
 - Key/chest ideas not yet built: chests that stay creaky longer.
-- Game-over screen is still in the old panel style (level-complete was restyled to UI v2).
 - Character blurbs were dropped from the select screen for space (data still in CHARS).
 - Lamp glow size/offset are single constants (`LAMP_R`, `ly`) if tuning is needed.
 - Not yet reviewed: touch-device layout of the new UI v2 screens.

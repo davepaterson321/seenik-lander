@@ -846,6 +846,7 @@ function pointerHit(x,y){
     if(inR(p,startRect))action();
     return;
   }
+  if(state==='over'&&inR(p,overChar)){state='select';stateT=0;return}
   if(state==='title'||state==='over'||state==='clear')action();
 }
 const inR=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
@@ -1527,16 +1528,21 @@ function hud(){
     }
   }
   if(state==='over'){
-    ctx.fillStyle='rgba(20,0,10,.75)';ctx.fillRect(0,0,W,H);
-    panel(34,44,252,146,.92);
-    text('GAME OVER',W/2,54,'#ff8a8a',2,{align:'center',sh:'#3a0010'});
-    text('"ARE THE BABIES ALL IN BED?"',W/2,86,'#ffd0a0',1,{align:'center'});
-    text('"IT\'S PAST EIGHT O\'CLOCK!"',W/2,98,'#ffd0a0',1,{align:'center'});
-    text('REACHED LEVEL '+level,W/2,120,'#fff',1,{align:'center'});
-    text('SCORE '+score,W/2,134,'#ffe27a',1,{align:'center'});
-    text('BEST '+hi,W/2,146,'#c9b6ff',1,{align:'center'});
-    if(Math.floor(timeT*2)%2)text('SPACE / TAP: TRY AGAIN',W/2,166,'#ffe27a',1,{align:'center'});
-    if(!document.body.classList.contains('touch')||usedKey)text('C: CHOOSE ANOTHER CHARACTER',W/2,178,'#c9b6ff',1,{align:'center'});
+    ctx.globalAlpha=Math.min(1,stateT*1.6);drawPlain(0);ctx.fillStyle='rgba(70,0,24,.28)';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+    if(stateT>.3){
+      ctx.globalAlpha=Math.min(1,(stateT-.3)*3);
+      banner(W/2,8,150,['GAME OVER']);
+      rbox(ctx,'#0a0620',35,44,250,148);rbox(ctx,'#c0587a',36,45,248,146);rbox(ctx,'rgba(18,8,36,.94)',37,46,246,144);
+      text('"ARE THE BABIES ALL IN BED?"',W/2,54,'#ffd0a0',1,{align:'center'});
+      text('"IT\'S PAST EIGHT O\'CLOCK!"',W/2,65,'#ffd0a0',1,{align:'center'});
+      rc(ctx,'#6a5a80',50,80,104,1);rc(ctx,'#6a5a80',166,80,104,1);disc(ctx,'#ffe27a',160,80,4);disc(ctx,'#14102e',162,79,3);
+      text('REACHED LEVEL '+level,W/2,90,'#fff',1,{align:'center'});
+      text('SCORE '+score,W/2,102,'#ffe27a',1,{align:'center'});
+      text('BEST '+hi,W/2,114,'#c9b6ff',1,{align:'center'});
+      btn({r:overTry,l:'TRY AGAIN',ic:'refresh',pri:1,sc:2},Math.floor(timeT*2)%2===0);
+      btn({r:overChar,l:document.body.classList.contains('touch')&&!usedKey?'CHOOSE CHARACTER':'CHOOSE CHARACTER (C)'},false);
+      ctx.globalAlpha=1;
+    }
   }
 }
 /* ------------------------------------------------------------ UI v2: backdrops, buttons, pages */
@@ -1798,6 +1804,7 @@ function drawPage(p){
 const cardRect=i=>({x:33+i*66,y:54,w:59,h:76});
 const segRect=(y,i)=>({x:90+i*64,y,w:62,h:16});
 const SEG_Y1=138,SEG_Y2=158;
+const overTry={x:85,y:131,w:150,h:26},overChar={x:85,y:163,w:150,h:18};
 const backRect={x:6,y:214,w:50,h:16},startRect={x:110,y:182,w:100,h:22};
 const MAP_NAMES=['TOY TOWN','2 FLOORS','THE HOUSE'];
 function drawSelect(){
