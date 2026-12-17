@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');const OUT=process.argv[2]||'.';
+(async()=>{const b=await chromium.launch();const x=await b.newContext({viewport:{width:402,height:758},deviceScaleFactor:1});const p=await x.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(2500);
+await p.evaluate(()=>{const g=__g;g.SV().rep=0;g.SV().own=undefined;g.scr='hub';});await p.waitForTimeout(500);
+console.log('own',await p.evaluate(()=>[__g.SV().own,__g.SV().garage[0].id,__g.SV().garage[0].starter,__g.bays()]));await p.screenshot({path:OUT+'/o_hub.png'});
+await p.evaluate(()=>{const g=__g,c=g.makeCar(3,'clean');c.dead=null;c.t=[2,2,2,2,2,2];g.SV().garage.push(c);window.__c=c;g.driveCar(c);});await p.waitForTimeout(400);console.log('modal',await p.evaluate(()=>__g.modal&&__g.modal.title));await p.screenshot({path:OUT+'/o_modal.png'});
+await p.evaluate(()=>{const g=__g,c=g.SV().garage[0];c.dead=null;c.dirt=.1;c.t=[2,2,2,2,2,2];g.startDrive(c);g.D.start=0;g.D.pos=600;g.D.px=0;g.D.dist=3000;});
+await p.evaluate(()=>{__g.D.traffic=[];});
+await p.evaluate(()=>{});
+await b.close();console.log(errs);})();
