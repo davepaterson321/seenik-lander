@@ -31,3 +31,8 @@ Goal: one consistent look across every screen. Do these in order.
 - [ ] Thicker Grinch grin and cleaner Rudolph antlers at portrait size.
 - [ ] Test floss/tweezers by touch on a real device.
 - [ ] A test for each Christmas persona's portrait and stage extras.
+
+## Freshwater Dental Clinic rebrand (mock-up stage, game not changed)
+- [x] Mock-up in `mockups/freshwater/` (playable, T toggles old/new look).
+- [ ] Owner to review the mock-up and pick: name, palette tweaks, lake scene.
+- [ ] If approved: put the palette in the design-system tokens, rename the game, build the lake title scene into `index.html`, keep a backup tag of the current look first.
