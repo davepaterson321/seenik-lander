@@ -1163,6 +1163,7 @@ function resultClick(x,y){
 /* ---------- portrait ---------- */
 /* hand-drawn character portraits (36x36 grid) for the Christmas animals: no clothes, own body shapes */
 function drawFig(fig,md,f){
+ ctx.beginPath();ctx.rect(0,0,36,36);ctx.clip();
  const fe=(cx,cy,rx,ry,col)=>{ctx.fillStyle=col;for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){const dx=(x+0.5-cx)/rx,dy=(y+0.5-cy)/ry;if(dx*dx+dy*dy<=1)ctx.fillRect(x,y,1,1);}};
  const K='#14100c',closed=Math.floor(time*10)%47===0;
  const curve=(x0,x1,y0,amp,col,flip)=>{const m=(x0+x1)/2,hw=(x1-x0)/2;ctx.fillStyle=col;for(let x=x0;x<=x1;x++){const k=1-Math.pow((x-m)/hw,2);ctx.fillRect(x,Math.round(y0+(flip?-1:1)*amp*k),1,1);}};
@@ -1624,7 +1625,7 @@ const toolName=id=>SHORTN[id]||ITEM[id].name;
 function iconRowW(d,sz){sz=sz||20;let w=0;d.tools.forEach((id,i)=>{if(i)w+=tw(JOIN[d.join]||'',1,7.5,700)+6;w+=sz+2+tw(toolName(id),1,8,700)+4;});return w;}
 function iconRow(x,y,d,col,sz){
  sz=sz||20;let cx=x;
- d.tools.forEach((id,i)=>{if(i){const j=JOIN[d.join]||'';ftx(j,cx+1,y+sz/2-3,col||'#ffe27a',7.5,700);cx+=tw(j,1,7.5,700)+6;}ctx.drawImage(ICON[id],cx,y+(20-sz)/2,sz,sz);cx+=sz+2;const nm=toolName(id);ftx(nm,cx,y+sz/2-3,'#3a2146',8,700);cx+=tw(nm,1,8,700)+4;});
+ d.tools.forEach((id,i)=>{if(i){const j=JOIN[d.join]||'';ftx(j,cx+1,y+7.5,col||'#ffe27a',7.5,700);cx+=tw(j,1,7.5,700)+6;}ctx.drawImage(ICON[id],cx,y+(20-sz)/2,sz,sz);cx+=sz+2;const nm=toolName(id);ftx(nm,cx,y+7.5,'#3a2146',8,700);cx+=tw(nm,1,8,700)+4;});
  return cx-x;
 }
 function drawLens(){
@@ -1742,11 +1743,14 @@ function drawShadePicker(){
 function drawKey(){
  ctx.fillStyle='rgba(10,4,16,0.82)';ctx.fillRect(0,46,W,H-46);
  rrect(13,49,454,217,'#ffd83a');rrect(14,50,452,215,'#2b1a3a');
- ftx('What each problem needs',240,56,'#ffe27a',13,700,'c','#000');
- ftx('Magnifier = quick look + shade. Nurse = step-by-step. Toothache? Use the X-ray!',240,65,'#c8b0e0',8.5,600,'c');
- PROB_ORDER.forEach((id,i)=>{const wide=i>=13,col=wide||i<7?0:1,row=i<7?i:i-7,x=28+col*226,y=wide?199+(i-13)*19:72+row*18,d=PROBS[id],sz=wide?18:17;
-  swatch(x,y+1.5,id);ftx(d.n,x+22,y+9,'#ffffff',9,700);const cx=wide?x+104:x+74;rrect(cx,y,wide?320:146,17,'#fff4d6');iconRow(cx+4,y,d,'#8a2a8a',sz-1);});
- ftx('Tap anywhere to close',240,261,'#7dff9a',8,600,'c');
+ ftx('What each problem needs',240,57,'#ffe27a',13,700,'c','#000');
+ ftx('Magnifier = quick look + shade. Nurse = step-by-step. Toothache? Use the X-ray!',240,69,'#c8b0e0',8,600,'c');
+ const RH=17,PH=16,Y0=79,YW=Y0+7*RH+1;
+ PROB_ORDER.forEach((id,i)=>{
+  const wide=i>=13,col=wide||i<7?0:1,row=i<7?i:i-7,x=24+col*216,y=wide?YW+(i-13)*RH:Y0+row*RH,d=PROBS[id],cy=y+PH/2;
+  swatch(x,cy-7,id);ftx(d.n,x+20,cy-2.5,'#ffffff',9,700);
+  const cx=x+(wide?96:66);rrect(cx,y,wide?328:142,PH,'#fff4d6');iconRow(cx+4,y+(PH-20)/2,d,'#8a2a8a',15);});
+ ftx('Tap anywhere to close',240,257,'#7dff9a',8,600,'c');
 }
 
 /* ---------- main loop ---------- */

@@ -165,3 +165,7 @@ saliva suction, crooked teeth + wires, tongue/uvula reactions, per-customer favo
 - **Faces (v11c):** Grinch has yellow eyes with red-veined slit pupils, heavy brows and fur tufts; Rudolph has ears, a lighter muzzle, forehead spots and a scarf; Santa has bushy brows, rosy cheeks and a full beard. Santa's mouth surround in the main window is now a full ring of layered white fluff.
 
 - **Character art (v11d):** Grinch and Rudolph portraits are now hand-drawn figures (`drawFig`, persona field `fig`) after the reference pictures: Grinch has a pear-shaped green head, hair tuft, yellow slit eyes and a wide grin on a bare green body; Rudolph has an egg-shaped head, big antlers, round eyes, red nose, smile and a bare reindeer neck and chest. No clothes on either.
+
+## v11e - Key screen tidy
+
+Key rows use one geometry (row 17, pill 16, icon 15) so labels, swatches and pill text share a centre line; both columns stay inside the panel; title, subtitle and footer have their own bands. `iconRow` now centres its text on the icon. Christmas portraits are clipped to their frame.
