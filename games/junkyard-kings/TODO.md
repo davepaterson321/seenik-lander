@@ -55,3 +55,11 @@ Gaps found and what was done:
 6. Motorway: hard shoulder on the left, central reservation, oncoming carriageway as a mirror image.
 7. Economy: price ladder realistic (Fiat 500-style cheap -> Skyline/Tesla -> Porsche 911); a battered 911 is affordable mid-game if you put in the work.
 8. Dropped: collection screen of owned cars.
+
+## Done in the big pass (2026-12-18, unpublished until noted)
+- Price scale reworked (911 42k, GT-R 32k, Tessa 20k...); auction/market pools gated by base*.5 vs cash.
+- Time of day (MORNING/AFTERNOON/EVENING/NIGHT), WAIT button, evening/night auctions cheaper but rougher.
+- Parts: stock roll, order (2 days) or drive to parts shop errand (take a garage exit).
+- Fuel gauge per car, home fill-up, SERVICES exits (odd junctions) with dearer fuel / slow EV charge, out-of-fuel recovery.
+- Motorway: left hard shoulder, central reservation, oncoming carriageway with front-view cars, signs moved onto the reservation.
+- STILL TO DO: supplies errand, collect-a-car-from-another-garage errand, job deadlines, project-car pricing check, real phone testing of all of the above.
