@@ -377,7 +377,7 @@ function ofsAt(wz){return Math.max(exOfs(wz),onOfs(wz));}
 function slipW(wz){let w=0;const o=onSeg(wz);if(o&&wz>=o.a0-600&&wz<=o.b)w=SLP*(wz<o.a?1:clamp((o.b-wz)/130,0,1));const e=exSeg(wz);if(wz>=e.a&&wz<=e.b)w=Math.max(w,SLP*clamp((wz-e.a)/130,0,1));return w;}
 const MI=1200,TOWNS=['Brindle','Oakham','Seaford','Marsden','Tilbury','Ashby'];
 function miles(x){const r=Math.max(.5,Math.round(x*2)/2),w=Math.floor(r);return (w?w:'')+(r%1?'\u00bd':'')+(r<=1?' mile':' miles');}
-function signList(pos){const out=[],j0=Math.max(0,Math.floor((pos-1500)/2400));for(let j=j0;j<=j0+1;j++){const a=j*2400+1500;[[2400,0],[1200,0],[600,0],[250,1]].forEach(([d,ex])=>{const z=a-d;if(z>pos-20&&z<pos+430)out.push({z,lat:2.4,kind:'sign',l1:'J'+(j+3)+'  GARAGE',d1:ex?'EXIT':miles(d/MI),l2:'J'+(j+4)+'  '+TOWNS[(j+6)%TOWNS.length],d2:miles((a+2400-z)/MI),ex});});}return out;}
+function signList(pos){const out=[],j0=Math.max(0,Math.floor((pos-1500)/2400));for(let j=j0;j<=j0+1;j++){const a=j*2400+1500;[[2400,0],[1200,0],[600,0],[250,1]].forEach(([d,ex])=>{const z=a-d;if(z>pos-20&&z<pos+430)out.push({z,lat:2.4,kind:'sign',l1:'J'+(j+3)+(j%2?'  SERVICES':'  GARAGE'),d1:ex?'EXIT':miles(d/MI),l2:'J'+(j+4)+'  '+TOWNS[(j+6)%TOWNS.length],d2:miles((a+2400-z)/MI),ex});});}return out;}
 const LIGHTS={};
 function lightSpots(spr){if(LIGHTS[spr])return LIGHTS[spr];const dflt={l:[.07,.4,.25,.56],r:[.75,.4,.93,.56]},img=spr&&IMG[spr+'rear'];if(!img)return dflt;
  const cw=Math.min(160,img.width),ch=Math.round(img.height*cw/img.width),cv=mk(cw,ch),g=cv.getContext('2d');g.drawImage(img,0,0,cw,ch);const d=g.getImageData(0,0,cw,ch).data;const bb=[[cw,ch,-1,-1],[cw,ch,-1,-1]];
@@ -795,6 +795,7 @@ function showCarSheet(c){const paid=c.paid||0,tot=Math.round(c.cost||0),spent=Ma
 function hudRow(c,y){TO(money(value(c)),14,y,24,C.good,'left');ctx.font='800 10px '+FF;T('VALUE',16,y-18,10,C.dim,'left',800);starRow(W-14-5*17+8,y,SH.sv,8);
  const paid=c.paid||0,spent=Math.max(0,(c.cost||0)-paid),n=c.job?jobLeft(c).length:todoList(c).filter(q=>!q[2]&&q[1]!==C.dim).length;T(c.job?'Parts '+money(Math.round(c.cost||0)):'Paid '+money(paid)+'  Spent '+money(Math.round(spent)),16,y+17,10,C.dim,'left',600);
  {const dn=dmgN(c);btn(198,y-26,68,30,'DAMAGE',()=>{sfx.tap();openDmg(c);},{s:10,col:dn?'#c4372e':'#2d5fc4',tc:'#fff',sub:dn?dn+' spot'+(dn>1?'s':''):'none',sc:'#ffe3dd'});}
+ btn(W-86,y+10,72,17,'FUEL '+Math.round(fuelOf(c)*100)+'%',()=>{sfx.tap();fuelModal(c);},{s:10,col:fuelOf(c)<.2?'#c4372e':'#2d5fc4',tc:'#fff'});
  btn(118,y-26,76,30,'CAR SHEET',()=>{sfx.tap();showCarSheet(c);},{s:11,col:'#2d5fc4',tc:'#fff',sub:n?n+' to do':'all done',sc:'#dbe9ff'});}
 function bayAndPlayer(c,t,dt){}
 function drawBay(c,t,dt){const bx=10,by=84,bw=340,bh=186,m=MODELS[c.m],lay=BAYL[m.f],bi=bayIdx(m),B=BAYS[bi],im=BAYIMGS[bi];
@@ -1182,6 +1183,13 @@ function advTime(n){SV.tod=(SV.tod|0)+n;while(SV.tod>=4){SV.tod-=4;SV.day++;}
 function partStock(c,t,i){if((c.stock||[]).some(q=>q.s===i&&q.t===t))return'have';const h=(SV.day*31+(SV.tod|0)*5+c.id*17+i*7+t*13)%100,need=([0,92,64,40][t]||50)-(c.dead&&c.dead[i]?10:0);return h<need?'ok':'out';}
 function partOut(c,t,i){const nm=SLOTS[MODELS[c.m].f][i].toLowerCase(),pr=Math.round(partPrice(c,t,i)*.9/10)*10,own=SV.garage.find(isOwn);
  showModal('OUT OF STOCK',['The parts shop has no '+TIERN[t].toLowerCase()+' '+nm+' right now.',{t:'Order it (2 days) or fetch it yourself.',c:C.dim}],[{l:'ORDER '+money(pr)+' - ARRIVES IN 2 DAYS',f:()=>{if(SV.cash<pr){sfx.bad();popup('Need '+money(pr-SV.cash)+' more',W/2,300,C.bad);return;}SV.cash-=pr;c.cost+=pr;c.orders=(c.orders||[]).concat([{s:i,t,ready:nowT()+8}]);sfx.buy();popup('Ordered! Wait or work on something else',W/2,300,C.good);save();},col:C.blue},{l:'DRIVE TO THE PARTS SHOP'+(own?'':' (set MY CAR)'),f:()=>startErrand({k:'part',car:c,s:i,t,txt:'Parts shop'}),col:C.org,dis:!own},{l:'CANCEL'}],C.acc);}
+const fuelOf=c=>c.fuel==null?1:c.fuel;
+const tankPr=c=>Math.round((MODELS[c.m].f==='electric'?14:MODELS[c.m].f==='diesel'?50:45)*(1+MODELS[c.m].base/20000));
+function fillUp(c,mult,wait,msg){const cost=Math.max(5,Math.round(tankPr(c)*mult*(1-fuelOf(c))));if(SV.cash<cost){sfx.bad();popup('Need '+money(cost-SV.cash)+' more',W/2,300,C.bad);return;}SV.cash-=cost;c.fuel=1;if(wait)advTime(1);sfx.buy();popup(msg+' -'+money(cost),W/2,300,C.good);save();}
+function fuelModal(c){const ev=MODELS[c.m].f==='electric',cost=Math.max(5,Math.round(tankPr(c)*(1-fuelOf(c))));showModal(ev?'CHARGE UP':'FILL UP',[MODELS[c.m].n+' - '+Math.round(fuelOf(c)*100)+'% '+(ev?'charge':'fuel'),{t:ev?'Home charger is cheap but takes a while.':'Home pumps are cheaper than the motorway.',c:C.dim}],[{l:(ev?'CHARGE ':'FILL ')+money(cost),f:()=>fillUp(c,1,ev,ev?'Charged! (time passes)':'Full tank!'),col:C.good,dis:fuelOf(c)>.97},{l:'NOT NOW'}],C.blue);}
+function servicesFill(c){const ev=MODELS[c.m].f==='electric',m=ev?1.4:1.6,cost=Math.max(5,Math.round(tankPr(c)*m*(1-fuelOf(c))));showModal('MOTORWAY SERVICES',[ev?'Rapid chargers - cheaper, but slow.':'Motorway pumps - dearer than home.',{t:Math.round(fuelOf(c)*100)+'% in the tank',c:C.dim}],[{l:(ev?'CHARGE ':'FILL ')+money(cost),f:()=>fillUp(c,m,ev,ev?'Charged! (time passes)':'Full tank!'),col:C.good,dis:fuelOf(c)>.97},{l:'NO THANKS'}],C.blue);}
+function fuelTick(dt){const c=D.c,m=MODELS[c.m];if(D.start||D.exit)return;c.fuel=Math.max(0,fuelOf(c)-dt/(m.f==='electric'?540:720));
+ if(c.fuel<=0&&!D.dry){D.dry=1;D.sp=Math.min(D.sp,25);const fee=Math.min(SV.cash,30);showModal('OUT OF FUEL',[m.f==='electric'?'The battery is flat!':'The tank is empty!',{t:'Recovery truck brings you home. Fee '+money(fee),c:C.dim}],[{l:'BACK TO GARAGE',f:()=>{SV.cash-=fee;c.fuel=.15;exitDrive();},col:C.bad}],C.bad);}}
 function startErrand(er){const own=SV.garage.find(isOwn);if(!own||anyDead(own)){sfx.bad();popup(own?'Your car will not run!':'Set MY CAR first',W/2,300,C.bad);return;}startDrive(own);D.err=er;}
 function finishErrand(er){const c=er.car;if(er.k==='part'&&SV.garage.includes(c)){c.stock=(c.stock||[]).concat([{s:er.s,t:er.t}]);}addRep(6);goalEv('exit');save();if(SV.garage.includes(c))openShop(c);setTimeout(()=>popup('GOT THE PART! Fit it in the workshop',W/2,300,C.good),500);}
 const bays=()=>{const l=lvlOf(SV.rep||0);return 2+(l>=1?1:0)+(l>=3?1:0);};
@@ -1449,12 +1457,12 @@ function drawListing(dt){
    SCREEN: DRIVE
    ===================================================================== */
 const D={};const CTL={gas:null,brake:null,stick:null,sx:0,sy:0,kx:0,kg:0,kb:0};
-function startDrive(c){if(anyDead(c)){sfx.bad();return;}au();D.c=c;D.nHit=0;D.scrT=0;D.st=stats(c);D.pos=-570;D.px=-(1.02+onOfs(-570)+SLP*.5);D.sp=42;D.start=1;D.dmg=0;D.earn=0;D.traffic=[];D.coins=[];D.t=0;D.wreck=0;D.shake=0;D.bgx=0;D.th=THEMES[(SV.day+c.id)%THEMES.length];D.dist=0;D.nearT=0;D.combo=0;D.spawnT=0;D.nextCoin=40;D.tilt=0;D.fee=0;D.gasOn=false;D.ang=null;D.inv=0;D.exit=null;D.onDone={'-1':1};D.exCoin={};D.pol=null;D.polT=rnd(25,40);D.polCd=0;D.warn=null;D.err=null;D.warnAt=Math.random()<.08?rnd(60,120):1e9;
+function startDrive(c){if(anyDead(c)){sfx.bad();return;}au();D.c=c;D.nHit=0;D.scrT=0;D.st=stats(c);D.pos=-570;D.px=-(1.02+onOfs(-570)+SLP*.5);D.sp=42;D.start=1;D.dmg=0;D.earn=0;D.traffic=[];D.coins=[];D.t=0;D.wreck=0;D.shake=0;D.bgx=0;D.th=THEMES[(SV.day+c.id)%THEMES.length];D.dist=0;D.nearT=0;D.combo=0;D.spawnT=0;D.nextCoin=40;D.tilt=0;D.fee=0;D.gasOn=false;D.ang=null;D.inv=0;D.exit=null;D.onDone={'-1':1};D.exCoin={};D.pol=null;D.polT=rnd(25,40);D.polCd=0;D.warn=null;D.err=null;D.dry=0;D.warnAt=Math.random()<.08?rnd(60,120):1e9;
  for(let i=0;i<6;i++)spawnTraffic(D.pos+90+i*55);
  CTL.gas=CTL.brake=CTL.stick=null;CTL.sx=0;scr='drive';engStart(MODELS[c.m].f);}
 function spawnTraffic(z){const lane=pick([-.667,0,.667]);if(D.traffic.some(t=>Math.abs(t.z-z)<45&&t.lane===lane))return;if(new Set(D.traffic.filter(t=>Math.abs(t.z-z)<70).map(t=>t.lane).concat([lane])).size>=3)return;
  D.traffic.push({z,lane,sp:rnd(32,62),kind:'car',col:pick(PAINT),body:pick(['hatch','saloon','suv','pickup','coupe']),wrap:'',seed:ri(1,999),hit:0,pass:false,ev:Math.random()<.2});const tt2=D.traffic[D.traffic.length-1];if(Math.random()<.8)tt2.spr=pick(Object.keys(SPRITES));}
-function driveCar(c){if(isOwn(c)||!SV.garage.some(q=>q.id===SV.own)&&0){startDrive(c);return;}
+function driveCar(c){if(fuelOf(c)<.12&&!c.nf){showModal('RUNNING LOW',['Only '+Math.round(fuelOf(c)*100)+'% left.',{t:'Fill up before you go?',c:C.dim}],[{l:'FILL UP',f:()=>fuelModal(c),col:C.good},{l:'DRIVE ANYWAY',f:()=>{c.nf=1;driveCar(c);},col:C.org}],C.acc);return;}c.nf=0;if(isOwn(c)||!SV.garage.some(q=>q.id===SV.own)&&0){startDrive(c);return;}
  showModal('DRIVE THIS ONE?',[{t:'This car is for sale, not for errands.',c:C.txt},{t:'Miles and wear will lower its value.',c:C.bad},{t:SV.garage.some(q=>q.id===SV.own)?'Use your own car instead!':'Set MY CAR from the car sheet.',c:C.dim}],[{l:'DRIVE ANYWAY',f:()=>startDrive(c),col:C.org},{l:'CANCEL'}],C.acc);}
 function wearOne(c,own){if(Math.random()>(own?.15:.45))return;const L=[0,1,2,3,4].filter(i=>c.t[i]>0&&!isDead(c,i));if(!L.length)return;const i=pick(L);c.mi=c.mi||[];c.t[i]=0;setTimeout(()=>popup((own?'Wear and tear: ':'Test-drive wear: ')+SLOTS[MODELS[c.m].f][i].toLowerCase()+' is worn',W/2,360,C.bad),900);}
 function exitDrive(){engStop();if(D.warn){const w=D.warn;D.warn=null;D.c.t[w.part]=0;setTimeout(()=>popup('Safe! That part just needs a repair',W/2,330,C.good),600);}if(D.earn>=150)goalEv('earn');addRep(D.earn/40);SV.best=Math.max(SV.best,Math.round(D.earn));D.c.odo+=Math.round(D.dist/1609*10);if(!isOwn(D.c)){if(D.c.shine!==3)D.c.shine=0;D.c.wc=0;D.c.dirt=Math.min(1,D.c.dirt+.22);}wearOne(D.c,isOwn(D.c));const cr=applyCrash(D.c);advTime(1);save();const er=D.err;D.err=null;if(er&&er.done)finishErrand(er);else{openShop(D.c);if(er)setTimeout(()=>popup('Errand abandoned',W/2,300,C.bad),400);}if(cr.sl||cr.sd||cr.dn)setTimeout(()=>popup('Crash damage: '+[cr.sd&&cr.sd+' deep',cr.sl&&cr.sl+' light',cr.dn&&cr.dn+' dent'+(cr.dn>1?'s':'')].filter(Boolean).join(', '),W/2,262,C.bad),300);}
@@ -1464,13 +1472,13 @@ function updDrive(dt){
  D.inv=Math.max(0,(D.inv||0)-dt);
  let gas=CTL.gas!==null||CTL.kg,brk=CTL.brake!==null||CTL.kb;
  let steer=CTL.stick!==null?clamp(CTL.sx/30,-1,1):CTL.kx;
- if(D.exit){const e=D.exit;e.t+=dt;gas=false;brk=false;steer=0;D.px+=(-(1.02+ofsAt(D.pos+6)+slipW(D.pos+6)*.5)-D.px)*Math.min(1,dt*3);D.sp=Math.max(45,D.sp-25*dt);D.inv=9;if(e.t>3.6){const bonus=Math.round(25+D.earn*.1);SV.cash+=bonus;goalEv('exit');addRep(10);if(D.err)D.err.done=1;D.exit=null;exitDrive();setTimeout(()=>popup('Smooth exit! +'+money(bonus),W/2,300,C.good),350);return;}}
+ if(D.exit){const e=D.exit;e.t+=dt;gas=false;brk=false;steer=0;D.px+=(-(1.02+ofsAt(D.pos+6)+slipW(D.pos+6)*.5)-D.px)*Math.min(1,dt*3);D.sp=Math.max(45,D.sp-25*dt);D.inv=9;if(e.t>3.6){const bonus=Math.round(25+D.earn*.1);SV.cash+=bonus;goalEv('exit');addRep(10);const svc=e.svc;if(D.err&&!svc)D.err.done=1;D.exit=null;const dc=D.c;exitDrive();if(svc)setTimeout(()=>servicesFill(dc),700);setTimeout(()=>popup('Smooth exit! +'+money(bonus),W/2,300,C.good),350);return;}}
  else if(D.start){gas=D.sp<62;steer=0;D.px=-(1.02+onOfs(D.pos+6)+SLP*.5);if(D.pos>=-340){D.start=0;popup('MERGE ONTO THE MOTORWAY',W/2,300,C.good);}}
- else if(D.px<-1.0){const E=exSeg(D.pos);if(D.pos>=E.a&&D.pos<=E.a+260&&slipW(D.pos)>.15)D.exit={t:0};}
+ else if(D.px<-1.0){const E=exSeg(D.pos);if(D.pos>=E.a&&D.pos<=E.a+260&&slipW(D.pos)>.15)D.exit={t:0,svc:E.j%2===1};}
  if(D.ang){const a=D.ang;a.t+=dt;const f=Math.min(1,a.t/a.d);
   if(a.k==='spin'){gas=false;brk=false;steer=0;D.sp=Math.max(10,D.sp-a.sp0*.6/a.d*dt);D.px=clamp(D.px+a.dir*(1-f)*.8*dt,-1,1);D.shake=Math.max(D.shake,.1);if(Math.random()<.6)spawnP(W/2+rnd(-30,30),530,1,'#dfe6f2',50,-20);}
   if(f>=1){D.ang=null;D.tilt=0;D.inv=a.k==='spin'?1.2:.4;if(a.wreck)wreckCar();}}
- const off=false,top=st.top*(D.warn?.7:1);
+ const off=false,top=st.top*(D.warn?.7:1)*(fuelOf(D.c)<=0?.3:1);
  if(brk)D.sp-=85*dt;else if(gas){D.sp+=st.acc*dt*clamp(1.15-D.sp/(top+6),0,1.2);}else D.sp-=(10+D.sp*.06)*dt;
  if(D.sp>top)D.sp-=60*dt;D.sp=clamp(D.sp,0,200);
  const cu=curveAt(D.pos);
@@ -1490,7 +1498,7 @@ function updDrive(dt){
   if(!t.pass&&!t.hit&&dz<-2){t.pass=true;if(t.pol&&D.sp>88&&!D.pol&&!(D.polCd>0))startChase(t);if(Math.abs(t.lane-D.px)<.62&&D.sp>60){D.combo++;const b=10*D.combo;D.earn+=b;SV.cash+=b;popup('NEAR MISS +'+money(b),W/2,420-D.combo*2,C.acc);sfx.coin();}}}
  {const k0=Math.floor((D.pos-100)/2400);for(let k=Math.max(-1,k0);k<=k0+1;k++){const o=ONK(k),z0=o.a0-150;if(!D.onDone[k]&&z0>D.pos+250&&z0<D.pos+430){D.onDone[k]=1;const n=Math.random()<.5?1:2;for(let q=0;q<n;q++){const t=newCar(z0+q*55,-1.35,rnd(34,46));t.mg={a:o.a,b:o.b};D.traffic.push(t);}}}
   const E=exSeg(D.pos),j=E.j;if(!D.exCoin[j]&&E.a-D.pos<430&&E.a-D.pos>40){D.exCoin[j]=1;for(let q=0;q<9;q++){const z=E.a+90+q*14;D.coins.push({z,lane:-(1.02+ofsAt(z)+slipW(z)*.5),kind:'coin'});}}}
- policeTick(dt);warnTick(dt);
+ policeTick(dt);warnTick(dt);fuelTick(dt);
  D.spawnT-=dt;if(D.spawnT<=0&&D.traffic.length<7){spawnTraffic(D.pos+rnd(300,430));D.spawnT=rnd(.8,1.6);}
  // coins
  D.nextCoin-=D.sp*dt;if(D.nextCoin<=0){const lane=pick([-.667,0,.667]),z=D.pos+rnd(320,380);for(let i=0;i<6;i++)D.coins.push({z:z+i*12,lane,kind:'coin'});D.nextCoin=rnd(110,240);}
@@ -1571,7 +1579,9 @@ function drawDrive(dt){
  if(D.pol){const q=D.pol,fl=Math.floor(D.t*4.5)&1;ctx.fillStyle=fl?'rgba(50,100,255,.24)':'rgba(255,50,50,.2)';ctx.fillRect(0,0,22,640);ctx.fillStyle=fl?'rgba(255,50,50,.2)':'rgba(50,100,255,.24)';ctx.fillRect(W-22,0,22,640);
   const mx=W/2-48,my=22,mw=96,mh=46;ctx.fillStyle='#0a0f1c';rr(mx-2,my-2,mw+4,mh+4,8);ctx.fill();ctx.save();rr(mx,my,mw,mh,6);ctx.clip();ctx.fillStyle='#6f93c8';ctx.fillRect(mx,my,mw,mh*.55);ctx.fillStyle='#4b5368';ctx.fillRect(mx,my+mh*.55,mw,mh*.45);const ps=polFront(1+fl);if(ps){const hh=mh*(.2+.8*clamp(1-q.gap/200,0,1)),ww=hh*ps.width/ps.height;ctx.drawImage(ps,mx+mw/2-ww/2,my+mh-hh-1,ww,hh);}ctx.restore();}
  if(D.warn&&Math.sin(D.t*7)>0)pill('CHECK ENGINE',10,6,C.acc,17);
+ if(fuelOf(D.c)<.2&&Math.sin(D.t*6)>0)pill(fuelOf(D.c)<=0?'OUT OF FUEL':'LOW FUEL - find the services',10,46,C.bad,17);
  if(D.err)pill('ERRAND: '+D.err.txt+' - take the exit',10,26,C.good,17);
+ {const f=fuelOf(D.c);ctx.fillStyle='rgba(3,10,34,.75)';ctx.fillRect(W-98,168,84,9);ctx.fillStyle=f<.2?C.bad:C.good;ctx.fillRect(W-96,170,Math.round(80*f),5);T(MODELS[D.c.m].f==='electric'?'CHARGE':'FUEL',W-100,173,9,'#fff','right',700);}
  // speedo
  const cx=300,cy=100,R=38,a0=Math.PI*.8,a1=Math.PI*2.2,fr=clamp(D.sp/200,0,1);
  ctx.fillStyle='rgba(10,12,20,.7)';ctx.beginPath();ctx.arc(cx,cy,R+4,0,7);ctx.fill();
@@ -1645,7 +1655,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;fitCh
  }catch(err){console.error(err);ctx.setTransform(S,0,0,S,0,0);T('ERR '+err.message,10,300,12,'#f66');}
  requestAnimationFrame(frame);}
 loadSprites();load();if(!SV.garage.length&&!SV.sold)giveStarter();else rerollStarter();
-window.__g={advTime,partStock,partOut,startErrand,finishErrand,nowT,bays,isOwn,driveCar,openDmg,dmgItems,addPaint,get DM(){return DM;},showCarSheet,todoList,openJobs,genBoard,deliverJob,showJobCard,jobLeft,goalEv,get scr(){return scr;},set scr(v){scr=v;},SV:()=>SV,openShop,openMarket,sceneLR,sceneCanvas,hallBG,lotReport,startAuction,startDrive,get A(){return A;},get D(){return D;},get SH(){return SH;},models:()=>MODELS,stats,value,makeCar,aBid,endAuction,showModal,get modal(){return modal;},reset(){localStorage.removeItem('jyk1');}};
+window.__g={fuelOf,fuelModal,servicesFill,fillUp,advTime,partStock,partOut,startErrand,finishErrand,nowT,bays,isOwn,driveCar,openDmg,dmgItems,addPaint,get DM(){return DM;},showCarSheet,todoList,openJobs,genBoard,deliverJob,showJobCard,jobLeft,goalEv,get scr(){return scr;},set scr(v){scr=v;},SV:()=>SV,openShop,openMarket,sceneLR,sceneCanvas,hallBG,lotReport,startAuction,startDrive,get A(){return A;},get D(){return D;},get SH(){return SH;},models:()=>MODELS,stats,value,makeCar,aBid,endAuction,showModal,get modal(){return modal;},reset(){localStorage.removeItem('jyk1');}};
 requestAnimationFrame(frame);
 </script>
 </body>

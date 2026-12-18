@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');const OUT=process.argv[2]||'.';
+(async()=>{const b=await chromium.launch();const x=await b.newContext({viewport:{width:402,height:758},deviceScaleFactor:1});const p=await x.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(2500);
+await p.evaluate(()=>{const g=__g,c=g.SV().garage[0];g.SV().own=c.id;c.fuel=.5;g.openShop(c);});await p.waitForTimeout(500);await p.screenshot({path:OUT+'/f_shop.png'});
+await p.evaluate(()=>{const g=__g,c=g.SV().garage[0];c.fuel=.5;g.startDrive(c);});await p.waitForTimeout(300);console.log('scr',await p.evaluate(()=>__g.scr));
+await p.evaluate(()=>{const D=__g.D;D.start=0;D.pos=2900;D.px=0;D.sp=70;D.traffic=[];D.polT=999;D.warnAt=1e9;});await p.waitForTimeout(1500);await p.screenshot({path:OUT+'/f_drive.png'});
+console.log('fuel',await p.evaluate(()=>__g.D.c.fuel));
+await p.evaluate(()=>{__g.D.c.fuel=.001;});await p.waitForTimeout(800);console.log('dry modal',await p.evaluate(()=>__g.modal&&__g.modal.title));
+await p.evaluate(()=>{const c=__g.D.c;c.fuel=.3;__g.D.dry=0;__g.servicesFill(c);});await p.waitForTimeout(300);await p.screenshot({path:OUT+'/f_serv.png'});
+await b.close();console.log(errs);})();
