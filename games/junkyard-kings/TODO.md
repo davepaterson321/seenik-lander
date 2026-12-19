@@ -126,3 +126,10 @@ Collect-a-car errand done (DRIVE > COLLECT A CAR: take a garage exit, a customer
 - Tuning loop: `node tests/car_compare.cjs <outdir> <modelIndex> [colour]` renders the 3D car at the art's angles; compare against the sprites (see /tmp mksheet in session; art extracted from SPRITES).
 - Mesh builder supports: per-profile `gl` (glass range), `seams`, `skirt`, `alloy`, and an `x` hook for extra boxes/decals (box(), sub-faces on nose/rear).
 - Gaps vs art: flat shading (no curved highlights), no thick black outline, no wipers/handles/roof fin, wraps/dents not shown.
+
+## 3D cars inferred from the car's own art (all sprite cars)
+- tqArtGeom(model) reads the side/front/rear art alpha at runtime: side silhouette -> roofline/bonnet/tail heights, front+rear silhouettes -> body width by height (belt line, tumblehome). Builds a hull (top strips with rounded edge bands, tilted cabin sides, front/rear fascias).
+- The recoloured art (angFrame left/front/back) is projected back onto the hull as textures (affine triangles, 3 shade levels) so windows, lights, vents, wheels, wing etc. come from the art at every angle. 4 nearest cars within 26 m use it; others use the procedural lofted mesh. Cars with no art (Pasto, Kashqi, Leafy, Hilux Max) stay procedural.
+- No top-view art exists, so roofs/bonnets are inferred: rounded edge bands + shading only (no roof details yet).
+- Known gaps: wheels are flat discs on the side plane; rear-corner double detail where side and rear art overlap; hood/windscreen mapping stretches a little; mirrors only on the side plane; the colour overlay for liveries/dents isn't applied.
+- Tools: tests/car_compare.cjs (art vs 3D), tests/car_models.cjs (many models), civic_drive.cjs (in-game perf).
