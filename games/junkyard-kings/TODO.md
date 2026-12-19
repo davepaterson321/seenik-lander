@@ -135,3 +135,8 @@ Collect-a-car errand done (DRIVE > COLLECT A CAR: take a garage exit, a customer
 - Tools: tests/car_compare.cjs (art vs 3D), tests/car_models.cjs (many models), civic_drive.cjs (in-game perf).
 - Wheels/tyres are now our own: wheel positions come from the art (SPRITES sw/sy/sr), the art's wheels are cut out (dark arch left), and real 3D wheels (tread band, sidewall/alloy disc, red caliper) are added. They spin with distance travelled and the player's front wheels steer. Rim upgrades (c.rim) use the game's existing rim art via drawRim.
 - Front/rear art tyre blocks are erased at the lower corners; the 3D tread shows instead.
+
+## 3D cars, take 5 — model-built, not texture-pasted
+- Dropped the art-projected hull. Outline/proportions are still inferred from each car's side/front/rear art, but the hull is a 7-level ring loft (27 stations) with a proper roof (no slab/overhang) and the paint/roof colours come from the model.
+- Glass, trim, lamps, plates and mirrors are modelled decals found as blobs in the art (dark/red/bright), placed on the hull surface; wheels are our own 3D wheels. No texture warm-up wait any more.
+- Next: dents/wraps on 3D cars, far cars on the same model, roof details (top-down art would help).
