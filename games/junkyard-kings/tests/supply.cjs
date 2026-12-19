@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const OUT=process.argv[2]||'.';
+(async()=>{const b=await chromium.launch();const x=await b.newContext({viewport:{width:402,height:758},deviceScaleFactor:1});const p=await x.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text());});
+await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(2500);
+console.log('sup',await p.evaluate(()=>JSON.stringify(__g.sup())));
+await p.evaluate(()=>{__g.openStore();});await p.waitForTimeout(400);
+await p.evaluate(()=>{__g.ST.cart={k2:1,wax:2,fl:1};});await p.waitForTimeout(300);await p.screenshot({path:OUT+'/s_store.png'});
+const c0=await p.evaluate(()=>__g.SV().cash);await p.evaluate(()=>__g.stBuy(4));
+console.log('after order',await p.evaluate(()=>[__g.SV().cash,JSON.stringify(__g.SV().sord),__g.sup().wax]));
+await p.evaluate(()=>{__g.advTime(1);});console.log('1 tick',await p.evaluate(()=>[__g.sup().wax,__g.SV().sord.length]));
+await p.evaluate(()=>{__g.advTime(3);});console.log('delivered',await p.evaluate(()=>[__g.sup().wax,__g.sup().kits.length,__g.SV().sord.length]));
+await p.evaluate(()=>{__g.openStore(true);__g.ST.cart={wax:1};__g.stBuy(0);});console.log('instore',await p.evaluate(()=>__g.sup().wax));
+await p.evaluate(()=>{__g.sup().wax=0;__g.outOf('wax');});await p.waitForTimeout(300);await p.screenshot({path:OUT+'/s_out.png'});
+await b.close();console.log('errors',errs);})();

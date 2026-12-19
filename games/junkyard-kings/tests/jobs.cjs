@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const OUT=process.argv[2]||'.';
 await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(2500);
 const click=(lx,ly)=>p.evaluate(async([lx,ly])=>{const cv=document.querySelector('canvas'),r=cv.getBoundingClientRect(),P=(x,y)=>({clientX:r.left+x/360*r.width,clientY:r.top+y/640*r.height,pointerId:7,bubbles:true,isPrimary:true});cv.dispatchEvent(new PointerEvent('pointerdown',P(lx,ly)));cv.dispatchEvent(new PointerEvent('pointerup',P(lx,ly)));await new Promise(q=>setTimeout(q,200));},[lx,ly]);
 await p.evaluate(()=>{__g.SV().rep=200;__g.SV().jobs=[];__g.scr='hub'});await p.waitForTimeout(500);await p.screenshot({path:OUT+'/j_hub.png'});
-await click(294,460);await p.waitForTimeout(500);console.log('scr',await p.evaluate(()=>__g.scr));await p.screenshot({path:OUT+'/j_board.png'});
+await click(52,104);await p.waitForTimeout(500);console.log('scr',await p.evaluate(()=>__g.scr));await p.screenshot({path:OUT+'/j_board.png'});
 await click(180,150);await p.waitForTimeout(400);await p.screenshot({path:OUT+'/j_accept.png'});
 // accept button approx: use modal fn
 await p.evaluate(()=>{const m=__g.modal;m.bt[0].f();});await p.waitForTimeout(600);console.log('after accept',await p.evaluate(()=>[__g.scr,__g.SV().garage.length,!!__g.SV().garage.slice(-1)[0].job]));

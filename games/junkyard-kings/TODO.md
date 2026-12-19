@@ -80,3 +80,18 @@ Restore = one linear stepper with overall condition bar + per-step bars; only th
 Supplies: counters for polish, wax, pads, fluids; low/empty prompts go to Home shops: order (next day paid, free if 2 days) or drive to the store (errand).
 Drive: "Go somewhere" lists destinations (Parts shop, Supplies store, Services, free drive); parts/supplies runs use the existing exit-errand mechanism.
 Build order: A Home + car menu + destinations; B Restore stepper; C supplies/orders/drive-to-shop; D job types + deadlines.
+
+## UI rework shipped (2026-12-19): Home, Restore stepper, supplies, job types
+
+- **HOME** replaces the hub: gear icon (sound/reset), job-type strip on top (DETAIL / BODY / REPAIRS / SERVICE with counts), car cards with a thin heart + health bar, places row (AUCTION, MARKET, SHOP, STOCK), big DRIVE, three to-dos.
+- Tap a car -> icon sheet: RESTORE, CUSTOMISE, DRIVE, SELL, INFO, MAKE MINE (customer cars get DELIVER instead of SELL/MAKE MINE).
+- DRIVE -> COIN RUN or SUPPLY STORE (errand; exit the motorway at a garage exit, then you are in the shop with 15% off, instant).
+- **Restore stepper** (shop in `restore` mode): only the steps the car needs - wash, engine, fluids, alloys, dents, scratches, respray, polish, wax. Past steps are icons (green tick, red if skipped), the current one has a label, future ones are dots. NEXT/SKIP/FINISH (or DELIVER) at the bottom. Heart bar under the stepper; tap it for the car sheet.
+- Damage steps open the close-up filtered to that damage type and return/advance when done (`DM.f`).
+- Tools are progressive: SPONGE until every side is soapy then HOSE; POLISH ON then BUFF (+PAD only when stubborn patches remain); WAX ON then BUFF. No locked cards, no buying on the restore page.
+- CUSTOMISE keeps the old five-tab workshop (`SH.mode==='tune'`).
+- **Supplies**: `SV.sup={kits,wax,pads,fluid}`, starter gift 3 polish + 2 wax + 2 pads + 4 bottles. Wax used per car waxed, 1 pad per car for machine work (or per deep-scratch group), fluid bottle = ~50%. STOCK modal on Home; out-of-stock modal offers ORDER or DRIVE THERE. Orders: next day +£8, two days free (`SV.sord`, delivered in `advTime`).
+- **Customer jobs** split into four types with 2 on the board each; each job has a deadline (late = 20% less, no bonus). Servicing jobs use the fluids step.
+- Ending a drive now returns Home.
+
+Still open: collect-a-car-from-another-garage errand; more bays as a reason to own several cars; rep unlocks; real phone check of everything above.
