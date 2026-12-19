@@ -106,3 +106,12 @@ Collect-a-car errand done (DRIVE > COLLECT A CAR: take a garage exit, a customer
 ## Regroup (2026-12-19): categories belong to OUR GARAGE, jobs stay a board
 - Home: one CUSTOMER JOBS button (board of cars with their requirement lists; BRING IT IN adds the car to your job bay and returns Home). OUR GARAGE holds the cars.
 - Tap a car: DETAIL / BODY / REPAIRS / SERVICE (each opens just those steps on that one car), plus ALL STEPS, CUSTOMISE, DRIVE, SELL or JOB CARD, INFO, MAKE MINE or DELIVER. Any mix of treatments can be done on one car.
+
+## Town driving take 3 - free-steering engine (rebuild)
+- Replaced the scripted-junction pseudo-3D road with a free-steering world: metres, a car with a heading, hold LEFT/RIGHT (touch pads or arrows/A-D) to turn onto any road.
+- Renderer: per-pixel ground plane (road, markings, zebras, pavement, bay), real 3D house walls/roofs/windows, trees, lamps, sprites picked from the 8 angle frames by heading relative to the camera. Camera lags the car so turns show the 3/4 art.
+- World: 8x8 blocks, 64 m grid, 7 m roads, left-hand lanes. 4 destinations (store, parts, garage, fuel) each with a coloured bay + beacon; compass arrow, distance and minimap in the HUD.
+- Traffic: 9 AI cars follow lanes and curve through junctions, brake for anything ahead, unblock themselves. Parked cars are static. Only real sprite cars appear anywhere (motorway traffic no longer has the 20% coded cars).
+- Collisions are metre based (2 circles per car); houses push the car back. Brake held at a stop reverses.
+- Tests: town.cjs, town_turn.cjs, town_poi.cjs, town_ai.cjs, town_hit.cjs, town_touch.cjs; order.cjs updated.
+- Not done: pedestrians, traffic lights, roundabouts, speed cameras, real-phone check.

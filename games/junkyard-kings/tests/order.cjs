@@ -10,7 +10,7 @@ const before=await p.evaluate(()=>__g.SV().garage[1].orders);console.log('orders
 await p.evaluate(()=>__g.advTime(8));console.log('stock',await p.evaluate(()=>JSON.stringify(__g.SV().garage[1].stock)));
 // errand
 await p.evaluate(([id,i,t])=>{const g=__g;g.closeModal();const c=g.SV().garage.find(q=>q.id===id);c.stock=[];g.startErrand({k:'part',car:c,s:i,t,txt:'Parts shop'});},r);
-await p.evaluate(()=>{const t=__g.TNS;t.left=0;t.jz=Infinity;t.arrZ=t.pos+5;t.px=-.6;t.sp=0;});
+await p.waitForFunction(()=>__g.TNS&&__g.TNS.ready,null,{timeout:60000});await p.evaluate(()=>{const t=__g.TNS;t.ai=[];t.x=t.bay.x;t.y=t.bay.y;t.v=0;});
 await p.waitForTimeout(500);await p.screenshot({path:OUT+'/t_err.png',clip:{x:0,y:0,width:402,height:300}});
 await p.waitForTimeout(1500);
 console.log('stock after errand',await p.evaluate(()=>JSON.stringify(__g.SV().garage[1].stock)),await p.evaluate(()=>__g.scr));
