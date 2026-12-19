@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const OUT=process.argv[2]||'.';
+(async()=>{const b=await chromium.launch();const x=await b.newContext({viewport:{width:402,height:758},deviceScaleFactor:1});const p=await x.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(2500);
+const R=await p.evaluate(()=>{const r=document.querySelector('canvas').getBoundingClientRect();return{l:r.left,t:r.top,w:r.width,h:r.height}});
+const M=(lx,ly)=>[R.l+lx/360*R.w,R.t+ly/640*R.h];
+await p.evaluate(()=>{const g=__g,c=g.SV().garage[0];c.fl={oil:.3,cool:.5,brake:.9,wash:.2};g.openShop(c);});await p.waitForTimeout(600);
+await p.mouse.click(...M(8+4*69+33,62));await p.waitForTimeout(500);await p.screenshot({path:OUT+'/sv_0.png'});
+await p.mouse.click(...M(14+75,512));await p.waitForTimeout(700);await p.screenshot({path:OUT+'/sv_1.png'});
+await p.mouse.move(...M(260,512));await p.mouse.down();await p.waitForTimeout(2800);await p.mouse.up();await p.waitForTimeout(300);
+console.log('oil',await p.evaluate(()=>[__g.SV().garage[0].fl.oil,__g.SV().cash]));await p.screenshot({path:OUT+'/sv_2.png'});
+await b.close();console.log(errs);})();

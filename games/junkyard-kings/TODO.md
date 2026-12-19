@@ -63,3 +63,9 @@ Gaps found and what was done:
 - Fuel gauge per car, home fill-up, SERVICES exits (odd junctions) with dearer fuel / slow EV charge, out-of-fuel recovery.
 - Motorway: left hard shoulder, central reservation, oncoming carriageway with front-view cars, signs moved onto the reservation.
 - STILL TO DO: supplies errand, collect-a-car-from-another-garage errand, job deadlines, project-car pricing check, real phone testing of all of the above.
+
+## Detailing rework + service (2026-12-19)
+- Wash now = soap + rinse only (no haze). POLISH stage: apply polish (haze), buff with cloth, PAD for stubborn patches (older/scratched cars). Then WAX stage: apply, buff. Polished paint gets a subtle vibrant boost; waxed gets a subtle sparkle.
+- SERVICE tab: dipstick (oil) + coolant/brake fluid/screen wash top-ups; fluids drain with driving; low fluids lower value, full service adds a little.
+- Shop header decluttered (fuel moved into car sheet, zoom hint only first few visits).
+- Open: hub rename + destinations row, job types split (detailing/bodywork/repairs/servicing), supplies + collect-a-car errands, job deadlines.
