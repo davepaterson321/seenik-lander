@@ -120,3 +120,9 @@ Collect-a-car errand done (DRIVE > COLLECT A CAR: take a garage exit, a customer
 - Town cars (player, traffic, parked) are now lofted low-poly 3D meshes drawn through the town projector, so turning is continuous - no sprite angle swaps. Profiles: up (city car), hatch, saloon, coupe, suv, pickup, van; real dimensions from carDims, colour from the car's paint/roof.
 - Gone for the town: wraps/stripes, dent/scratch art and the pixel-art detail (sprites still used in the workshop/motorway). No load-time sprite warm-up any more.
 - Next: per-model tuning to match the art (Up and Civic first), mirrors, rear wing, wheel arches, flat-shaded body curvature, car wraps as textures.
+
+## Civic tuned in 3D (first hero model)
+- Civic (Civico Hatch) has its own profile: art-based proportions (measured from the side art), red skirts, rear wing, mirrors, door seams, slim headlights + black grille + red intakes on the nose, tail lights, plate, black diffuser + twin exhausts, 5-spoke alloys with red calipers.
+- Tuning loop: `node tests/car_compare.cjs <outdir> <modelIndex> [colour]` renders the 3D car at the art's angles; compare against the sprites (see /tmp mksheet in session; art extracted from SPRITES).
+- Mesh builder supports: per-profile `gl` (glass range), `seams`, `skirt`, `alloy`, and an `x` hook for extra boxes/decals (box(), sub-faces on nose/rear).
+- Gaps vs art: flat shading (no curved highlights), no thick black outline, no wipers/handles/roof fin, wraps/dents not shown.
