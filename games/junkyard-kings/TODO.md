@@ -133,3 +133,5 @@ Collect-a-car errand done (DRIVE > COLLECT A CAR: take a garage exit, a customer
 - No top-view art exists, so roofs/bonnets are inferred: rounded edge bands + shading only (no roof details yet).
 - Known gaps: wheels are flat discs on the side plane; rear-corner double detail where side and rear art overlap; hood/windscreen mapping stretches a little; mirrors only on the side plane; the colour overlay for liveries/dents isn't applied.
 - Tools: tests/car_compare.cjs (art vs 3D), tests/car_models.cjs (many models), civic_drive.cjs (in-game perf).
+- Wheels/tyres are now our own: wheel positions come from the art (SPRITES sw/sy/sr), the art's wheels are cut out (dark arch left), and real 3D wheels (tread band, sidewall/alloy disc, red caliper) are added. They spin with distance travelled and the player's front wheels steer. Rim upgrades (c.rim) use the game's existing rim art via drawRim.
+- Front/rear art tyre blocks are erased at the lower corners; the 3D tread shows instead.
