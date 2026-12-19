@@ -115,3 +115,8 @@ Collect-a-car errand done (DRIVE > COLLECT A CAR: take a garage exit, a customer
 - Collisions are metre based (2 circles per car); houses push the car back. Brake held at a stop reverses.
 - Tests: town.cjs, town_turn.cjs, town_poi.cjs, town_ai.cjs, town_hit.cjs, town_touch.cjs; order.cjs updated.
 - Not done: pedestrians, traffic lights, roundabouts, speed cameras, real-phone check.
+
+## Town cars as real 3D models
+- Town cars (player, traffic, parked) are now lofted low-poly 3D meshes drawn through the town projector, so turning is continuous - no sprite angle swaps. Profiles: up (city car), hatch, saloon, coupe, suv, pickup, van; real dimensions from carDims, colour from the car's paint/roof.
+- Gone for the town: wraps/stripes, dent/scratch art and the pixel-art detail (sprites still used in the workshop/motorway). No load-time sprite warm-up any more.
+- Next: per-model tuning to match the art (Up and Civic first), mirrors, rear wing, wheel arches, flat-shaded body curvature, car wraps as textures.
