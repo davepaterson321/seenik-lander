@@ -2134,6 +2134,10 @@ function tqCarArt(pc,x,y,h,dist,cam,proj,poly,steer){const G=tqArtGeom(pc.m);if(
  vis.sort((a,b)=>b[0]-a[0]);
  {const hl=G.L*.52,hwd=G.Wd*.58;poly([W([hl,-hwd,0]),W([hl,hwd,0]),W([-hl,hwd,0]),W([-hl,-hwd,0])],'rgba(0,0,0,'+(.3*(1-f))+')');}
   ctx.imageSmoothingEnabled=true;
+ /* solid inner body behind the art so gaps never show the road */
+ {const hb=G.Wd/2*.78,z0=.17,z1=Math.max(.6,G.belt*.95),x0=G.xr+.2,x1=G.xf-.2,bc=tqMix(cb,[0,0,0],.62),fl=[[x0,-hb,z0],[x1,-hb,z0],[x1,hb,z0],[x0,hb,z0]],bx=(q,n)=>{const c=q.reduce((u,p)=>[u[0]+p[0]/4,u[1]+p[1]/4,u[2]+p[2]/4],[0,0,0]);if(n[0]*(cl[0]-c[0])+n[1]*(cl[1]-c[1])+n[2]*(cl[2]-c[2])<=0)return;const kk=.5+.5*Math.max(0,n[0]*lg[0]+n[1]*lg[1]+n[2]*lg[2]);poly(q.map(W),tqCss(tqMix(tqMix(bc,[0,0,0],1-Math.min(1,.5+.5*kk)),TQFOG,f)));};
+  bx(fl,[0,0,-1]);bx([[x1,-hb,z0],[x1,hb,z0],[x1,hb,z1],[x1,-hb,z1]],[1,0,0]);bx([[x0,-hb,z0],[x0,hb,z0],[x0,hb,z1],[x0,-hb,z1]],[-1,0,0]);
+  bx([[x0,hb,z0],[x1,hb,z0],[x1,hb,z1],[x0,hb,z1]],[0,1,0]);bx([[x0,-hb,z0],[x1,-hb,z0],[x1,-hb,z1],[x0,-hb,z1]],[0,-1,0]);}
  const odo=x*ch+y*sh;
  for(const[,fc]of vis){
   if(fc.wh){const wd=fc.wh,sd=wd.sd,r=wd.r,d=wd.x>0?(steer||0):0,cs=Math.cos(d),sn=Math.sin(d),sp=-odo/r,pt=(a,b,c)=>[wd.x+a*cs-b*sn,a*sn+b*cs,wd.z+c],out=cl[1]*sd>wd.yo,inn=cl[1]*sd<wd.yi,yo=sd*wd.yo,yi=sd*wd.yi;
