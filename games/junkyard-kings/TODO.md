@@ -95,3 +95,10 @@ Build order: A Home + car menu + destinations; B Restore stepper; C supplies/ord
 - Ending a drive now returns Home.
 
 Collect-a-car errand done (DRIVE > COLLECT A CAR: take a garage exit, a customer job car joins your job bay with +£25). Still open: more bays as a reason to own several cars; rep unlocks; real phone check of everything above.
+
+## Town driving, take 2 (2026-12-19)
+- The top-down town was dropped (needed overhead art). Town driving now uses the same behind-the-car view as the motorway: slow (30 mph limit), single-lane streets with oncoming traffic, houses, trees, lamp posts, parked cars, a zebra crossing, kerbs.
+- DRIVE > TOWN > pick a destination (Supply store, Parts shop, Customer garage, Petrol). A sat-nav panel gives TURN LEFT / RIGHT / STRAIGHT ON with distance. At a junction, slow down and steer the way it says: the road swings round and the car shows in the rear three-quarter art. Wrong turn or missed turn adds a junction. Park in the blue bay on the left to arrive.
+- Errands (out-of-stock parts, supplies, collect-a-car) now route into town via `startErrand`.
+- Fixed: a duplicate `mixc` function (damage close-up colour helper) had overridden the colour-mix used by the motorway sky, so skies could render black. Renamed to `mixd`.
+- To do: pedestrians on the zebra, traffic lights, roundabouts (use the front 3/4 art), night/rain variants, speed camera, school-run style jobs.
