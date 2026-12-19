@@ -69,3 +69,14 @@ Gaps found and what was done:
 - SERVICE tab: dipstick (oil) + coolant/brake fluid/screen wash top-ups; fluids drain with driving; low fluids lower value, full service adds a little.
 - Shop header decluttered (fuel moved into car sheet, zoom hint only first few visits).
 - Open: hub rename + destinations row, job types split (detailing/bodywork/repairs/servicing), supplies + collect-a-car errands, job deadlines.
+
+## UI rework plan: Home, car menu, linear Restore flow (proposed 2026-12-19, awaiting go)
+Home: rename hub to HOME. Top = job strip (customer jobs / errands), middle = your cars, bottom = destinations (Auction, Market, Supplies, Parts shop, Drive). Shops/buying equipment live here only.
+Car tap -> options sheet: Restore (workshop) / Go somewhere (drive) / Sell / Car sheet.
+Restore = one linear stepper with overall condition bar + per-step bars; only the current step's tools shown, no locked tools:
+ 1 Wash (soap, rinse)  2 Engine bay (parts, dead parts, service fluids)  3 Dents (suction pull)  4 Deep damage (machine + pad, sand/fill) + kerbed alloys  5 Respray (only if needed)  6 Polish (compound with machine, then finish polish with cloth)  7 Final rinse + Wax seal.
+ Steps with nothing to do auto-tick. Wheels and Paint (colour/wrap) become optional "Customise", outside the pipeline.
+ Damage close-up is absorbed into steps 3-5 (scratch rubbing no longer a separate screen).
+Supplies: counters for polish, wax, pads, fluids; low/empty prompts go to Home shops: order (next day paid, free if 2 days) or drive to the store (errand).
+Drive: "Go somewhere" lists destinations (Parts shop, Supplies store, Services, free drive); parts/supplies runs use the existing exit-errand mechanism.
+Build order: A Home + car menu + destinations; B Restore stepper; C supplies/orders/drive-to-shop; D job types + deadlines.
