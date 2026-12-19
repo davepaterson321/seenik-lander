@@ -95,3 +95,9 @@ Build order: A Home + car menu + destinations; B Restore stepper; C supplies/ord
 - Ending a drive now returns Home.
 
 Collect-a-car errand done (DRIVE > COLLECT A CAR: take a garage exit, a customer job car joins your job bay with +£25). Still open: more bays as a reason to own several cars; rep unlocks; real phone check of everything above.
+
+## Town driving (2026-12-19)
+- New `scr='town'`: top-down town (7x7 road grid, houses/flats/parks), your car turns through all 8 art angles (back, rear 3/4, side, front 3/4, front, and mirrors) using `angFrame`. Moving AI traffic drives on the left through junctions on curved paths; buildings and cars bump you (2+ bumps = scratch, 4+ = dent).
+- DRIVE picker is now TOWN or MOTORWAY (coins). Errands (parts shop, supply store, customer garage) happen in town: the target glows with an arrow and distance. Free roam has Home, Supply store (15% off), Parts shop, Petrol, Customer garage (collect a car).
+- Fuel drains slowly; out of fuel = tow home for £30. A trip over ~90 m of driving takes a time slot.
+- Still to do: pedestrians/crossings, traffic lights, speed limit and police in town, night lighting, shopping-run jobs with deadlines, different town art per level.
