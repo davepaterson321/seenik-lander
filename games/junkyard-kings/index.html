@@ -2068,6 +2068,7 @@ function tqCar3(S,pc,x,y,h,dist,cam,proj,poly){
 const TQART={};
 function tqPix(img,maxd){const k=Math.min(1,maxd/Math.max(img.width,img.height)),w=Math.max(2,Math.round(img.width*k)),h=Math.max(2,Math.round(img.height*k)),c=mk(w,h),g=c.getContext('2d');g.drawImage(img,0,0,w,h);return{w,h,d:g.getImageData(0,0,w,h).data};}
 /* find dark / red / bright blobs in the art (glass, trim, lamps, plates) and return their outlines in image px */
+function tqHull(P){const p=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}lo.pop();up.pop();return lo.concat(up);}
 function tqComps(P,okf,mode){const{w,h,d}=P,N=w*h,cl=new Uint8Array(N),op=new Uint8Array(N);let tot=0;
  for(let i=0;i<N;i++){op[i]=d[i*4+3]>200?1:0;tot+=op[i];}
  const D8=[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,-2],[2,-2],[-2,2]],inn=(x,y)=>{for(const[a,b]of D8){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=w||yy>=h||!op[yy*w+xx])return false;}return true;};
@@ -2078,18 +2079,20 @@ function tqComps(P,okf,mode){const{w,h,d}=P,N=w*h,cl=new Uint8Array(N),op=new Ui
  for(let s0=0;s0<N;s0++){if(!cl[s0]||seen[s0])continue;const k=cl[s0],st=[s0],px=[];seen[s0]=1;
   while(st.length){const i=st.pop();px.push(i);const x=i%w;if(x>0&&cl[i-1]===k&&!seen[i-1]){seen[i-1]=1;st.push(i-1);}if(x<w-1&&cl[i+1]===k&&!seen[i+1]){seen[i+1]=1;st.push(i+1);}if(i>=w&&cl[i-w]===k&&!seen[i-w]){seen[i-w]=1;st.push(i-w);}if(i<N-w&&cl[i+w]===k&&!seen[i+w]){seen[i+w]=1;st.push(i+w);}}
   if(px.length<(k===1?16:k===2?5:10)||px.length>(k===1?.22:.06)*tot)continue;
+  let groups=[px];if(k===1&&mode==='c'){const cnt=new Array(w).fill(0);let mx=0,c0=w,c1=0,r0=h,r1=0;for(const i of px){const y=(i/w)|0;if(y<r0)r0=y;if(y>r1)r1=y;}for(const i of px){const x=i%w,y=(i/w)|0;if(x<c0)c0=x;if(x>c1)c1=x;if(y>r0+.3*(r1-r0)&&y<r1-.3*(r1-r0))cnt[x]++;}for(let x=c0;x<=c1;x++)mx=Math.max(mx,cnt[x]);const cut=[];let run=0;for(let x=c0;x<=c1;x++){if(cnt[x]<.3*mx){run++;}else{if(run>=2)cut.push(x-run/2);run=0;}}if(cut.length){groups=cut.concat([1e9]).map(()=>[]);for(const i of px){const x=i%w;let g=0;while(g<cut.length&&x>cut[g])g++;groups[g].push(i);}groups=groups.filter(g=>g.length>=16);}}
+  for(const px of groups){
   const A=mode==='c'?w:h,lo=new Array(A).fill(1e9),hi=new Array(A).fill(-1);let sx=0,sy=0,x0=w,x1=0,y0=h,y1=0;
   for(const i of px){const x=i%w,y=(i/w)|0;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;const a=mode==='c'?x:y,b=mode==='c'?y:x;if(b<lo[a])lo[a]=b;if(b>hi[a])hi[a]=b;}
   const idx=[];for(let a=0;a<A;a++)if(hi[a]>=0)idx.push(a);const sm3=(arr)=>idx.map((a,j)=>{const q=[];for(let t=-2;t<=2;t++)q.push(arr[idx[clamp(j+t,0,idx.length-1)]]);q.sort((u,v)=>u-v);return q[2];}),slo=sm3(lo),shi=sm3(hi),ex=k===1?2:0;const pick=idx.map((a,j)=>j).filter((j,q)=>q%3===0||j===idx.length-1),pl=[];
   for(const j of pick){const a=idx[j];pl.push(mode==='c'?[a+.5,slo[j]-ex]:[slo[j]-ex,a+.5]);}for(let q=pick.length-1;q>=0;q--){const j=pick[q],a=idx[j];pl.push(mode==='c'?[a+.5,shi[j]+1+ex]:[shi[j]+1+ex,a+.5]);}
   if(ex){const f0=pl[0],l0=pl[pick.length-1];if(mode==='c'){pl.unshift([f0[0]-ex,f0[1]+ex]);pl.splice(pick.length+1,0,[l0[0]+ex,l0[1]]);}else{pl.unshift([f0[0]+ex,f0[1]-ex]);pl.splice(pick.length+1,0,[l0[0],l0[1]+ex]);}}
-  out.push({k,n:px.length,cx:sx/px.length,cy:sy/px.length,bb:[x0,y0,x1,y1],pl});}
+  out.push({k,n:px.length,cx:sx/px.length,cy:sy/px.length,bb:[x0,y0,x1,y1],pl:tqHull(pl)});}}
  return out;}
 function tqArtGeom(mi){if(TQART[mi]!==undefined)return TQART[mi];const m=MODELS[mi];if(!m.spr||!SPRITES[m.spr]){return(TQART[mi]=null);}
  const is=IMG[m.spr+'side'],ifr=IMG[m.spr+'front'],ir=IMG[m.spr+'rear'];if(!is||!ifr||!ir)return null;
  const Lm=carDims(m)[0],SE=tqPix(is,300),FE=tqPix(ifr,240),RE=tqPix(ir,240),sc=Lm/SE.w,Hm=SE.h*sc;
  const top=[];for(let c=0;c<SE.w;c++){let r=0;while(r<SE.h&&SE.d[(r*SE.w+c)*4+3]<=70)r++;top.push(r>=SE.h?0:(SE.h-r)*sc);}
- const sm=top.map((v,i)=>{let s=0,n=0;for(let k=-2;k<=2;k++){const j=i+k;if(j>=0&&j<top.length){s+=top[j];n++;}}return s/n;});
+ const sm=top.map((v,i)=>{let s=0,n=0;for(let k=-4;k<=4;k++){const j=i+k;if(j>=0&&j<top.length){s+=top[j];n++;}}return s/n;});
  const K=64,wz=[];const rowW=(E,s2,z)=>{const r=clamp(Math.round(E.h-z/s2),0,E.h-1);let lo=E.w,hi=-1;for(let c=0;c<E.w;c++)if(E.d[(r*E.w+c)*4+3]>70){if(c<lo)lo=c;if(c>hi)hi=c;}return hi<lo?0:(hi-lo+1)/2*s2;};
  const sf=Hm/FE.h,sr=Hm/RE.h;for(let i=0;i<=K;i++){const z=Hm*i/K;wz.push((rowW(FE,sf,z)+rowW(RE,sr,z))/2);}
  const med=wz.map((v,i)=>{const q=[];for(let k=-2;k<=2;k++)q.push(wz[clamp(i+k,0,K)]);q.sort((a,b)=>a-b);return q[2];});
@@ -2097,7 +2100,7 @@ function tqArtGeom(mi){if(TQART[mi]!==undefined)return TQART[mi];const m=MODELS[
  let hwB=0;for(let z=.3;z<=.8;z+=.05)hwB=Math.max(hwB,wAt(z));
  let belt=.75;for(let z=.6;z<Hm-.2;z+=.02){if(wAt(z)<hwB*.965){belt=z;break;}}
  const topAt=x=>{const f=clamp((x+Lm/2)/Lm,0,1)*(SE.w-1),i=Math.min(SE.w-2,Math.floor(f));return sm[i]+(sm[i+1]-sm[i])*(f-i);};
- const xr=-Lm/2,xf=Lm/2,tp=x=>{const a=clamp((Math.abs(x)-.3*Lm)/(.2*Lm),0,1);return 1-.22*a*a;};
+ const wk=Math.min(1,carDims(m)[1]/(hwB*2)),zk=(Hm*wk-.3)/(Hm-.3),zf=z=>z<.3?z:.3+(z-.3)*zk,xr=-Lm/2,xf=Lm/2,tp=x=>{const a=clamp((Math.abs(x)-.3*Lm)/(.2*Lm),0,1);return 1-.22*a*a;};
  /* ---- hull: rings lofted along the car, 7 levels each, shape from the silhouettes ---- */
  const N=26,st=[];
  for(let i=0;i<=N;i++){const x=xr+Lm*(1-Math.cos(Math.PI*i/N))/2,T=Math.max(.6,topAt(x)),bl=Math.min(belt,T-.12),hl=hwB*tp(x),cb=clamp((T-belt)/.15,0,1);
@@ -2111,32 +2114,32 @@ function tqArtGeom(mi){if(TQART[mi]!==undefined)return TQART[mi];const m=MODELS[
  const face=(pts,kind,sh)=>{let nn=[0,0,0];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];nn[0]+=(a[1]-b[1])*(a[2]+b[2]);nn[1]+=(a[2]-b[2])*(a[0]+b[0]);nn[2]+=(a[0]-b[0])*(a[1]+b[1]);}
   const ln=Math.hypot(...nn)||1;nn=nn.map(v=>v/ln);const c=[0,0,0];for(const p of pts){c[0]+=p[0];c[1]+=p[1];c[2]+=p[2];}c[0]/=pts.length;c[1]/=pts.length;c[2]/=pts.length;
   if(nn[0]*(c[0]-ref[0])+nn[1]*(c[1]-ref[1])+nn[2]*(c[2]-ref[2])<0)nn=nn.map(v=>-v);F.push({pts,kind,sh:sh||1,n:nn,c});};
- const P3=(s,k,sd)=>[s.x,sd*s.w[k],s.zs[k]];
+ const P3=(s,k,sd)=>[s.x,sd*s.w[k]*wk,zf(s.zs[k])];
  for(let i=0;i<N;i++){const a=st[i],b=st[i+1],cbm=(a.cb+b.cb)/2;
   for(const sd of[-1,1])for(let k=0;k<6;k++){const roof=k===5&&cbm>.5;face([P3(a,k,sd),P3(b,k,sd),P3(b,k+1,sd),P3(a,k+1,sd)],roof?'r':'p',k===0?.78:1);}
   face([P3(a,6,1),P3(b,6,1),P3(b,6,-1),P3(a,6,-1)],cbm>.5&&Math.abs(b.T-a.T)<.1?'r':'p',1.05);}
  for(const[s,sg]of[[st[0],0],[st[N],1]]){const ring=[];for(let k=0;k<7;k++)ring.push(P3(s,k,1));for(let k=6;k>=0;k--)ring.push(P3(s,k,-1));face(ring,'p',sg?1:.92);}
  /* ---- wheels ---- */
- const S0=SPRITES[m.spr],nat=Lm/is.width,WH=[];if(S0.sw)for(const wx of S0.sw){const xw=(wx-is.width/2)*nat,rw=S0.sr*nat*1.02,yo=hullY(xw,.3)+.03;WH.push({x:xw,z:(is.height-S0.sy)*nat,r:rw,yo,yi:yo-.25});}
+ const S0=SPRITES[m.spr],nat=Lm/is.width,WH=[];if(S0.sw)for(const wx of S0.sw){const xw=(wx-is.width/2)*nat,rw=S0.sr*nat*1.02,yo=hullY(xw,.3)*wk-.035;WH.push({x:xw,z:(is.height-S0.sy)*nat,r:rw,yo,yi:yo-.2});}
  /* ---- decals: glass, trim, lamps, plates, built from blobs found in the art ---- */
  const D=[],rank={k:0,g:1,r:2,l:3,w:4};const gl=[];
  const sk=SE.w/is.width;
  const sideC=tqComps(SE,(x,y)=>{const z=(SE.h-y)*sc;if(z<.24)return false;for(const wx of S0.sw||[]){const dx=x-wx*sk,dy=y-S0.sy*sk;if(dx*dx+dy*dy<Math.pow(S0.sr*sk*1.2,2))return false;}return true;},'c');
- for(const c of sideC){const cz=(SE.h-c.cy)*sc;let t=c.k===1?(cz>belt-.02?'g':'k'):c.k===2?'r':'l';if(t==='l'&&!sideC.some(o=>o.k===1&&cz>belt-.02&&c.cx>o.bb[0]&&c.cx<o.bb[2]&&c.cy>o.bb[1]&&c.cy<o.bb[3]))continue;if(t==='l')t='w';
-  for(const sd of[-1,1]){const pts=c.pl.map(p=>{const x=xr+p[0]*sc,z=(SE.h-p[1])*sc;return[x,sd*(hullY(x,z)+.012),z];});D.push({t,pts,n:[0,sd,.2],c:pts[0],r:rank[t]});}
+ for(const c of sideC){const cz=(SE.h-c.cy)*sc;let t=c.k===1?(cz>belt-.02?'g':'k'):c.k===2?'r':'l';if(t==='k')continue;if((t==='r'||t==='l')&&(c.cx*sc<.12*Lm||c.cx*sc>.88*Lm))continue;if(t==='l'&&!sideC.some(o=>o.k===1&&cz>belt-.02&&c.cx>o.bb[0]&&c.cx<o.bb[2]&&c.cy>o.bb[1]&&c.cy<o.bb[3]))continue;if(t==='l')t='w';
+  for(const sd of[-1,1]){const pts=c.pl.map(p=>{const x=xr+p[0]*sc,z=(SE.h-p[1])*sc;return[x,sd*(hullY(x,z)*wk+.012),zf(z)];});D.push({t,pts,n:[0,sd,.2],c:pts[0],r:rank[t]});}
   if(t==='g')gl.push((c.bb[2]*sc+xr));}
  const xF=z=>{for(let c=SE.w-1;c>=0;c--)if(sm[c]>=z)return xr+(c+.5)*sc;return xr;},xR=z=>{for(let c=0;c<SE.w;c++)if(sm[c]>=z)return xr+(c+.5)*sc;return xf;};
  for(const[E,s2,fr]of[[FE,sf,1],[RE,sr,0]]){const cs=tqComps(E,(x,y)=>{const z=(E.h-y)*s2,a=Math.abs((x-E.w/2)*s2);return z>.22&&!(z<.52&&a>hwB*.6);},'r');
-  for(const c of cs){const cz=(E.h-c.cy)*s2;let t=c.k===1?(cz>belt-.02?'g':'k'):c.k===2?'r':'l';const ca=Math.abs((c.cx-E.w/2)*s2);if(c.k!==2&&Math.max(Math.abs((c.bb[0]-E.w/2)*s2),Math.abs((c.bb[2]+1-E.w/2)*s2))>hwB*.9)continue;if(t==='k'&&cz<.5&&(c.bb[2]-c.bb[0])*s2>hwB*1.1)continue;if(t==='l'){if(cz>belt-.02&&cs.some(o=>o.k===1&&c.cx>o.bb[0]&&c.cx<o.bb[2]&&c.cy>o.bb[1]&&c.cy<o.bb[3]))t='w';}
-   const pts=c.pl.map(p=>{const z=(E.h-p[1])*s2,x0=fr?xF(z):xR(z),x=x0+(fr?.03:-.03),a=(p[0]-E.w/2)*s2,hy=hullY(x0,z)-.02;return[x,clamp(a,-hy,hy),z];});
+  for(const c of cs){const cz=(E.h-c.cy)*s2;let t=c.k===1?(cz>belt-.02?'g':'k'):c.k===2?'r':'l';const ca=Math.abs((c.cx-E.w/2)*s2);if(c.k!==2&&c.k!==3&&Math.max(Math.abs((c.bb[0]-E.w/2)*s2),Math.abs((c.bb[2]+1-E.w/2)*s2))>hwB*.9)continue;if(t==='k'&&((c.bb[2]-c.bb[0])*s2>hwB*1.1&&cz<.5||c.n<60&&!(cz>.5&&ca>.3*hwB)))continue;if(t==='l'){if(cz>belt-.02&&cs.some(o=>o.k===1&&c.cx>o.bb[0]&&c.cx<o.bb[2]&&c.cy>o.bb[1]&&c.cy<o.bb[3]))t='w';}
+   const pts=c.pl.map(p=>{const z=(E.h-p[1])*s2,x0=fr?xF(z):xR(z),x=x0+(fr?.03:-.03),a=(p[0]-E.w/2)*s2,hy=hullY(x0,z),aw=Math.max(.3,wAt(z));return[x,clamp(a*hy/aw,-hy,hy)*wk*.985,zf(z)];});
    D.push({t,pts,n:[fr?1:-1,0,.25],c:pts[0],r:rank[t]});}}
  D.sort((a,b)=>a.r-b.r);
- const AR=[];for(const w of WH)for(const sd of[-1,1]){const pts=[];for(let j=0;j<16;j++){const q=j/16*6.2832,x=w.x+Math.cos(q)*w.r*1.12,z=w.z+Math.sin(q)*w.r*1.12;pts.push([x,sd*(hullY(x,z)+.014),z]);}AR.push({pts,n:[0,sd,0],c:[w.x,sd*w.yo,w.z]});}
+ const AR=[];for(const w of WH)for(const sd of[-1,1]){const pts=[];for(let j=0;j<16;j++){const q=j/16*6.2832,x=w.x+Math.cos(q)*w.r*1.12,z=w.z+Math.sin(q)*w.r*1.12;pts.push([x,sd*(hullY(x,z)*wk+.014),z]);}AR.push({pts,n:[0,sd,0],c:[w.x,sd*w.yo,w.z]});}
  /* wing mirrors */
- const MR=[],mx=(gl.length?Math.max(...gl):xf-.3*Lm)-.12,mz=belt+.05;
- for(const sd of[-1,1]){const y0=hullY(mx,mz)-.02,y1=y0+.17,x0=mx-.06,x1=mx+.06,z0=mz-.03,z1=mz+.07,q=(p,n)=>MR.push({pts:p,n,c:p[0].map((_,i)=>p.reduce((s,v)=>s+v[i],0)/4)});const a=sd*y0,b=sd*y1;
+ const MR=[],mx=(gl.length?Math.max(...gl):xf-.3*Lm)-.12,mz=belt+.05,mzz=zf(mz);
+ for(const sd of[-1,1]){const y0=hullY(mx,mz)*wk-.02,y1=y0+.17,x0=mx-.06,x1=mx+.06,z0=mzz-.03,z1=mzz+.07,q=(p,n)=>MR.push({pts:p,n,c:p[0].map((_,i)=>p.reduce((s,v)=>s+v[i],0)/4)});const a=sd*y0,b=sd*y1;
   q([[x0,b,z0],[x1,b,z0],[x1,b,z1],[x0,b,z1]],[0,sd,0]);q([[x1,a,z0],[x1,b,z0],[x1,b,z1],[x1,a,z1]],[1,0,0]);q([[x0,a,z0],[x0,b,z0],[x0,b,z1],[x0,a,z1]],[-1,0,0]);q([[x0,a,z1],[x1,a,z1],[x1,b,z1],[x0,b,z1]],[0,0,1]);}
- return(TQART[mi]={F,WH,D,AR,MR,L:Lm,Wd:hwB*2,xr,xf,belt});}
+ return(TQART[mi]={F,WH,D,AR,MR,L:Lm,Wd:hwB*2*wk,xr,xf,belt});}
 /* affine texture triangle (used for the alloy wheel face) */
 function tqTri(img,p,t){const[x0,y0,x1,y1,x2,y2]=p,[u0,v0,u1,v1,u2,v2]=t;const den=u0*(v1-v2)+u1*(v2-v0)+u2*(v0-v1);if(Math.abs(den)<1e-6)return;
  const a=(x0*(v1-v2)+x1*(v2-v0)+x2*(v0-v1))/den,c=(x0*(u2-u1)+x1*(u0-u2)+x2*(u1-u0))/den,e=(x0*(u1*v2-u2*v1)+x1*(u2*v0-u0*v2)+x2*(u0*v1-u1*v0))/den;
@@ -2167,12 +2170,12 @@ function tqCarArt(pc,x,y,h,dist,cam,proj,poly,steer){const G=tqArtGeom(pc.m);if(
   else if(out){const co=[[-1,1],[1,1],[1,-1],[-1,-1]],sc=[];let ok=true;for(const k of co){const a0=k[0]*r*(sd>0?1:-1),c0=k[1]*r,a1=a0*Math.cos(sp)-c0*Math.sin(sp),c1=a0*Math.sin(sp)+c0*Math.cos(sp),w=W(pt(a1,yo,c1)),q=proj(w[0],w[1],w[2]);if(!q){ok=false;break;}sc.push(q);}
    if(ok){const tx=tqWheelTex(pc.rim),S2=tx.width;ctx.imageSmoothingEnabled=true;tqTri(tx,[sc[0][0],sc[0][1],sc[1][0],sc[1][1],sc[2][0],sc[2][1]],[0,0,S2,0,S2,S2]);tqTri(tx,[sc[0][0],sc[0][1],sc[2][0],sc[2][1],sc[3][0],sc[3][1]],[0,0,S2,S2,0,S2]);ctx.imageSmoothingEnabled=false;}}};
  /* far-side wheels first, then the hull, then the near wheels on top */
- for(const wd of ws)if(cl[1]*wd.sd<=0)dw(wd);
+ const lat=Math.abs(cl[1])>G.Wd/2*1.15;for(const wd of ws)if(!lat||cl[1]*wd.sd<=0)dw(wd);
  const vis=[];for(const fc of G.F){const v=[cl[0]-fc.c[0],cl[1]-fc.c[1],cl[2]-fc.c[2]];if(fc.n[0]*v[0]+fc.n[1]*v[1]+fc.n[2]*v[2]<=0)continue;vis.push([v[0]*v[0]+v[1]*v[1]+v[2]*v[2],fc]);}
  vis.sort((a,b)=>b[0]-a[0]);
  for(const[,fc]of vis){const k=lit(fc.n),c=fc.kind==='r'?cr:cb,m=(.66+.4*k)*fc.sh,col=m>1?tqMix(c,[255,255,255],Math.min(.5,m-1)):tqMix(c,[0,0,0],1-m);put(fc.pts,col);}
  for(const a of G.AR)if(seen(a.n,a.c))put(a.pts,[14,15,20]);
- for(const wd of ws)if(cl[1]*wd.sd>0)dw(wd);
+ if(lat)for(const wd of ws)if(cl[1]*wd.sd>0)dw(wd);
  for(const d of G.D){if(!seen(d.n,d.c))continue;const k=lit(d.n);let col;
   if(d.t==='g')col=tqMix([22,30,44],[96,124,160],.38*k);else if(d.t==='k')col=[18,20,26];else if(d.t==='r')col=[214,34,46];else if(d.t==='l')col=[236,238,230];
   else{const c=tqCss(tqMix(tqMix([22,30,44],[150,176,210],.5),TQFOG,f));poly(d.pts.map(W),c);continue;}
