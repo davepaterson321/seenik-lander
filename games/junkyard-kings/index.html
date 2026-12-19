@@ -605,9 +605,10 @@ function homeSheet(c){const m=MODELS[c.m],y=sheetBase(m.n.toUpperCase(),262);
 function collectErrand(){const o=SV.garage.find(isOwn);if(jobN()>=jobSlots()||SV.garage.length>=4){sfx.bad();popup('No room - finish your customer job first',W/2,300,C.bad);return;}if(o)startErrand({k:'collect',txt:'Collect a car'});}
 function driveSheet(){const y=sheetBase('WHERE TO?',182);
  const go=f=>()=>{HM.drv=false;sfx.tap();f();},own=()=>SV.garage.find(isOwn);
- ibtn(34,y+44,128,74,'car','TOWN',go(()=>townCar()),{col:C.good,ic:C.ink,tc:C.ink});
- ibtn(198,y+44,128,74,'coin','MOTORWAY',go(()=>{const o=own();if(o)driveCar(o);}),{col:C.acc,ic:C.ink,tc:C.ink});
- T('Town: errands, shops and petrol. Motorway: coins.',W/2,y+146,11,C.dim,'center',600);}
+ ibtn(26,y+44,86,74,'coin','COIN RUN',go(()=>{const o=own();if(o)driveCar(o);}),{col:C.acc,ic:C.ink,tc:C.ink,cs:9.5});
+ ibtn(137,y+44,86,74,'cart','SHOP',go(()=>{if(own())startErrand({k:'store',txt:'Supply store'});}),{cs:9.5});
+ ibtn(248,y+44,86,74,'car','COLLECT A CAR',go(collectErrand),{col:C.good,ic:C.ink,tc:C.ink,cs:8.5});
+ T('Collect: fetch a customer car, earn a bonus',W/2,y+146,11,C.dim,'center',600);}
 const STARTERS=[0,1,2,10,11,12,23];
 function giveStarter(prev){let mi=pick(STARTERS);if(prev!=null&&STARTERS.length>1)while(mi===prev)mi=pick(STARTERS);const c=makeCar(mi,true);c.dirt=rnd(.75,.95);c.t=[0,0,0,0,0,0];c.rim=0;c.kerb=Math.random()<.3;c.col0=c.col;c.starter=1;c.dead=null;SV.garage.push(c);}
 function rerollStarter(){const g=SV.garage;if(SV.sold||g.length!==1)return;const c=g[0];if(!c.starter||c.cost||c.wrap||c.rim||c.roof||c.stripe||c.shine||c.wc||c.col!==c.col0||c.t.some(v=>v)||c.dirt<.7)return;g.length=0;giveStarter(c.m);}
@@ -1357,7 +1358,7 @@ function oncTick(dt){const L=D.onc=D.onc||[];for(let i=L.length-1;i>=0;i--){cons
  D.oncT=(D.oncT==null?0:D.oncT)-dt;if(D.oncT<=0&&L.length<9){D.oncT=rnd(.5,1.5);const ks=Object.keys(SPRITES).filter(k=>IMG[k+'front']);if(ks.length)L.push({z:D.pos+rnd(300,360),lat:pick([1.683,2.35,3.017]),sp:rnd(55,85),kind:'onc',spr:pick(ks),col:pick(PAINT),seed:ri(1,999)});}}
 function fuelTick(dt){const c=D.c,m=MODELS[c.m];if(D.start||D.exit)return;c.fuel=Math.max(0,fuelOf(c)-dt/(m.f==='electric'?540:720));
  if(c.fuel<=0&&!D.dry){D.dry=1;D.sp=Math.min(D.sp,25);const fee=Math.min(SV.cash,30);showModal('OUT OF FUEL',[m.f==='electric'?'The battery is flat!':'The tank is empty!',{t:'Recovery truck brings you home. Fee '+money(fee),c:C.dim}],[{l:'BACK TO GARAGE',f:()=>{SV.cash-=fee;c.fuel=.15;exitDrive();},col:C.bad}],C.bad);}}
-function startErrand(er){townCar(er);return;const own=SV.garage.find(isOwn);if(!own||anyDead(own)){sfx.bad();popup(own?'Your car will not run!':'Set MY CAR first',W/2,300,C.bad);return;}startDrive(own);D.err=er;}
+function startErrand(er){const own=SV.garage.find(isOwn);if(!own||anyDead(own)){sfx.bad();popup(own?'Your car will not run!':'Set MY CAR first',W/2,300,C.bad);return;}startDrive(own);D.err=er;}
 function finishErrand(er){const c=er.car;if(er.k==='collect'){addRep(8);goalEv('exit');const t=pick(JT).k,nc=genJob(t);nc.job.fee+=25;nc.job.due=nowT()+12;nc.dirt=Math.max(nc.dirt,.8);if(jobN()<jobSlots()&&SV.garage.length<4){SV.garage.push(nc);save();openShop(nc);setTimeout(()=>popup('COLLECTED! +£25 bonus on this job',W/2,300,C.good),500);}else{scr='hub';popup('No room for it',W/2,300,C.bad);}return;}if(er.k==='store'){addRep(6);goalEv('exit');save();openStore(true);setTimeout(()=>popup('You are at the shop',W/2,300,C.good),400);return;}if(er.k==='part'&&SV.garage.includes(c)){c.stock=(c.stock||[]).concat([{s:er.s,t:er.t}]);}addRep(6);goalEv('exit');save();if(SV.garage.includes(c))openShop(c);setTimeout(()=>popup('GOT THE PART! Fit it in the workshop',W/2,300,C.good),500);}
 const bays=()=>2+(lvlOf(SV.rep||0)>=2?1:0),jobSlots=()=>1;
 const ownN=()=>SV.garage.filter(c=>!c.job).length,jobN=()=>SV.garage.filter(c=>c.job).length;
@@ -1779,116 +1780,6 @@ function drawDrive(dt){
 }
 
 /* =====================================================================
-   TOWN DRIVING: top-down town, the car turns through all 8 art angles
-   ===================================================================== */
-const ZTG=300,ZTR=70,ZTN=7,ZTL=15,ZTW=(ZTN-1)*ZTG,ZKT=18;
-const ZTPOI=[{k:'home',x:1.5*ZTG,y:1*ZTG,ic:'car',n:'HOME',col:'#2f6fd0'},{k:'store',x:4.5*ZTG,y:1*ZTG,ic:'cart',n:'SUPPLY STORE',col:'#1f9b6b'},{k:'parts',x:2.5*ZTG,y:3*ZTG,ic:'wrench',n:'PARTS SHOP',col:'#d9792b'},{k:'fuel',x:5.5*ZTG,y:3*ZTG,ic:'drop',n:'PETROL',col:'#c8423a'},{k:'garage',x:1.5*ZTG,y:5*ZTG,ic:'clip',n:'CUSTOMER GARAGE',col:'#7a4fd0'}];
-const ZERRK={store:'store',part:'parts',collect:'garage'};
-const ZTDV=[[0,-1],[1,0],[0,1],[-1,0]];
-let TS=null;
-const tLane=d=>{const v=ZTDV[d];return[v[1]*ZTL,-v[0]*ZTL];};
-function tLeg(a){const i=a.i,j=a.j,din=a.din,ok=[0,1,2,3].filter(d=>d!==(din+2)%4&&i+ZTDV[d][0]>=0&&i+ZTDV[d][0]<ZTN&&j+ZTDV[d][1]>=0&&j+ZTDV[d][1]<ZTN);const dout=ok.includes(din)&&Math.random()<.55?din:pick(ok);a.dout=dout;
- const n=[i*ZTG,j*ZTG],lo=tLane(din),lx=tLane(dout),vi=ZTDV[din],vo=ZTDV[dout];a.E=[n[0]-vi[0]*ZTR/2+lo[0],n[1]-vi[1]*ZTR/2+lo[1]];a.X=[n[0]+vo[0]*ZTR/2+lx[0],n[1]+vo[1]*ZTR/2+lx[1]];
- a.C=din===dout?[(a.E[0]+a.X[0])/2,(a.E[1]+a.X[1])/2]:(din%2===0?[a.E[0],a.X[1]]:[a.X[0],a.E[1]]);a.len=din===dout?Math.hypot(a.X[0]-a.E[0],a.X[1]-a.E[1]):(Math.hypot(a.E[0]-a.C[0],a.E[1]-a.C[1])+Math.hypot(a.C[0]-a.X[0],a.C[1]-a.X[1]))*.85;a.u=0;a.leg=0;}
-function tAiPos(a){if(a.leg===0){const u=a.u,m=1-u;const x=m*m*a.E[0]+2*m*u*a.C[0]+u*u*a.X[0],y=m*m*a.E[1]+2*m*u*a.C[1]+u*u*a.X[1],dx=2*m*(a.C[0]-a.E[0])+2*u*(a.X[0]-a.C[0]),dy=2*m*(a.C[1]-a.E[1])+2*u*(a.X[1]-a.C[1]);a.x=x;a.y=y;if(Math.abs(dx)+Math.abs(dy)>.01)a.h=Math.atan2(dy,dx);}
- else{const u=a.u,x=a.X[0]+(a.N[0]-a.X[0])*u,y=a.X[1]+(a.N[1]-a.X[1])*u;a.x=x;a.y=y;a.h=Math.atan2(a.N[1]-a.X[1],a.N[0]-a.X[0]);}}
-function tAiStep(a,dt,blk){const sp=blk?0:a.sp;a.v+=(sp-a.v)*Math.min(1,dt*(blk?6:1.5));const d=a.v*dt;
- if(a.leg===0){a.u+=d/a.len;if(a.u>=1){a.leg=1;a.u=0;const vo=ZTDV[a.dout],ni=a.i+vo[0],nj=a.j+vo[1],ln=tLane(a.dout);a.N=[ni*ZTG-vo[0]*ZTR/2+ln[0],nj*ZTG-vo[1]*ZTR/2+ln[1]];a.ll=Math.hypot(a.N[0]-a.X[0],a.N[1]-a.X[1]);a.ni=ni;a.nj=nj;}}
- else{a.u+=d/a.ll;if(a.u>=1){a.i=a.ni;a.j=a.nj;a.din=a.dout;tLeg(a);}}
- tAiPos(a);}
-function tMakeAi(){const pool=MODELS.map((m,i)=>i).filter(i=>MODELS[i].spr&&SPRITES[MODELS[i].spr]&&SPRITES[MODELS[i].spr].r34);const mi=pick(pool);const c={id:-1,m:mi,col:pick(PAINT),wrap:'',rim:0,t:[1,1,1,1,1,1],seed:ri(1,99999),dirt:0};
- let a;for(let k=0;k<20;k++){a={c,i:ri(0,ZTN-1),j:ri(0,ZTN-1),din:ri(0,3),sp:rnd(70,115),v:0};const vi=ZTDV[a.din];const pi=a.i-vi[0],pj=a.j-vi[1];if(pi<0||pj<0||pi>=ZTN||pj>=ZTN)continue;if(Math.hypot(a.i*ZTG-TS.x,a.j*ZTG-TS.y)<260)continue;tLeg(a);a.u=Math.random();tAiPos(a);a.v=a.sp;return a;}return null;}
-function startTown(c,er){au();CTL.gas=CTL.brake=CTL.stick=null;CTL.sx=0;const h=ZTPOI[0];
- TS={c,er:er||null,x:h.x+60,y:h.y+ZTL,a:0,v:0,hits:0,hc:0,dist:0,t:0,ai:[],poi:null,fl:0,shake:0};
- for(let i=0;i<14;i++){const a=tMakeAi();if(a)TS.ai.push(a);}
- scr='town';engStart(MODELS[c.m].f);if(er)setTimeout(()=>popup('Go to the '+ZTPOI.find(p=>p.k===ZERRK[er.k]).n.toLowerCase(),W/2,300,C.good),400);}
-function townCar(er){const c=SV.garage.find(isOwn);if(!c){sfx.bad();popup('Pick a car to be MY CAR first',W/2,400,C.bad);return;}if(anyDead(c)){sfx.bad();popup('Your car will not run - fix the dead part',W/2,400,C.bad);return;}
- if(fuelOf(c)<.1&&!c.nf){showModal('RUNNING LOW',['Only '+Math.round(fuelOf(c)*100)+'% left.',{t:'The town petrol station is on the map.',c:C.dim}],[{l:'GO ANYWAY',f:()=>{c.nf=1;townCar(er);},col:C.org},{l:'FILL AT HOME',f:()=>fuelModal(c),col:C.good}],C.acc);return;}c.nf=0;startTown(c,er);}
-function exitTown(){engStop();const c=TS.c;c.odo+=Math.max(1,Math.round(TS.dist/16/1609*10));wearOne(c,true);{const F=flOf(c);for(const q of flKeys(c))F[q]=Math.max(0,F[q]-rnd(.01,.04));}
- if(TS.hits>=4)addDent(c,pick(VKS));else if(TS.hits>=2)addScr(c,pick(VKS),1);if(TS.dist>1500)advTime(1);addRep(Math.min(8,TS.dist/600));save();const er=TS.er,h=TS.hits;TS=null;scr='hub';if(h>=2)setTimeout(()=>popup('A few scrapes from the bumps',W/2,330,C.bad),500);return er;}
-function townFinish(er){const e=exitTown();const x=er||e;if(x)finishErrand(x);}
-function tPoiHit(p){const c=TS.c;
- if(TS.er&&ZERRK[TS.er.k]===p.k){const e=TS.er;TS.er=null;sfx.buy();townFinish(e);return;}
- if(p.k==='home'){showModal('HOME?',['Park up and head back.'],[{l:'GO HOME',f:()=>townFinish(),col:C.good},{l:'STAY OUT'}],C.blue);return;}
- if(p.k==='store'){openStore(true);return;}
- if(p.k==='fuel'){const ev=MODELS[c.m].f==='electric',cost=Math.max(5,Math.round(tankPr(c)*1.15*(1-fuelOf(c))));showModal(ev?'CHARGE POINT':'PETROL STATION',[MODELS[c.m].n+' - '+Math.round(fuelOf(c)*100)+'%'],[{l:'FILL '+money(cost),f:()=>fillUp(c,1.15,0,'Full tank!'),col:C.good,dis:fuelOf(c)>.97},{l:'NOT NOW'}],C.blue);return;}
- if(p.k==='parts'){showModal('PARTS SHOP',['Need a part? Order from the workshop when it is out of stock, or come back with an errand.'],[{l:'OK'}],C.blue);return;}
- if(p.k==='garage'){if(jobN()>=jobSlots()||SV.garage.length>=4){showModal('CUSTOMER GARAGE',['No room in your bays - finish your customer job first.'],[{l:'OK'}],C.bad);return;}showModal('CUSTOMER GARAGE',['A car needs collecting. Take it back to your workshop?'],[{l:'COLLECT IT',f:()=>townFinish({k:'collect',txt:'Collect a car'}),col:C.good},{l:'NOT NOW'}],C.blue);}}
-function tBump(x,y,pw){if(TS.hc>0)return;TS.hc=.7;TS.hits++;TS.v*=.3;TS.shake=.25;sfx.bad();spawnP(W/2,300,8,'#ffd23a',90,60);popup(pw||'BUMP!',W/2,250,C.bad);}
-function tUpd(dt){TS.t+=dt;TS.hc=Math.max(0,TS.hc-dt);TS.shake=Math.max(0,TS.shake-dt);const c=TS.c,st=stats(c);
- let gas=CTL.gas!==null||CTL.kg,brk=CTL.brake!==null||CTL.kb,steer=CTL.stick!==null?clamp(CTL.sx/30,-1,1):CTL.kx;if(modal){gas=brk=false;steer=0;}
- const vmax=150+Math.min(70,st.top*.5),dry=fuelOf(c)<=0;if(dry)gas=false;
- if(gas)TS.v+=(TS.v<0?400:150)*dt;else if(!brk)TS.v-=Math.sign(TS.v)*Math.min(Math.abs(TS.v),55*dt);
- if(brk){if(TS.v>3)TS.v-=360*dt;else TS.v-=120*dt;}TS.v=clamp(TS.v,-55,vmax);
- TS.a+=steer*2.5*clamp(Math.abs(TS.v)/60,0,1)*Math.sign(TS.v||1)*dt;
- const dx=Math.cos(TS.a)*TS.v*dt,dy=Math.sin(TS.a)*TS.v*dt;TS.x+=dx;TS.y+=dy;TS.dist+=Math.hypot(dx,dy);
- if(!dry){c.fuel=Math.max(0,fuelOf(c)-Math.abs(TS.v)*dt*5e-6);}
- TS.x=clamp(TS.x,-30,ZTW+30);TS.y=clamp(TS.y,-30,ZTW+30);
- // buildings
- {const bi=Math.floor(TS.x/ZTG),bj=Math.floor(TS.y/ZTG);if(bi>=0&&bj>=0&&bi<ZTN-1&&bj<ZTN-1){const lo=ZTR/2+12-10,hi=ZTG-ZTR/2-12+10,lx=TS.x-bi*ZTG,ly=TS.y-bj*ZTG;if(lx>lo&&lx<hi&&ly>lo&&ly<hi){const d=[lx-lo,hi-lx,ly-lo,hi-ly],m=Math.min(...d),k=d.indexOf(m);if(k===0)TS.x-=m;else if(k===1)TS.x+=m;else if(k===2)TS.y-=m;else TS.y+=m;tBump(0,0,'OUCH!');}}}
- // traffic
- const hx=Math.cos(TS.a),hy=Math.sin(TS.a);
- for(const a of TS.ai){let blk=false;const ahx=Math.cos(a.h||0),ahy=Math.sin(a.h||0);
-  const ox=TS.x-a.x,oy=TS.y-a.y,od=Math.hypot(ox,oy);if(od<62&&(ox*ahx+oy*ahy)>.5*od)blk=true;
-  for(const b of TS.ai){if(b===a)continue;const bx=b.x-a.x,by=b.y-a.y,bd=Math.hypot(bx,by);if(bd<50&&(bx*ahx+by*ahy)>.7*bd)blk=true;}
-  tAiStep(a,dt,blk);
-  if(od<30){const pushx=ox/(od||1),pushy=oy/(od||1);TS.x+=pushx*(30-od)*.5;TS.y+=pushy*(30-od)*.5;tBump();}}
- // poi
- let inr=null;for(const p of ZTPOI){if(Math.hypot(TS.x-p.x,TS.y-p.y)<44)inr=p;}
- if(inr&&inr!==TS.poi&&Math.abs(TS.v)<95&&!modal){TS.poi=inr;tPoiHit(inr);}else if(!inr)TS.poi=null;
- if(!TS)return;
- if(dry&&!TS.dryM&&Math.abs(TS.v)<5&&!modal){TS.dryM=1;const fee=Math.min(SV.cash,30);showModal('OUT OF FUEL',['The car has run dry.',{t:'A friend tows you home: '+money(fee),c:C.dim}],[{l:'OK',f:()=>{SV.cash-=fee;c.fuel=.15;townFinish();}}],C.bad);}
- engSet(Math.abs(TS.v)*.45,70,gas);}
-function tFrameKind(h){const i=((Math.round((h+Math.PI/2)/(Math.PI/4))%8)+8)%8;return ANGSEQ[i];}
-function tSprite(c,kind){return angFrame(c,kind);}
-function tDrawCar(c,x,y,h,shadow){const kind=tFrameKind(h),sp=tSprite(c,kind);if(!sp)return;const m=MODELS[c.m],dm=carDims(m),L=dm[0]*ZKT,Wd=dm[1]*ZKT*1.12;
- const w=(kind==='left'||kind==='right')?L:(kind==='back'||kind==='front')?Wd:(L*.62+Wd*.9);const hh=w*LH(sp)/LW(sp);
- if(shadow){ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(x,y+2,Math.max(w*.5,L*.38),Math.max(Wd*.45,12)*.9,0,0,7);ctx.fill();}
- ctx.drawImage(sp,Math.round(x-w/2),Math.round(y+hh*.28-hh),Math.round(w),Math.round(hh));}
-function tBlockCol(bi,bj){const h=hsh(bi,bj,7);return h<.25?'#9c6a4a':h<.5?'#6e7c9a':h<.75?'#a1927a':'#7d6a8e';}
-function tDrawWorld(cx,cy){const ox=W/2-cx,oy=300-cy;ctx.fillStyle='#2b303b';ctx.fillRect(0,0,W,H);
- const i0=Math.max(0,Math.floor((cx-W/2-ZTG)/ZTG)),i1=Math.min(ZTN-2,Math.floor((cx+W/2)/ZTG)),j0=Math.max(0,Math.floor((cy-320-ZTG)/ZTG)),j1=Math.min(ZTN-2,Math.floor((cy+320)/ZTG));
- // verges outside the world
- ctx.fillStyle='#1f6a3a';const wx0=ox-ZTR/2-30,wy0=oy-ZTR/2-30,ww=ZTW+ZTR+60;ctx.fillRect(0,0,W,Math.max(0,wy0+30+6));ctx.fillRect(0,0,Math.max(0,wx0+30+6),H);ctx.fillRect(ox+ZTW+ZTR/2-6,0,W,H);ctx.fillRect(0,oy+ZTW+ZTR/2-6,W,H);
- // road markings
- ctx.save();ctx.strokeStyle='#d9d27a';ctx.lineWidth=2;ctx.setLineDash([16,14]);
- for(let k=0;k<ZTN;k++){const rx=ox+k*ZTG,ry=oy+k*ZTG;if(rx>-10&&rx<W+10){ctx.beginPath();ctx.moveTo(rx,Math.max(0,oy-ZTR/2));ctx.lineTo(rx,Math.min(H,oy+ZTW+ZTR/2));ctx.stroke();}if(ry>-10&&ry<H+10){ctx.beginPath();ctx.moveTo(Math.max(0,ox-ZTR/2),ry);ctx.lineTo(Math.min(W,ox+ZTW+ZTR/2),ry);ctx.stroke();}}
- ctx.restore();
- // junction patches + zebras
- for(let i=0;i<ZTN;i++)for(let j=0;j<ZTN;j++){const x=ox+i*ZTG,y=oy+j*ZTG;if(x<-80||x>W+80||y<-80||y>H+80)continue;ctx.fillStyle='#2b303b';ctx.fillRect(x-ZTR/2+2,y-ZTR/2+2,ZTR-4,ZTR-4);ctx.fillStyle='rgba(255,255,255,.55)';for(let q=0;q<5;q++){const o=-ZTR/2+8+q*(ZTR-16)/4;if(i>0)ctx.fillRect(x-ZTR/2-8,y+o-2,6,4);if(i<ZTN-1)ctx.fillRect(x+ZTR/2+2,y+o-2,6,4);if(j>0)ctx.fillRect(x+o-2,y-ZTR/2-8,4,6);if(j<ZTN-1)ctx.fillRect(x+o-2,y+ZTR/2+2,4,6);}}
- // blocks
- for(let bi=i0;bi<=i1;bi++)for(let bj=j0;bj<=j1;bj++){const x=ox+bi*ZTG+ZTR/2,y=oy+bj*ZTG+ZTR/2,s=ZTG-ZTR,park=hsh(bi,bj,3)<.18&&!(bi===1&&bj===0);
-  ctx.fillStyle='#8c919e';ctx.fillRect(x,y,s,s);ctx.fillStyle='#6f7480';ctx.fillRect(x,y+s-3,s,3);
-  const bx=x+12,by=y+12,bs=s-24;
-  if(park){ctx.fillStyle='#3d8f4c';ctx.fillRect(bx,by,bs,bs);for(let q=0;q<9;q++){const tx=bx+14+hsh(bi*9+q,bj,1)*(bs-28),ty=by+14+hsh(bi*9+q,bj,2)*(bs-28);ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(tx+3,ty+9,9,4,0,0,7);ctx.fill();ctx.fillStyle='#2a7a3c';ctx.beginPath();ctx.arc(tx,ty,10,0,7);ctx.fill();ctx.fillStyle='#3fae56';ctx.beginPath();ctx.arc(tx-2,ty-2,6,0,7);ctx.fill();}continue;}
-  const col=tBlockCol(bi,bj),hs=hsh(bi,bj,5)<.5;
-  if(hs){const n=3,cw=(bs-4*4)/n;for(let a=0;a<2;a++)for(let b=0;b<n;b++){const hx=bx+4+b*(cw+4),hy=by+4+a*(bs/2-2),hh=bs/2-10;ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(hx+3,hy+3,cw,hh);ctx.fillStyle=a?'#b35a45':'#a54d3d';ctx.fillRect(hx,hy,cw,hh);ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(hx,hy,cw,4);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(hx+cw/2-1,hy,2,hh);}}
-  else{ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(bx+5,by+5,bs,bs);ctx.fillStyle=col;ctx.fillRect(bx,by,bs,bs-14);ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(bx,by,bs,5);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(bx,by+bs-14,bs,14);ctx.fillStyle='#ffd88a';for(let q=0;q<7;q++)ctx.fillRect(bx+10+q*(bs-20)/7,by+bs-10,8,5);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(bx+bs*.15,by+bs*.15,bs*.7,bs*.45);}}
- }
-function tPoiDraw(cx,cy){const ox=W/2-cx,oy=300-cy,er=TS.er&&ZERRK[TS.er.k];for(const p of ZTPOI){const x=ox+p.x,y=oy+p.y;if(x<-60||x>W+60||y<-60||y>H+60)continue;const tg=er===p.k,pu=.5+.5*Math.sin(tm*5);
-  ctx.strokeStyle=tg?C.acc:'rgba(255,255,255,.5)';ctx.lineWidth=tg?4:2.5;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(x,y,40+(tg?pu*3:0),0,7);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=tg?'rgba(255,196,0,.18)':'rgba(255,255,255,.08)';ctx.beginPath();ctx.arc(x,y,40,0,7);ctx.fill();
-  const sy=y-(p.y<ZTG*2?0:0)-56;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,sy+26,16,5,0,0,7);ctx.fill();ctx.fillStyle=p.col;rr(x-19,sy-10,38,34,8);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ico(p.ic,x,sy+7,22,'#fff');TO(p.n,x,sy+34,10,'#fff','center');}}
-function tMini(){const x0=8,y0=8,s=70,k=s/ZTW;ctx.fillStyle='rgba(8,12,28,.78)';rr(x0-2,y0-2,s+4,s+4,8);ctx.fill();ctx.strokeStyle='#7fa8f0';ctx.lineWidth=1.5;ctx.stroke();ctx.strokeStyle='#59637c';ctx.lineWidth=2;for(let q=0;q<ZTN;q++){ctx.beginPath();ctx.moveTo(x0+q*ZTG*k,y0);ctx.lineTo(x0+q*ZTG*k,y0+s);ctx.moveTo(x0,y0+q*ZTG*k);ctx.lineTo(x0+s,y0+q*ZTG*k);ctx.stroke();}
- const er=TS.er&&ZERRK[TS.er.k];for(const p of ZTPOI){ctx.fillStyle=er===p.k?C.acc:p.col;ctx.beginPath();ctx.arc(x0+p.x*k,y0+p.y*k,er===p.k?4.5:3,0,7);ctx.fill();}
- ctx.save();ctx.translate(x0+clamp(TS.x,0,ZTW)*k,y0+clamp(TS.y,0,ZTW)*k);ctx.rotate(TS.a);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(-4,-3.5);ctx.lineTo(-4,3.5);ctx.closePath();ctx.fill();ctx.restore();}
-function drawTown(dt){if(!TS){scr='hub';return;}if(!modal)tUpd(dt);else engSet(0,70,false);if(!TS)return;const c=TS.c;
- const cx=TS.x+Math.cos(TS.a)*Math.abs(TS.v)*.22,cy=TS.y+Math.sin(TS.a)*Math.abs(TS.v)*.22,sk=TS.shake>0?rnd(-2,2):0;
- ctx.save();ctx.translate(sk,sk);tDrawWorld(cx,cy);tPoiDraw(cx,cy);
- const L=[{c:c,x:W/2-(cx-TS.x),y:300-(cy-TS.y),h:TS.a,p:1}].concat(TS.ai.map(a=>({c:a.c,x:W/2+a.x-cx,y:300+a.y-cy,h:a.h||0})));L.sort((a,b)=>a.y-b.y);for(const q of L){if(q.x<-80||q.x>W+80||q.y<-80||q.y>H+80)continue;tDrawCar(q.c,q.x,q.y,q.h,true);}
- ctx.restore();
- // arrow to destination
- const er=TS.er&&ZTPOI.find(p=>p.k===ZERRK[TS.er.k]);if(er){const ax=er.x-TS.x,ay=er.y-TS.y,d=Math.hypot(ax,ay);if(d>110){const a=Math.atan2(ay,ax),px=W/2+Math.cos(a)*118,py=300+Math.sin(a)*118;ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.fillStyle=C.acc;ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-8,-11);ctx.lineTo(-3,0);ctx.lineTo(-8,11);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();T(Math.round(d/16)+' m',px-Math.cos(a)*26,py-Math.sin(a)*26,11,'#fff','center',800);}}
- // HUD
- tMini();cash(W-10,16,'right');
- if(TS.er)pill('TO: '+er.n,88,12,C.good,17);else pill('FREE ROAM',88,12,'#2d5fc4',17);
- {const f=fuelOf(c);ctx.fillStyle='rgba(8,12,28,.78)';rr(W-92,34,84,12,6);ctx.fill();ctx.fillStyle=f<.2?C.bad:C.good;rr(W-91,35,Math.max(4,82*f),10,5);ctx.fill();T(MODELS[c.m].f==='electric'?'CHARGE':'FUEL',W-50,41,8.5,'#fff','center',800);}
- T(Math.round(Math.abs(TS.v)*.15)+' mph',W-10,58,12,'#fff','right',800);
- btn(8,84,60,24,'HOME',()=>{if(modal)return;showModal('GO HOME?',['End this trip and park up.'],[{l:'GO HOME',f:()=>townFinish(),col:C.good},{l:'KEEP DRIVING'}],C.blue);},{s:11,col:'#2d5fc4',tc:'#fff'});
- {const s=CTL.stick!==null,bx=s?CTL.ox:62,by=s?CTL.oy:566;ctx.globalAlpha=s?.85:.35;ctx.fillStyle='rgba(20,24,38,.6)';ctx.beginPath();ctx.arc(bx,by,34,0,7);ctx.fill();ctx.strokeStyle='#7fa8f0';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle=s?C.acc:'#7fa8f0';ctx.beginPath();ctx.arc(bx+(s?clamp(CTL.sx,-30,30):0),by,15,0,7);ctx.fill();ctx.globalAlpha=1;if(!s)T('STEER',bx,by+48,9,'rgba(255,255,255,.55)','center',700);
-  const gOn=CTL.gas!==null||CTL.kg,bOn=CTL.brake!==null||CTL.kb;ctx.globalAlpha=gOn?.92:.55;panel(282,526,60,88,gOn?'#ffcf5a':C.acc,C.edge,'#fff3c4');T('GO',312,570,18,C.ink,'center',700,FB);ctx.globalAlpha=bOn?.92:.55;panel(216,558,56,56,bOn?'#ff7a85':C.bad,C.edge,'#ffc0c6');T('BRAKE',244,586,10.5,C.ink,'center',700);ctx.globalAlpha=1;
-  if(TS.t<7&&!modal)T('Hold GO and steer round the corners',W/2,430,14,'#fff','center',700);}}
-
-/* =====================================================================
    INPUT
    ===================================================================== */
 function toL(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
@@ -1897,7 +1788,7 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCaptur
  const b=findBtn(p.x,p.y);
  if(b){P.down={id:e.pointerId,b};P.hold=b.id;return;}
  if(modal)return;
- if(scr==='drive'||scr==='town'){
+ if(scr==='drive'){
   if(p.x>=276&&p.y>=470)CTL.gas=e.pointerId;
   else if(p.x>=190&&p.x<276&&p.y>=520)CTL.brake=e.pointerId;
   else if(p.x<190&&p.y>300){CTL.stick=e.pointerId;CTL.ox=clamp(p.x,48,150);CTL.oy=clamp(p.y,420,590);CTL.sx=0;}
@@ -1906,7 +1797,7 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCaptur
  if(scr==='dmg')dmgDown(p,e);
 },{passive:false});
 cv.addEventListener('pointermove',e=>{const p=toL(e);P.x=p.x;P.y=p.y;
- if((scr==='drive'||scr==='town')&&CTL.stick===e.pointerId){CTL.sx=p.x-CTL.ox;}
+ if(scr==='drive'&&CTL.stick===e.pointerId){CTL.sx=p.x-CTL.ox;}
  if(scr==='dmg')dmgMove(p,e);
  if(scr==='shop')shopMove(p,e);},{passive:false});
 function endPtr(e){const p=toL(e);
@@ -1927,13 +1818,13 @@ let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;fitCheck();
  ctx.setTransform(S,0,0,S,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,W,H);btns=[];
  try{
-  if(scr==='title')drawTitle(dt);else if(scr==='hub')drawHub(dt);else if(scr==='shop')drawShop(dt);else if(scr==='auction')drawAuction(dt);else if(scr==='market')drawMarket(dt);else if(scr==='store')drawStore(dt);else if(scr==='jobs')drawJobs(dt);else if(scr==='dmg')drawDmg(dt);else if(scr==='listing')drawListing(dt);else if(scr==='drive')drawDrive(dt);else if(scr==='town')drawTown(dt);
-  if(scr!=='drive'&&scr!=='town')drawFx(dt);
+  if(scr==='title')drawTitle(dt);else if(scr==='hub')drawHub(dt);else if(scr==='shop')drawShop(dt);else if(scr==='auction')drawAuction(dt);else if(scr==='market')drawMarket(dt);else if(scr==='store')drawStore(dt);else if(scr==='jobs')drawJobs(dt);else if(scr==='dmg')drawDmg(dt);else if(scr==='listing')drawListing(dt);else if(scr==='drive')drawDrive(dt);
+  if(scr!=='drive')drawFx(dt);
   if(modal)drawModal(dt);
  }catch(err){console.error(err);ctx.setTransform(S,0,0,S,0,0);T('ERR '+err.message,10,300,12,'#f66');}
  requestAnimationFrame(frame);}
 loadSprites();load();if(!SV.garage.length&&!SV.sold)giveStarter();else rerollStarter();
-window.__g={closeModal(){modal=null;},setView,startTown,townCar,get TS(){return TS;},tPoiHit,exitTown,openStore,stBuy,get ST(){return ST;},sup,outOf,deliverOrders,get SH(){return SH;},nextStep,goStep,openShop,HM,healthOf,get DIRTC(){return DIRTC;},fuelOf,fuelModal,servicesFill,fillUp,advTime,partStock,partOut,startErrand,finishErrand,nowT,bays,isOwn,driveCar,openDmg,dmgItems,addPaint,get DM(){return DM;},showCarSheet,todoList,openJobs,genBoard,deliverJob,showJobCard,jobLeft,goalEv,get scr(){return scr;},set scr(v){scr=v;},SV:()=>SV,openShop,openMarket,sceneLR,sceneCanvas,hallBG,lotReport,startAuction,startDrive,get A(){return A;},get D(){return D;},get SH(){return SH;},models:()=>MODELS,stats,value,makeCar,aBid,endAuction,showModal,get modal(){return modal;},reset(){localStorage.removeItem('jyk1');}};
+window.__g={setView,openStore,stBuy,get ST(){return ST;},sup,outOf,deliverOrders,get SH(){return SH;},nextStep,goStep,openShop,HM,healthOf,get DIRTC(){return DIRTC;},fuelOf,fuelModal,servicesFill,fillUp,advTime,partStock,partOut,startErrand,finishErrand,nowT,bays,isOwn,driveCar,openDmg,dmgItems,addPaint,get DM(){return DM;},showCarSheet,todoList,openJobs,genBoard,deliverJob,showJobCard,jobLeft,goalEv,get scr(){return scr;},set scr(v){scr=v;},SV:()=>SV,openShop,openMarket,sceneLR,sceneCanvas,hallBG,lotReport,startAuction,startDrive,get A(){return A;},get D(){return D;},get SH(){return SH;},models:()=>MODELS,stats,value,makeCar,aBid,endAuction,showModal,get modal(){return modal;},reset(){localStorage.removeItem('jyk1');}};
 requestAnimationFrame(frame);
 </script>
 </body>
