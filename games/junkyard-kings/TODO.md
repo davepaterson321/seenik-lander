@@ -142,3 +142,6 @@ Collect-a-car errand done (DRIVE > COLLECT A CAR: take a garage exit, a customer
 - Next: dents/wraps on 3D cars, far cars on the same model, roof details (top-down art would help).
 - Civic pass: real catalogue width/height applied (art is chunky), smoother roofline, glass as clean convex panels split at pillars, corner lamps/bumper taken whole from the front/rear art and fitted to the shell, tyres tucked inside the shell width. Side-art lamps near the ends are dropped to avoid double/split lamps.
 - Rolled the Civic pass out: all 24 art-backed models checked in a grid (rear 3/4); no code changes needed beyond a __g.MODELS debug getter. Weak spots: pickup load beds are filled to cab height, vans are plain boxes.
+- Real-world heights (TQH table) now drive each model's body height: the ChatGPT art was generated from a prompt, not photos, so its proportions are chunky; length/width/height come from catalogue sizes, the art supplies the shape.
+- Working brake lights on 3D cars (player: BRAKE/reverse; AI: slowing or queued); rear lamps dim otherwise.
+- Pickups get an open load bed (rim, inner walls, liner floor, bulkhead). Known: bed/cab proportions still approximate; roll bar not modelled.

@@ -1841,7 +1841,7 @@ function tqAiUpd(S,o,dt){const L=o.leg;let tgt=L.turn?4.2:9.5;
   chk(S.x,S.y);for(const q of S.ai)if(q!==o)chk(q.x,q.y);}
  if(gap<14)tgt=Math.min(tgt,Math.max(0,(gap-5.5)*1.3));
  if(o.hold>0){o.hold-=dt;tgt=0;}
- o.v+=clamp(tgt-o.v,-12*dt,3.2*dt);
+ o.v+=clamp(tgt-o.v,-12*dt,3.2*dt);o.br=tgt<o.v-.25||(o.v<.4&&gap<14);
  if(o.v<.4&&gap<14&&!o.hold){o.stopT+=dt;if(o.stopT>2.4){o.ghost=2.2;o.stopT=0;}}else if(o.v>1)o.stopT=0;
  if(o.ghost>0){o.ghost-=dt;if(o.v<3)o.v+=4*dt;}
  o.u+=o.v*dt/L.len;if(o.u>=1){tqAiNext(o);}
@@ -1879,7 +1879,7 @@ function tnUpd(dt){const S=TNS,c=S.c,st=stats(c);
  dt=Math.min(dt,.05);S.t+=dt;S.hc=Math.max(0,S.hc-dt);S.shake=Math.max(0,S.shake-dt);
  let gas=CTL.gas!==null||CTL.kg,brk=CTL.brake!==null||CTL.kb,steer=CTL.stick!==null?clamp(CTL.sx/30,-1,1):CTL.kx;if(modal){gas=false;brk=true;steer=0;}
  const dry=fuelOf(c)<=0;if(dry)gas=false;const vmax=13.5+Math.min(3.5,st.top*.02);
- S.st+=(steer-S.st)*Math.min(1,dt*9);
+ S.st+=(steer-S.st)*Math.min(1,dt*9);S.br=brk;
  const sf=tqSurf(S.x,S.y),cap=sf===0?vmax:sf===1?8:4.5;S.pave=sf;
  if(gas){S.v+=(S.v<4?7:5)*dt;S.rvT=0;}
  else if(brk){if(S.v>.3){S.v-=11*dt;S.rvT=0;}else if(S.v>-.3&&S.rvT<.4){S.rvT+=dt;S.v-=Math.min(S.v,11*dt);if(S.v<0)S.v=0;}else{S.rvT+=dt;S.v=Math.max(-3.5,S.v-4*dt);}}
@@ -1935,7 +1935,7 @@ function tqScene(S,cam){const F=TQF,CH=TQCH,fx=cam.fx,fy=cam.fy,rx=cam.rx,ry=cam
   for(const t of Bk.tr){if(!sees(t.x,t.y,3))continue;const dist=Math.hypot(t.x-cam.x,t.y-cam.y);if(dist>110)continue;items.push({k:dist,f:()=>tqTree(t,dist)});}
   for(const l of Bk.lp){if(!sees(l.x,l.y,1))continue;const dist=Math.hypot(l.x-cam.x,l.y-cam.y);if(dist>90)continue;items.push({k:dist,f:()=>tqLamp(l,dist)});}
   for(const p of Bk.pk){if(!sees(p.x,p.y,3))continue;const dist=Math.hypot(p.x-cam.x,p.y-cam.y);if(dist>120||Math.hypot(p.x-S.bay.x,p.y-S.bay.y)<7)continue;{const it={k:dist,car:1};it.f=()=>tqCar(S.pool[p.pi%S.pool.length],p.x,p.y,p.h,dist,it.tex);items.push(it);}}}
- for(const o of S.ai){if(!sees(o.x,o.y,3))continue;const dist=Math.hypot(o.x-cam.x,o.y-cam.y);if(dist>140)continue;{const it={k:dist,car:1};it.f=()=>tqCar(o.pc,o.x,o.y,o.h,dist,it.tex);items.push(it);}}
+ for(const o of S.ai){if(!sees(o.x,o.y,3))continue;const dist=Math.hypot(o.x-cam.x,o.y-cam.y);if(dist>140)continue;{const it={k:dist,car:1};it.f=()=>tqCar(o.pc,o.x,o.y,o.h,dist,it.tex,0,o.br);items.push(it);}}
  items.push({k:TQBK,f:()=>tqPlayer(S,cam)});
  items.push({k:Math.hypot(S.bay.x-cam.x,S.bay.y-cam.y)-.5,f:()=>tqBeacon(S,dc)});
  {const cs=items.filter(i=>i.car&&i.k<26).sort((a,b)=>a.k-b.k);for(let i=0;i<Math.min(4,cs.length);i++)cs[i].tex=1;}
@@ -1965,8 +1965,8 @@ function tqScene(S,cam){const F=TQF,CH=TQCH,fx=cam.fx,fy=cam.fy,rx=cam.rx,ry=cam
   ctx.fillStyle=tqCss(tqMix(tqRGB('#3f9a54'),TQFOG,f));ctx.beginPath();ctx.ellipse(p[0]-r*.22,cy-r*.25,r*.62,r*.7,0,0,7);ctx.fill();}
  function tqLamp(l,dist){const p=proj(l.x,l.y,0);if(!p)return;const f=tqFog(dist),k=F/p[2],h=5.4*k,w=Math.max(1,.14*k);if(h<4)return;ctx.fillStyle=tqCss(tqMix(tqRGB('#4b5160'),TQFOG,f));ctx.fillRect(p[0]-w/2,p[1]-h,w,h);ctx.fillRect(p[0]-w/2-.5*k*(l.x<cam.x?-1:1)*0,p[1]-h,Math.max(2,1.1*k),Math.max(1,.14*k));ctx.fillStyle=tqCss(tqMix(tqRGB('#ffe9a0'),TQFOG,f));ctx.fillRect(p[0]+w/2,p[1]-h,Math.max(2,.5*k),Math.max(1,.22*k));}
  function tqBeacon(S,dc){const p=proj(S.bay.x,S.bay.y,0),t=proj(S.bay.x,S.bay.y,15);if(!p||!t)return;const w=Math.max(2,.35*F/p[2]);ctx.fillStyle=dc.col;ctx.fillRect(t[0]-w/2,t[1],w,p[1]-t[1]);ctx.globalAlpha=.9;ctx.beginPath();ctx.arc(t[0],t[1],Math.max(6,1.5*F/p[2]),0,7);ctx.fill();ctx.globalAlpha=1;ico(dc.ic,t[0],t[1],Math.max(8,2*F/p[2]),'#fff');}
- function tqCar(pc,x,y,h,dist,tex,steer){if(tex&&tqCarArt(pc,x,y,h,dist,cam,proj,poly,steer))return;tqCar3(S,pc,x,y,h,dist,cam,proj,poly);}
- function tqPlayer(S,cam){tqCar(S.c,S.x,S.y,S.h,TQBK,1,S.st*.5);}
+ function tqCar(pc,x,y,h,dist,tex,steer,brk){if(tex&&tqCarArt(pc,x,y,h,dist,cam,proj,poly,steer,brk))return;tqCar3(S,pc,x,y,h,dist,cam,proj,poly);}
+ function tqPlayer(S,cam){tqCar(S.c,S.x,S.y,S.h,TQBK,1,S.st*.5,S.br);}
 }
 
 /* ---- 3D car models: lofted low-poly bodies (profiles per body type) so cars turn smoothly, no sprite swaps ---- */
@@ -2066,6 +2066,7 @@ function tqCar3(S,pc,x,y,h,dist,cam,proj,poly){
 }
 /* ---- MODEL-BUILT 3D CARS: outline + proportions inferred from the car's own art; paint, glass, lights and trim are modelled, never pasted ---- */
 const TQART={};
+const TQH={up:1.5,mini:1.41,aygo:1.46,fiat500c:1.49,civic:1.43,abarth:1.5,gtr:1.37,gr86:1.3,p911:1.3,bmw:1.43,audi:1.43,volvo:1.43,tesla:1.44,golf:1.49,focus:1.48,clio:1.44,p208:1.43,hilux:1.8,ranger:1.85,transit:2.35,transporter:1.97,juke:1.57,puma:1.54,evoque:1.65,sportage:1.65};
 function tqPix(img,maxd){const k=Math.min(1,maxd/Math.max(img.width,img.height)),w=Math.max(2,Math.round(img.width*k)),h=Math.max(2,Math.round(img.height*k)),c=mk(w,h),g=c.getContext('2d');g.drawImage(img,0,0,w,h);return{w,h,d:g.getImageData(0,0,w,h).data};}
 /* find dark / red / bright blobs in the art (glass, trim, lamps, plates) and return their outlines in image px */
 function tqHull(P){const p=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}lo.pop();up.pop();return lo.concat(up);}
@@ -2100,7 +2101,7 @@ function tqArtGeom(mi){if(TQART[mi]!==undefined)return TQART[mi];const m=MODELS[
  let hwB=0;for(let z=.3;z<=.8;z+=.05)hwB=Math.max(hwB,wAt(z));
  let belt=.75;for(let z=.6;z<Hm-.2;z+=.02){if(wAt(z)<hwB*.965){belt=z;break;}}
  const topAt=x=>{const f=clamp((x+Lm/2)/Lm,0,1)*(SE.w-1),i=Math.min(SE.w-2,Math.floor(f));return sm[i]+(sm[i+1]-sm[i])*(f-i);};
- const wk=Math.min(1,carDims(m)[1]/(hwB*2)),zk=(Hm*wk-.3)/(Hm-.3),zf=z=>z<.3?z:.3+(z-.3)*zk,xr=-Lm/2,xf=Lm/2,tp=x=>{const a=clamp((Math.abs(x)-.3*Lm)/(.2*Lm),0,1);return 1-.22*a*a;};
+ const wk=Math.min(1,carDims(m)[1]/(hwB*2)),zk=clamp(((TQH[m.spr]||Hm*wk)-.3)/(Hm-.3),.5,1.15),zf=z=>z<.3?z:.3+(z-.3)*zk,xr=-Lm/2,xf=Lm/2,tp=x=>{const a=clamp((Math.abs(x)-.3*Lm)/(.2*Lm),0,1);return 1-.22*a*a;};
  /* ---- hull: rings lofted along the car, 7 levels each, shape from the silhouettes ---- */
  const N=26,st=[];
  for(let i=0;i<=N;i++){const x=xr+Lm*(1-Math.cos(Math.PI*i/N))/2,T=Math.max(.6,topAt(x)),bl=Math.min(belt,T-.12),hl=hwB*tp(x),cb=clamp((T-belt)/.15,0,1);
@@ -2110,14 +2111,19 @@ function tqArtGeom(mi){if(TQART[mi]!==undefined)return TQART[mi];const m=MODELS[
   st.push({x,T,zs,w,cb});}
  const ringW=(s,z)=>{if(z<=s.zs[0])return s.w[0];for(let k=0;k<6;k++)if(z<=s.zs[k+1])return s.w[k]+(s.w[k+1]-s.w[k])*(z-s.zs[k])/(s.zs[k+1]-s.zs[k]);return s.w[6];};
  const hullY=(x,z)=>{x=clamp(x,xr,xf);let i=0;while(i<N-1&&st[i+1].x<x)i++;const a=st[i],b=st[i+1],t=clamp((x-a.x)/(b.x-a.x||1),0,1);return ringW(a,z)*(1-t)+ringW(b,z)*t;};
- const F=[],ref=[0,0,.6];
- const face=(pts,kind,sh)=>{let nn=[0,0,0];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];nn[0]+=(a[1]-b[1])*(a[2]+b[2]);nn[1]+=(a[2]-b[2])*(a[0]+b[0]);nn[2]+=(a[0]-b[0])*(a[1]+b[1]);}
+ const F=[],ref=[0,0,.6];let ib=0;if(m.b==='pickup'){const i0=Math.round(N*.1),Tb=st[i0].T;for(let i=i0;i<=N;i++)if(st[i].T>Tb+.3){ib=i;break;}}const zfl=zf(.52);
+ const face=(pts,kind,sh,nn0)=>{let nn=[0,0,0];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];nn[0]+=(a[1]-b[1])*(a[2]+b[2]);nn[1]+=(a[2]-b[2])*(a[0]+b[0]);nn[2]+=(a[0]-b[0])*(a[1]+b[1]);}
   const ln=Math.hypot(...nn)||1;nn=nn.map(v=>v/ln);const c=[0,0,0];for(const p of pts){c[0]+=p[0];c[1]+=p[1];c[2]+=p[2];}c[0]/=pts.length;c[1]/=pts.length;c[2]/=pts.length;
-  if(nn[0]*(c[0]-ref[0])+nn[1]*(c[1]-ref[1])+nn[2]*(c[2]-ref[2])<0)nn=nn.map(v=>-v);F.push({pts,kind,sh:sh||1,n:nn,c});};
+  if(nn0)nn=nn0;else if(nn[0]*(c[0]-ref[0])+nn[1]*(c[1]-ref[1])+nn[2]*(c[2]-ref[2])<0)nn=nn.map(v=>-v);F.push({pts,kind,sh:sh||1,n:nn,c});};
  const P3=(s,k,sd)=>[s.x,sd*s.w[k]*wk,zf(s.zs[k])];
  for(let i=0;i<N;i++){const a=st[i],b=st[i+1],cbm=(a.cb+b.cb)/2;
   for(const sd of[-1,1])for(let k=0;k<6;k++){const roof=k===5&&cbm>.5;face([P3(a,k,sd),P3(b,k,sd),P3(b,k+1,sd),P3(a,k+1,sd)],roof?'r':'p',k===0?.78:1);}
-  face([P3(a,6,1),P3(b,6,1),P3(b,6,-1),P3(a,6,-1)],cbm>.5&&Math.abs(b.T-a.T)<.1?'r':'p',1.05);}
+  if(i<ib-1){const wa=a.w[6]*wk,wb=b.w[6]*wk,za=zf(a.zs[6]),zb=zf(b.zs[6]),r=.09;
+   for(const sd of[-1,1]){face([[a.x,sd*wa,za],[b.x,sd*wb,zb],[b.x,sd*(wb-r),zb],[a.x,sd*(wa-r),za]],'p',1.05,[0,0,1]);face([[a.x,sd*(wa-r),za],[b.x,sd*(wb-r),zb],[b.x,sd*(wb-r),zfl],[a.x,sd*(wa-r),zfl]],'p',.7,[0,-sd,0]);}
+   face([[a.x,-(wa-r),zfl],[b.x,-(wb-r),zfl],[b.x,wb-r,zfl],[a.x,wa-r,zfl]],'k',1,[0,0,1]);
+   if(i===0){face([[a.x,-(wa-r),zfl],[a.x,wa-r,zfl],[a.x,wa-r,za],[a.x,-(wa-r),za]],'p',.8,[1,0,0]);face([[a.x,-wa,za],[a.x+r,-wa,za],[a.x+r,wa,za],[a.x,wa,za]],'p',1.05,[0,0,1]);}
+   if(i===ib-2)face([[b.x,-(wb-r),zfl],[b.x,wb-r,zfl],[b.x,wb-r,zb],[b.x,-(wb-r),zb]],'p',.85,[-1,0,0]);}
+  else face([P3(a,6,1),P3(b,6,1),P3(b,6,-1),P3(a,6,-1)],cbm>.5&&Math.abs(b.T-a.T)<.1?'r':'p',1.05);}
  for(const[s,sg]of[[st[0],0],[st[N],1]]){const ring=[];for(let k=0;k<7;k++)ring.push(P3(s,k,1));for(let k=6;k>=0;k--)ring.push(P3(s,k,-1));face(ring,'p',sg?1:.92);}
  /* ---- wheels ---- */
  const S0=SPRITES[m.spr],nat=Lm/is.width,WH=[];if(S0.sw)for(const wx of S0.sw){const xw=(wx-is.width/2)*nat,rw=S0.sr*nat*1.02,yo=hullY(xw,.3)*wk-.035;WH.push({x:xw,z:(is.height-S0.sy)*nat,r:rw,yo,yi:yo-.2});}
@@ -2156,7 +2162,7 @@ const TQWT={};function tqWheelTex(rim){const k=rim|0;if(TQWT[k])return TQWT[k];c
  g.fillStyle='#c7ced9';g.beginPath();g.arc(48,48,9,0,7);g.fill();g.fillStyle='#5b6372';g.beginPath();g.arc(48,48,4,0,7);g.fill();
  g.fillStyle='#d6313d';g.beginPath();g.arc(48,48,30,2.3,2.75);g.arc(48,48,19,2.75,2.3,true);g.closePath();g.fill();
  return(TQWT[k]=c);}
-function tqCarArt(pc,x,y,h,dist,cam,proj,poly,steer){const G=tqArtGeom(pc.m);if(!G)return false;
+function tqCarArt(pc,x,y,h,dist,cam,proj,poly,steer,brk){const G=tqArtGeom(pc.m);if(!G)return false;
  const ch=Math.cos(h),sh=Math.sin(h),f=tqFog(dist),dx=cam.x-x,dy=cam.y-y,cl=[dx*ch+dy*sh,-dx*sh+dy*ch,TQCH],lg=[TQLIGHT[0]*ch+TQLIGHT[1]*sh,-TQLIGHT[0]*sh+TQLIGHT[1]*ch,TQLIGHT[2]];
  const cb=tqRGB(pc.col),cr=tqRGB(roofCol(pc)||pc.col),W=p=>[x+p[0]*ch-p[1]*sh,y+p[0]*sh+p[1]*ch,p[2]];
  const seen=(n,c)=>n[0]*(cl[0]-c[0])+n[1]*(cl[1]-c[1])+n[2]*(cl[2]-c[2])>0,lit=n=>.5+.5*Math.max(0,n[0]*lg[0]+n[1]*lg[1]+n[2]*lg[2]);
@@ -2173,11 +2179,11 @@ function tqCarArt(pc,x,y,h,dist,cam,proj,poly,steer){const G=tqArtGeom(pc.m);if(
  const lat=Math.abs(cl[1])>G.Wd/2*1.15;for(const wd of ws)if(!lat||cl[1]*wd.sd<=0)dw(wd);
  const vis=[];for(const fc of G.F){const v=[cl[0]-fc.c[0],cl[1]-fc.c[1],cl[2]-fc.c[2]];if(fc.n[0]*v[0]+fc.n[1]*v[1]+fc.n[2]*v[2]<=0)continue;vis.push([v[0]*v[0]+v[1]*v[1]+v[2]*v[2],fc]);}
  vis.sort((a,b)=>b[0]-a[0]);
- for(const[,fc]of vis){const k=lit(fc.n),c=fc.kind==='r'?cr:cb,m=(.66+.4*k)*fc.sh,col=m>1?tqMix(c,[255,255,255],Math.min(.5,m-1)):tqMix(c,[0,0,0],1-m);put(fc.pts,col);}
+ for(const[,fc]of vis){const k=lit(fc.n),c=fc.kind==='r'?cr:fc.kind==='k'?[54,57,64]:cb,m=(.66+.4*k)*fc.sh,col=m>1?tqMix(c,[255,255,255],Math.min(.5,m-1)):tqMix(c,[0,0,0],1-m);put(fc.pts,col);}
  for(const a of G.AR)if(seen(a.n,a.c))put(a.pts,[14,15,20]);
  if(lat)for(const wd of ws)if(cl[1]*wd.sd>0)dw(wd);
  for(const d of G.D){if(!seen(d.n,d.c))continue;const k=lit(d.n);let col;
-  if(d.t==='g')col=tqMix([22,30,44],[96,124,160],.38*k);else if(d.t==='k')col=[18,20,26];else if(d.t==='r')col=[214,34,46];else if(d.t==='l')col=[236,238,230];
+  if(d.t==='g')col=tqMix([22,30,44],[96,124,160],.38*k);else if(d.t==='k')col=[18,20,26];else if(d.t==='r'){const rear=d.n[0]<0;col=rear&&brk?[255,76,62]:rear?[148,24,34]:[214,34,46];if(rear&&brk){let cx=0,cy=0,cz=0;for(const q of d.pts){cx+=q[0];cy+=q[1];cz+=q[2];}const n=d.pts.length;cx/=n;cy/=n;cz/=n;poly(d.pts.map(q=>W([cx+(q[0]-cx)*1.5-.05,cy+(q[1]-cy)*1.5,cz+(q[2]-cz)*1.5])),'rgba(255,60,50,'+(.32*(1-f))+')');}}else if(d.t==='l')col=[236,238,230];
   else{const c=tqCss(tqMix(tqMix([22,30,44],[150,176,210],.5),TQFOG,f));poly(d.pts.map(W),c);continue;}
   put(d.pts,col);}
  for(const q of G.MR)if(seen(q.n,q.c))put(q.pts,tqMix(cb,[0,0,0],1-(.66+.4*lit(q.n))));
@@ -2263,7 +2269,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;fitCh
  }catch(err){console.error(err);ctx.setTransform(S,0,0,S,0,0);T('ERR '+err.message,10,300,12,'#f66');}
  requestAnimationFrame(frame);}
 loadSprites();load();if(!SV.garage.length&&!SV.sold)giveStarter();else rerollStarter();
-window.__g={closeModal(){modal=null;},tqCam(h,b){TQCH=h;TQBK=b;},tqReset(){for(const k in TQMESH)delete TQMESH[k];},tnCar,tnStart,get TNS(){return TNS;},get MODELS(){return MODELS;},setView,openStore,stBuy,get ST(){return ST;},sup,outOf,deliverOrders,get SH(){return SH;},nextStep,goStep,openShop,HM,healthOf,get DIRTC(){return DIRTC;},fuelOf,fuelModal,servicesFill,fillUp,advTime,partStock,partOut,startErrand,finishErrand,nowT,bays,isOwn,driveCar,openDmg,dmgItems,addPaint,get DM(){return DM;},showCarSheet,todoList,openJobs,genBoard,deliverJob,showJobCard,jobLeft,goalEv,get scr(){return scr;},set scr(v){scr=v;},SV:()=>SV,openShop,openMarket,sceneLR,sceneCanvas,hallBG,lotReport,startAuction,startDrive,get A(){return A;},get D(){return D;},get SH(){return SH;},models:()=>MODELS,stats,value,makeCar,aBid,endAuction,showModal,get modal(){return modal;},reset(){localStorage.removeItem('jyk1');}};
+window.__g={closeModal(){modal=null;},tqCam(h,b){TQCH=h;TQBK=b;},tqReset(){for(const k in TQMESH)delete TQMESH[k];},tnCar,tnStart,get TNS(){return TNS;},get MODELS(){return MODELS;},get IMG(){return IMG;},setView,openStore,stBuy,get ST(){return ST;},sup,outOf,deliverOrders,get SH(){return SH;},nextStep,goStep,openShop,HM,healthOf,get DIRTC(){return DIRTC;},fuelOf,fuelModal,servicesFill,fillUp,advTime,partStock,partOut,startErrand,finishErrand,nowT,bays,isOwn,driveCar,openDmg,dmgItems,addPaint,get DM(){return DM;},showCarSheet,todoList,openJobs,genBoard,deliverJob,showJobCard,jobLeft,goalEv,get scr(){return scr;},set scr(v){scr=v;},SV:()=>SV,openShop,openMarket,sceneLR,sceneCanvas,hallBG,lotReport,startAuction,startDrive,get A(){return A;},get D(){return D;},get SH(){return SH;},models:()=>MODELS,stats,value,makeCar,aBid,endAuction,showModal,get modal(){return modal;},reset(){localStorage.removeItem('jyk1');}};
 requestAnimationFrame(frame);
 </script>
 </body>
