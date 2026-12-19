@@ -102,3 +102,7 @@ Collect-a-car errand done (DRIVE > COLLECT A CAR: take a garage exit, a customer
 - Errands (out-of-stock parts, supplies, collect-a-car) now route into town via `startErrand`.
 - Fixed: a duplicate `mixc` function (damage close-up colour helper) had overridden the colour-mix used by the motorway sky, so skies could render black. Renamed to `mixd`.
 - To do: pedestrians on the zebra, traffic lights, roundabouts (use the front 3/4 art), night/rain variants, speed camera, school-run style jobs.
+
+## Regroup (2026-12-19): categories belong to OUR GARAGE, jobs stay a board
+- Home: one CUSTOMER JOBS button (board of cars with their requirement lists; BRING IT IN adds the car to your job bay and returns Home). OUR GARAGE holds the cars.
+- Tap a car: DETAIL / BODY / REPAIRS / SERVICE (each opens just those steps on that one car), plus ALL STEPS, CUSTOMISE, DRIVE, SELL or JOB CARD, INFO, MAKE MINE or DELIVER. Any mix of treatments can be done on one car.
