@@ -94,4 +94,4 @@ Build order: A Home + car menu + destinations; B Restore stepper; C supplies/ord
 - **Customer jobs** split into four types with 2 on the board each; each job has a deadline (late = 20% less, no bonus). Servicing jobs use the fluids step.
 - Ending a drive now returns Home.
 
-Still open: collect-a-car-from-another-garage errand; more bays as a reason to own several cars; rep unlocks; real phone check of everything above.
+Collect-a-car errand done (DRIVE > COLLECT A CAR: take a garage exit, a customer job car joins your job bay with +£25). Still open: more bays as a reason to own several cars; rep unlocks; real phone check of everything above.

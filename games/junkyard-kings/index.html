@@ -602,10 +602,13 @@ function homeSheet(c){const m=MODELS[c.m],y=sheetBase(m.n.toUpperCase(),262);
  ibtn(bx[1],r2,bw,68,'info','INFO',()=>{HM.sheet=null;sfx.tap();showCarSheet(c);},{});
  if(!c.job)ibtn(bx[2],r2,bw,68,'car',own?'MY CAR':'MAKE MINE',()=>{if(own){return;}SV.own=c.id;save();sfx.buy();HM.sheet=null;},{col:own?C.good:C.blue,ic:own?C.ink:'#fff',tc:own?C.ink:'#fff'});
  if(bad)T(miss(c)?'Engine has a gap - fit the part':'A part is dead - replace it',W/2,y+236,11,C.bad,'center',700);}
+function collectErrand(){const o=SV.garage.find(isOwn);if(jobN()>=jobSlots()||SV.garage.length>=4){sfx.bad();popup('No room - finish your customer job first',W/2,300,C.bad);return;}if(o)startErrand({k:'collect',txt:'Collect a car'});}
 function driveSheet(){const y=sheetBase('WHERE TO?',182);
- ibtn(34,y+44,128,74,'coin','COIN RUN',()=>{HM.drv=false;sfx.tap();const o=SV.garage.find(isOwn);if(o)driveCar(o);},{col:C.acc,ic:C.ink,tc:C.ink});
- ibtn(198,y+44,128,74,'cart','SUPPLY STORE',()=>{HM.drv=false;sfx.tap();const o=SV.garage.find(isOwn);if(o)startErrand({k:'store',txt:'Supply store'});},{});
- T('Your car, your rules',W/2,y+146,11,C.dim,'center',600);}
+ const go=f=>()=>{HM.drv=false;sfx.tap();f();},own=()=>SV.garage.find(isOwn);
+ ibtn(26,y+44,86,74,'coin','COIN RUN',go(()=>{const o=own();if(o)driveCar(o);}),{col:C.acc,ic:C.ink,tc:C.ink,cs:9.5});
+ ibtn(137,y+44,86,74,'cart','SHOP',go(()=>{if(own())startErrand({k:'store',txt:'Supply store'});}),{cs:9.5});
+ ibtn(248,y+44,86,74,'car','COLLECT A CAR',go(collectErrand),{col:C.good,ic:C.ink,tc:C.ink,cs:8.5});
+ T('Collect: fetch a customer car, earn a bonus',W/2,y+146,11,C.dim,'center',600);}
 const STARTERS=[0,1,2,10,11,12,23];
 function giveStarter(prev){let mi=pick(STARTERS);if(prev!=null&&STARTERS.length>1)while(mi===prev)mi=pick(STARTERS);const c=makeCar(mi,true);c.dirt=rnd(.75,.95);c.t=[0,0,0,0,0,0];c.rim=0;c.kerb=Math.random()<.3;c.col0=c.col;c.starter=1;c.dead=null;SV.garage.push(c);}
 function rerollStarter(){const g=SV.garage;if(SV.sold||g.length!==1)return;const c=g[0];if(!c.starter||c.cost||c.wrap||c.rim||c.roof||c.stripe||c.shine||c.wc||c.col!==c.col0||c.t.some(v=>v)||c.dirt<.7)return;g.length=0;giveStarter(c.m);}
@@ -1356,7 +1359,7 @@ function oncTick(dt){const L=D.onc=D.onc||[];for(let i=L.length-1;i>=0;i--){cons
 function fuelTick(dt){const c=D.c,m=MODELS[c.m];if(D.start||D.exit)return;c.fuel=Math.max(0,fuelOf(c)-dt/(m.f==='electric'?540:720));
  if(c.fuel<=0&&!D.dry){D.dry=1;D.sp=Math.min(D.sp,25);const fee=Math.min(SV.cash,30);showModal('OUT OF FUEL',[m.f==='electric'?'The battery is flat!':'The tank is empty!',{t:'Recovery truck brings you home. Fee '+money(fee),c:C.dim}],[{l:'BACK TO GARAGE',f:()=>{SV.cash-=fee;c.fuel=.15;exitDrive();},col:C.bad}],C.bad);}}
 function startErrand(er){const own=SV.garage.find(isOwn);if(!own||anyDead(own)){sfx.bad();popup(own?'Your car will not run!':'Set MY CAR first',W/2,300,C.bad);return;}startDrive(own);D.err=er;}
-function finishErrand(er){const c=er.car;if(er.k==='store'){addRep(6);goalEv('exit');save();openStore(true);setTimeout(()=>popup('You are at the shop',W/2,300,C.good),400);return;}if(er.k==='part'&&SV.garage.includes(c)){c.stock=(c.stock||[]).concat([{s:er.s,t:er.t}]);}addRep(6);goalEv('exit');save();if(SV.garage.includes(c))openShop(c);setTimeout(()=>popup('GOT THE PART! Fit it in the workshop',W/2,300,C.good),500);}
+function finishErrand(er){const c=er.car;if(er.k==='collect'){addRep(8);goalEv('exit');const t=pick(JT).k,nc=genJob(t);nc.job.fee+=25;nc.job.due=nowT()+12;nc.dirt=Math.max(nc.dirt,.8);if(jobN()<jobSlots()&&SV.garage.length<4){SV.garage.push(nc);save();openShop(nc);setTimeout(()=>popup('COLLECTED! +£25 bonus on this job',W/2,300,C.good),500);}else{scr='hub';popup('No room for it',W/2,300,C.bad);}return;}if(er.k==='store'){addRep(6);goalEv('exit');save();openStore(true);setTimeout(()=>popup('You are at the shop',W/2,300,C.good),400);return;}if(er.k==='part'&&SV.garage.includes(c)){c.stock=(c.stock||[]).concat([{s:er.s,t:er.t}]);}addRep(6);goalEv('exit');save();if(SV.garage.includes(c))openShop(c);setTimeout(()=>popup('GOT THE PART! Fit it in the workshop',W/2,300,C.good),500);}
 const bays=()=>2+(lvlOf(SV.rep||0)>=2?1:0),jobSlots=()=>1;
 const ownN=()=>SV.garage.filter(c=>!c.job).length,jobN=()=>SV.garage.filter(c=>c.job).length;
 const isOwn=c=>!!c&&SV.own===c.id;
